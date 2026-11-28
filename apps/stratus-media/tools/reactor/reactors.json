@@ -5,16 +5,25 @@
   "thumb": "assets/studio-host-thumb.jpg",
   "intro": "studio-host-intro.mp4",
   "intro_crop": [
-   192,
    0,
-   704
+   0,
+   960
   ],
   "loop": "studio-host-loop.mp4",
   "loop_crop": [
-   154,
-   60,
-   640
+   0,
+   0,
+   960
   ],
-  "audio_shift": 0.1
+  "audio_shift": 0.1,
+  "library": "studio-host-library.json",
+  "outro": "studio-host-outro.mp4",
+  "outro_title": "follow-for-more.png",
+  "caption_bottom": 1490,
+  "room": 4.4,
+  "reactions": false,
+  "watch": "blink",
+  "blink": "studio-host-blink.mp4",
+  "pull": "studio-host-pull.mp4"
  }
 ]
