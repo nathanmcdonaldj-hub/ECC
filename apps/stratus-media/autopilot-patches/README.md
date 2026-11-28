@@ -108,3 +108,24 @@ openshorts-backend ffmpeg ...`, so it uses the same ffmpeg, libass and `/app/fon
 - "Hide the streamer" videos have no burned-in words, so nothing is moved there.
 - Fail-open: if the words can't be moved, the plain clip is kept without the reactor (he would
   cover the words) and the log line starts with `REACTOR: failed to move the words`.
+
+## Status bar and Stop & cancel (2026-11-28)
+
+Mr. McDonald's ask after a video was added by mistake: see what the Clipper is doing, and stop it
+from the clipping part and from the Inbox Clerk.
+
+- `process_video.py` writes its live step to `~/openshorts/autopilot/progress.json`
+  (`pid`, `video`, `step`, `job`, `folder`, `n`, `total`, ...). `night_run.sh` only prints the
+  script's output after it ends, so the log can't be used for this.
+- The dashboard (`clipper_progress()` in `server.py`) turns that file plus the OpenShorts job folder
+  (source downloaded, clips cut so far) into 5 steps: Start engine, Get video, Find best moments,
+  Cut clips, Finish. `/api/state` carries it as `clipper`.
+- `POST /api/clip-stop` with `{}` stops the video being clipped; with `{kind, name}` it takes that
+  inbox row out of the line (and stops the run only if it is the one being clipped). Stopping uses
+  the same shut-down as CLOSED (`morning_stop.sh`) but leaves clipping open; the next video in line
+  starts a minute or two later.
+- Nothing is deleted: a link leaves `links.txt`; a dropped video file moves to
+  `Clip Inbox/Cancelled/`; half-saved clips of the stopped run move there too, so they never reach
+  Your Desk.
+- `process_video.py` now exits through its clean-ups on TERM (hide work folder, moved-word leftovers,
+  media that still has the streamer's voice).

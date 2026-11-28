@@ -1729,6 +1729,9 @@ def build_state(for_model=False):
 
     gate_open = gate()
     running = clipper_running()
+    prog = clipper_progress(running)
+    for x in inbox:
+        x["now"] = bool(prog.get("running")) and _same_item(x, prog.get("kind"), prog.get("name"))
     nxt = next_window_open()
     next_post = scheduled[0] if scheduled else None
     sales_age = None
@@ -1740,7 +1743,9 @@ def build_state(for_model=False):
                "{} in line to clip".format(len(inbox)) if inbox else "Inbox empty · drop a video or paste a link",
                len(inbox)),
         worker("clipper", "Clipper", st("Clipper", "ok" if running else ("idle" if gate_open else "off")),
-               "Clipping now · up to 3 clips per video" if running else
+               ("Stopping…" if prog.get("stopping") else
+                "Clipping now · step {} of {}: {}".format(prog["step"], prog["steps"], prog["label"]) if prog.get("running")
+                else "Clipping now · up to 3 clips per video") if (running or prog.get("stopping")) else
                ("Open · waiting for videos" if gate_open else ("Closed · opens {}".format(nice_dt(nxt)) if nxt else "Closed · press OPEN to start")),
                len(redo) or None),
         worker("captions", "Caption Writer",
@@ -1779,6 +1784,7 @@ def build_state(for_model=False):
         "now": now_iso(),
         "workers": workers,
         "gate": gate_public(),
+        "clipper": prog,
         "inbox": inbox,
         "hide_ready": hide_ready(),
         "reactor_ready": reactor_ready(),
@@ -2033,7 +2039,7 @@ def r_stay_awake(d):
 # OpenShorts (Docker) only runs while the gate is open AND there is something to clip.
 # When a run finishes, or the gate closes, it is shut down so the trading desk keeps its memory.
 
-RUN = {"proc": None, "queue_before": None, "cool_until": 0.0, "stopped": True}
+RUN = {"proc": None, "queue_before": None, "cool_until": 0.0, "stopped": True, "started": None, "stopping": False}
 
 
 def _external_run():
@@ -2098,9 +2104,12 @@ def start_clipper():
                                    stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     RUN["queue_before"] = [x.get("name") or x.get("url") for x in clip_work()]
     RUN["stopped"] = False
+    RUN["started"] = time.time()
 
 
 def run_clipper_gate():
+    if RUN["stopping"]:   # the Stop button is shutting the run down: don't start or stop anything on top of it
+        return
     is_open = gate()
     proc = RUN["proc"]
     if proc and proc.poll() is not None:  # a run just finished
@@ -2160,6 +2169,242 @@ def gate_public():
             "next_open": nice_dt(next_window_open()) if not is_open else "",
             "closes": nice_dt(_next_flip(now(), False)) if is_open and not g.get("manual") == "open" else "",
             "hours": "Any time · you open and close it"}
+
+# ---------------------------------------------------------------- clipper status bar + Stop (2026-11-28)
+# His ask: see what the Clipper is doing, and stop a video he added by mistake, from the clipping part
+# and from the Inbox Clerk. process_video.py notes its live step in autopilot/progress.json; the
+# OpenShorts job folder shows the rest (video downloaded, clips cut so far). Stop uses the same
+# shut-down path as CLOSED (morning_stop.sh) but leaves clipping open and takes the video out of the line.
+
+CLIP_STEPS = ["Starting the engine", "Getting the video", "Finding the best moments",
+              "Cutting the clips", "Finishing touches"]
+CANCELLED_DIR = "Cancelled"   # inside Clip Inbox / Clips Ready's parent: things he stopped are moved here, never deleted
+
+
+def _progress():
+    """The clipper's own note about the video it is on, or {} when that process is gone."""
+    p = load_json(os.path.join(CONFIG["openshorts_dir"], "autopilot", "progress.json"), {})
+    if not isinstance(p, dict):
+        return {}
+    try:
+        pid = int(p.get("pid") or 0)
+        if pid <= 1:
+            return {}
+        os.kill(pid, 0)
+    except PermissionError:
+        pass
+    except (OSError, ValueError, TypeError, OverflowError):
+        return {}
+    try:
+        if RUN["started"] and float(p.get("updated") or 0) < RUN["started"] - 5:
+            return {}   # left over from an earlier run
+    except (ValueError, TypeError):
+        return {}
+    return p
+
+
+def _job_look(job_id):
+    """What the OpenShorts job folder shows so far, or {}."""
+    if not re.match(r"^[A-Za-z0-9-]{8,64}$", str(job_id or "")):
+        return {}
+    folder = os.path.join(CONFIG["openshorts_dir"], "output", job_id)
+    try:
+        names = [n for n in os.listdir(folder) if not n.startswith((".", "_"))]
+    except OSError:
+        return {}
+    vids = [n for n in names if n.lower().endswith(VIDEO_EXT)]
+    cut = [n for n in vids if re.search(r"_clip_\d+\.[A-Za-z0-9]+$", n) and not n.startswith(("subtitled_", "hooked_"))]
+    src = [n for n in vids if "_clip_" not in n]
+    settled = False
+    for n in src:
+        try:
+            settled = settled or time.time() - os.path.getmtime(os.path.join(folder, n)) > 20
+        except OSError:
+            pass
+    title = os.path.splitext(src[0])[0].replace("_", " ").strip()[:90] if src else ""
+    return {"settled": settled, "cut": len(cut), "title": title,
+            "picked": any(n.endswith("_metadata.json") for n in names)}
+
+
+def _same_item(x, kind, name):
+    return bool(x) and x.get("kind") == kind and x.get("name") == name
+
+
+def clip_now_item(p=None):
+    """The inbox item the clipper is on right now (or about to start): {"kind", "name"} or None."""
+    p = _progress() if p is None else p
+    v = str(p.get("video") or "")
+    if v:
+        link = v.startswith(("http://", "https://"))
+        return {"kind": "link" if link else "video", "name": v if link else os.path.basename(v)}
+    work = clip_work()   # the run is still starting up: it takes the first one in line
+    return {"kind": work[0]["kind"], "name": work[0]["name"]} if work else None
+
+
+def clipper_progress(running=None):
+    """For the status bar: what the Clipper is doing right now."""
+    if RUN["stopping"]:
+        return {"running": False, "stopping": True}
+    if running is None:
+        running = clipper_running()
+    if not running:
+        return {"running": False}
+    p = _progress()
+    item = clip_now_item(p) or {"kind": "link", "name": ""}
+    step, detail, title = 1, "Waking up the clipper. This takes about a minute.", item["name"]
+    t0 = RUN["started"]
+    if p:
+        t0 = p.get("started") or t0
+        s = p.get("step")
+        step, detail = 2, "Getting the video ready."
+        if s == "hide":
+            detail = "Hiding the streamer first. This can take a while."
+        elif s == "upload":
+            detail = "Handing your video to the clipper."
+        elif s == "job":
+            look = _job_look(p.get("job"))
+            title = look.get("title") or title
+            try:
+                waited = time.time() - float(p.get("step_started") or time.time())
+            except (ValueError, TypeError):
+                waited = 0
+            if look.get("cut"):
+                step = 4
+                detail = "{} clip{} cut so far. Adding the words to each one.".format(look["cut"], "" if look["cut"] == 1 else "s")
+            elif not p.get("from_link") or look.get("settled") or look.get("picked") or waited > 600:
+                step, detail = 3, "Listening to the video and picking the best parts. This is the longest step."
+            else:
+                detail = "Downloading the video."
+        elif s in ("check", "finish", "voice", "done"):
+            look = _job_look(p.get("job"))
+            title = look.get("title") or title
+            step = 5
+            if s == "check":
+                detail = "Checking which clips are good enough to keep."
+            elif s == "voice":
+                detail = "Taking the streamer's voice out of the clips."
+            elif s == "done":
+                detail = "Saved. The clips are on their way to Your Desk."
+            else:
+                n, total = p.get("n") or 0, p.get("total") or 0
+                detail = "Finishing clip {} of {}.".format(max(1, n), total) if total else "Finishing the clips."
+    try:
+        minutes = max(0, int((time.time() - float(t0)) // 60)) if t0 else None
+    except (ValueError, TypeError):
+        minutes = None
+    waiting = [x for x in clip_work() if not _same_item(x, item["kind"], item["name"])]
+    return {"running": True, "kind": item["kind"], "name": item["name"], "title": title or "your video",
+            "step": step, "steps": len(CLIP_STEPS), "label": CLIP_STEPS[step - 1], "detail": detail,
+            "minutes": minutes, "waiting": len(waiting)}
+
+
+def remove_from_line(kind, name):
+    """Take one item out of the line. Links leave links.txt; dropped video files are moved to
+    Clip Inbox/Cancelled (never deleted). True when something was taken out."""
+    inbox = CONFIG["clip_inbox"]
+    name = str(name or "")
+    if kind == "link":
+        path = os.path.join(inbox, "links.txt")
+        try:
+            with open(path, encoding="utf-8") as fh:
+                lines = fh.readlines()
+        except OSError:
+            return False
+        keep = [l for l in lines if l.strip() != name]
+        if len(keep) == len(lines):
+            return False
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.writelines(keep)
+        os.replace(tmp, path)
+    else:
+        if name != os.path.basename(name) or name.startswith(".") or not name.lower().endswith(VIDEO_EXT):
+            return False
+        src = os.path.join(inbox, name)
+        if not os.path.isfile(src):
+            return False
+        dest_dir = os.path.join(inbox, CANCELLED_DIR)
+        os.makedirs(dest_dir, exist_ok=True)
+        dest = os.path.join(dest_dir, name)
+        if os.path.exists(dest):
+            stem, ext = os.path.splitext(name)
+            dest = os.path.join(dest_dir, "{} {}{}".format(stem, now().strftime("%Y-%m-%d %H%M%S"), ext))
+        os.replace(src, dest)
+    flag = "link" if kind == "link" else "file"
+    set_hide(flag, name, False)
+    set_hide(flag, name, False, GAMEPLAY_FILE)
+    set_reactor(flag, name, None)
+    return True
+
+
+def _set_aside_partial(p):
+    """Clips the stopped run had started saving must not reach Your Desk: they are half-finished,
+    or (Hide the streamer) may still have his voice. Moved next to the inbox's Cancelled folder."""
+    folder = os.path.normpath(str(p.get("folder") or ""))
+    root = os.path.normpath(CONFIG["clips_ready"])
+    if p.get("step") == "done" or os.path.dirname(folder) != root or not os.path.isdir(folder):
+        return
+    dest_dir = os.path.join(CONFIG["clip_inbox"], CANCELLED_DIR)
+    try:
+        os.makedirs(dest_dir, exist_ok=True)
+        dest = os.path.join(dest_dir, "{} (stopped {})".format(os.path.basename(folder), now().strftime("%Y-%m-%d %H%M%S")))
+        shutil.move(folder, dest)
+        _log_line("Stop: half-finished clips set aside in " + dest)
+    except OSError:
+        sys.stderr.write("[StratusMedia] set-aside error\n" + traceback.format_exc())
+
+
+def halt_run(p):
+    """End the clipping run now, on its own thread (shutting OpenShorts down takes a while)."""
+    if RUN["stopping"]:
+        return
+    RUN["stopping"] = True
+
+    def work():
+        try:
+            stop_openshorts("stopped by Mr. McDonald (Stop button)")
+            _set_aside_partial(p)
+        finally:
+            RUN["proc"] = None
+            RUN["cool_until"] = time.time() + 60   # let Docker finish quitting before the next video starts
+            RUN["stopping"] = False
+
+    threading.Thread(target=work, daemon=True).start()
+
+
+def stop_clip(kind=None, name=None):
+    """Stop button. With kind + name: that inbox row (stops the run only if it is the one being clipped).
+    Without: whatever the Clipper is on right now."""
+    if RUN["stopping"]:
+        return {"ok": True, "message": "Already stopping. Give it a few seconds."}
+    running = clipper_running()
+    p = _progress() if running else {}
+    cur = clip_now_item(p) if running else None
+    if kind and name:
+        if not any(_same_item(x, kind, name) for x in list_inbox()):
+            return {"ok": False, "message": "That video is no longer in line."}
+        target = {"kind": kind, "name": name}
+    elif cur:
+        target = cur
+    else:
+        return {"ok": False, "message": "The Clipper isn't working on anything right now."}
+    is_cur = _same_item(cur, target["kind"], target["name"])
+    if is_cur:
+        halt_run(p)
+    try:
+        removed = remove_from_line(target["kind"], target["name"])
+    except OSError:
+        removed = False
+    moved = " Your video file is in Clip Inbox › Cancelled, not deleted." if removed and target["kind"] == "video" else ""
+    if not is_cur:
+        return {"ok": removed, "message": ("Taken out of the line." + moved) if removed
+                else "Couldn't take it out of the line. Ask Claude in your project chat."}
+    left = len([x for x in clip_work() if not _same_item(x, target["kind"], target["name"])])
+    more = (" {} more in line: the Clipper starts the next one in a minute or two. Press CLOSED at the top to stop everything."
+            .format(left)) if left and gate() else ""
+    if not removed:
+        return {"ok": True, "message": "Stopped. I couldn't take it out of the line, so press CLOSED at the top to keep it from starting again."}
+    return {"ok": True, "message": "Stopped. That video is out of the line and nothing from it will be posted." + moved + more}
 
 
 LOG_POS = {"pos": None}
@@ -2694,6 +2939,10 @@ def r_clip_gate(d):
     if action not in ("open", "close"):
         return {"ok": False, "message": "Unknown action."}
     return set_gate(action, bool(d.get("override")))
+
+
+def r_clip_stop(d):
+    return stop_clip(d.get("kind"), d.get("name"))
 
 
 def r_settings(d):
@@ -4316,6 +4565,7 @@ def r_hunter_run(d):
 ROUTES = {
     "/api/live-refresh": r_live_refresh,
     "/api/clip-gate": r_clip_gate,
+    "/api/clip-stop": r_clip_stop,
     "/api/link": r_link,
     "/api/approve": r_approve,
     "/api/skip": r_skip,

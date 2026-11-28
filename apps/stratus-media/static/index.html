@@ -251,6 +251,21 @@ body.demo .st.done{opacity:.75}
 .demobox.play .bar2 i{animation:dfill linear forwards}
 @keyframes dfill{to{width:100%}}
 @media (max-width:560px){.demobox{grid-template-columns:1fr}.demobox img{display:none}}
+/* ---------- clipper status bar + Stop (2026-11-28) ---------- */
+.clipbar{background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.clipbar .top{display:flex;gap:10px;align-items:center}
+.clipbar .top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.clipbar .steps,.clipbar .names{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.clipbar .steps i{display:block;height:10px;border-radius:999px;background:var(--navy);border:1px solid var(--line)}
+.clipbar .steps i.done{background:var(--ok);border-color:var(--ok)}
+.clipbar .steps i.on{background:var(--gold);border-color:var(--gold);animation:cbpulse 1.4s ease-in-out infinite}
+@keyframes cbpulse{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.clipbar .steps i.on{animation:none}}
+.clipbar .names span{font-size:10.5px;color:var(--mute);text-align:center;line-height:1.2}
+.clipbar .names span.done{color:var(--ok)}
+.clipbar .names span.on{color:var(--gold);font-weight:800}
+.btn.stop{background:var(--bad);color:#2a0606;white-space:nowrap}
+#clipBar:empty{display:none}
 </style>
 </head>
 <body>
@@ -263,6 +278,7 @@ body.demo .st.done{opacity:.75}
     <button class="pill g" id="talkBtn">🎙 Talk to manager</button>
   </div></div>
   <div class="errs" id="errs"></div>
+  <div id="clipBar"></div>
   <div class="kpis" id="kpis"></div>
   <nav class="tabs" role="tablist">
     <button class="tab on" data-tab="floor" role="tab">🏢 Studio Floor</button>
@@ -435,6 +451,39 @@ function overrideModal() {
     <div class="row"><button class="btn" data-ovr="no">Cancel</button><button class="btn go" data-ovr="yes">Yes, override</button></div></div>`;
   document.body.appendChild(m);
 }
+/* Clipper status bar + Stop & cancel (his ask 2026-11-28) */
+const CLIP_STEPS = ["Start engine", "Get video", "Find best moments", "Cut clips", "Finish"];
+function clipBarHTML() {
+  const c = (S && S.clipper) || {};
+  if (c.stopping) return `<div class="clipbar" role="status"><div class="top"><b>⏹ Stopping the Clipper…</b></div><span class="muted">Shutting it down. This takes a few seconds.</span></div>`;
+  if (!c.running) return "";
+  const mins = c.minutes == null ? "" : (c.minutes < 1 ? " · just started" : ` · ${c.minutes} min so far`);
+  return `<div class="clipbar" role="status">
+    <div class="top"><b title="${esc(c.title)}">✂️ Clipping: ${esc(c.title)}</b><button class="btn sm stop" data-clipstop="1">⛔ Stop &amp; cancel</button></div>
+    <div class="steps">${CLIP_STEPS.map((_, i) => `<i class="${i + 1 < c.step ? "done" : i + 1 === c.step ? "on" : ""}"></i>`).join("")}</div>
+    <div class="names">${CLIP_STEPS.map((n, i) => `<span class="${i + 1 < c.step ? "done" : i + 1 === c.step ? "on" : ""}">${i + 1 < c.step ? "✓ " : ""}${n}</span>`).join("")}</div>
+    <span><b>Step ${c.step} of ${c.steps}: ${esc(c.label)}</b>${mins}</span>
+    <span class="muted">${esc(c.detail)}${c.waiting ? ` ${c.waiting} more in line after this one.` : ""}</span></div>`;
+}
+function inboxLineHTML() {
+  return `${clipBarHTML()}<h3>In line to clip</h3>
+    ${S.inbox.length ? `<table><tr><th>Item</th><th>Type</th><th></th></tr>${S.inbox.map(i => `<tr><td style="word-break:break-all">${i.now ? "<b>✂️ Clipping now</b><br>" : ""}${esc(i.name)}</td><td>${i.kind === "link" ? "Link" : i.size_mb + " MB"}${i.hide ? (S.hide_ready ? " · 🙈 streamer hidden" : " · 🙈 waits for setup (in progress)") : ""}${i.game ? " · 🎮 game play only" : ""}${i.reactor ? " · 🎙 " + esc(i.reactor) : ""}</td>
+      <td><button class="btn sm ${i.now ? "stop" : "bad"}" data-linerm="${esc(i.name)}" data-kind="${esc(i.kind)}">${i.now ? "⛔ Stop &amp; cancel" : "✕ Remove"}</button></td></tr>`).join("")}</table>` : `<p class="muted">Nothing in line.</p>`}`;
+}
+let pendingConfirm = null;
+function confirmModal(title, text, yes, fn) {
+  const old = $("#confirmModal"); if (old) old.remove();
+  pendingConfirm = fn;
+  const m = document.createElement("div"); m.className = "modal"; m.id = "confirmModal";
+  m.innerHTML = `<div class="card" role="dialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(text)}</p>
+    <div class="row"><button class="btn" data-cfm="no">No, keep it</button><button class="btn stop" data-cfm="yes">${esc(yes)}</button></div></div>`;
+  document.body.appendChild(m);
+}
+let lastClipBar = "";
+function renderClipBar() {
+  const h = clipBarHTML(), el = $("#clipBar");
+  if (el && h !== lastClipBar) { el.innerHTML = h; lastClipBar = h; }
+}
 function renderAwake() {
   const b = $("#awakeBtn"); if (!b || !S) return;
   const on = S.settings.stay_awake;
@@ -444,6 +493,7 @@ function renderAwake() {
 function render() {
   renderAwake();
   renderGate();
+  renderClipBar();
   renderLive(false);
   renderCreate(false);
   renderHunter(false);
@@ -493,6 +543,8 @@ async function refresh() {
   render();
   // Live-refresh only read-only stations, so nothing he's typing gets wiped.
   if (["clipper","courier","analyst","sales","captions","scout"].includes(openStation)) renderSheet(openStation, true);
+  // Inbox Clerk: only the line (status bar + Stop buttons) is refreshed, never the boxes he types in.
+  if (openStation === "inbox") { const el = $("#inboxLine"); if (el) el.innerHTML = inboxLineHTML(); }
 }
 
 /* ---------- station sheets ---------- */
@@ -529,9 +581,9 @@ const SHEETS = {
         <div class="rxrow"><button class="rx ${reactorPick && S.reactor_ready ? "" : "on"}" data-reactor=""><span class="none">🚫</span><b>None</b></button>${(S.reactors || []).map(r => `<button class="rx ${S.reactor_ready && reactorPick === r.id ? "on" : ""}" data-reactor="${esc(r.id)}" ${S.reactor_ready ? "" : "disabled"}><img src="/reactor-thumb?id=${encodeURIComponent(r.id)}" alt=""><b>${esc(r.name)}</b></button>`).join("")}</div></div>` : ""}
       <div><button class="btn go" id="linkGo">Add link</button></div>
       </div>
-    <h3>In line to clip</h3>
-    ${S.inbox.length ? `<table><tr><th>Item</th><th>Type</th></tr>${S.inbox.map(i => `<tr><td style="word-break:break-all">${esc(i.name)}</td><td>${i.kind === "link" ? "Link" : i.size_mb + " MB"}${i.hide ? (S.hide_ready ? " · 🙈 streamer hidden" : " · 🙈 waits for setup (in progress)") : ""}${i.game ? " · 🎮 game play only" : ""}${i.reactor ? " · 🎙 " + esc(i.reactor) : ""}</td></tr>`).join("")}</table>` : `<p class="muted">Nothing in line.</p>`}`,
+    <div id="inboxLine" style="display:flex;flex-direction:column;gap:14px">${inboxLineHTML()}</div>`,
   clipper: () => `
+    ${clipBarHTML() || `<div class="box"><b>Not clipping right now</b><span class="muted">When a video is being clipped, each step shows here with a ⛔ Stop &amp; cancel button.</span></div>`}
     <div class="box"><b>No set hours: you decide</b><span class="muted">One video at a time, up to 3 clips each. Press CLOSED at the top while you trade, and the clipper is fully off so your trading desk gets the whole Mac. Press OPEN to start again.</span></div>
     <h3>Redo requests</h3>
     ${S.redo.length ? S.redo.map(c => `<div class="box"><b>Clip ${c.num} · ${esc(c.source)}</b><span class="muted">“${esc(c.redo?.note)}”</span></div>`).join("") : `<p class="muted">None. To redo a clip, open Your Desk and press Redo, or tell the manager.</p>`}`,
@@ -1100,6 +1152,21 @@ document.addEventListener("click", async e => {
     if (d.ovr === "yes") return api("/api/clip-gate", {action: "open", override: true});
     return;
   }
+  if (d.cfm) {
+    const m = $("#confirmModal"); if (m) m.remove();
+    const fn = pendingConfirm; pendingConfirm = null;
+    if (d.cfm === "yes" && fn) return fn();
+    return;
+  }
+  if ((d.clipstop || d.linerm) && !demo) {
+    const c = (S && S.clipper) || {};
+    const isNow = !!d.clipstop || (c.running && c.name === d.linerm && c.kind === d.kind);
+    const body = d.linerm ? {kind: d.kind, name: d.linerm} : {};
+    return confirmModal(isNow ? "Stop clipping this video?" : "Take this video out of the line?",
+      isNow ? "The Clipper stops right away and this video is taken out of the line. Nothing from it gets posted."
+            : "It won't be clipped. You can add it again any time.",
+      isNow ? "⛔ Yes, stop it" : "Yes, remove it", () => api("/api/clip-stop", body));
+  }
   if (t.id === "gateBtn" && !demo) {
     if (S.gate && S.gate.open) return api("/api/clip-gate", {action: "close"});
     const j = await api("/api/clip-gate", {action: "open"});
@@ -1236,6 +1303,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet()
 setTab(tab);
 refresh().then(() => { if (location.hash === "#settings" && S) { history.replaceState(null, "", "/"); openSheet("settings"); } });
 setInterval(() => { if (!busy && !document.hidden) refresh(); }, 15000);
+// While the Clipper is working (or stopping), keep the status bar fresh.
+setInterval(() => { const c = S && S.clipper; if (!busy && !document.hidden && c && (c.running || c.stopping)) refresh(); }, 5000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !busy) refresh(); });
 </script>
 </body>

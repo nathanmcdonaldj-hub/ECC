@@ -8,7 +8,7 @@ Usage: python3 -I process_video.py <video_path_or_url> [--dry-run] [--quiet]
 - NEVER posts or schedules anything: it only calls upload, process and status.
 - Reads the Gemini key from ~/openshorts/autopilot-keys.env and never prints it.
 """
-import json, math, os, re, shutil, struct, subprocess, sys, time, urllib.error, urllib.request
+import json, math, os, re, shutil, signal, struct, subprocess, sys, time, urllib.error, urllib.request
 
 API = "http://localhost:8000"
 HOME = os.path.expanduser("~")
@@ -108,6 +108,37 @@ ASS_STYLE_FIELDS = ["name", "fontname", "fontsize", "primarycolour", "secondaryc
                     "backcolour", "bold", "italic", "underline", "strikeout", "scalex", "scaley", "spacing",
                     "angle", "borderstyle", "outline", "shadow", "alignment", "marginl", "marginr", "marginv",
                     "encoding"]
+
+
+# --- Stratus House status bar + Stop button (added 2026-11-28) ---------------
+# The dashboard shows what the clipper is doing and lets Mr. McDonald stop it. night_run.sh only
+# prints this script's output once it has finished, so the live state goes into a small file:
+#   {"pid", "video", "is_url", "step", "job", "target", "folder", "n", "total", "started", ...}
+# steps: start -> hide -> upload -> job -> check -> finish -> voice -> done
+# Stop sends this process a TERM: it then exits through its "finally" clean-ups (hide work folder,
+# moved-word leftovers, media that still has the streamer's voice).
+PROGRESS_FILE = os.path.join(REPO, "autopilot", "progress.json")
+_PROG = {}
+
+
+def progress(step=None, **more):
+    """Tell the dashboard what is happening right now. Best effort: never fails a run."""
+    try:
+        now = time.time()
+        if step and step != _PROG.get("step"):
+            _PROG["step"], _PROG["step_started"] = step, now
+        _PROG.update(more)
+        _PROG.update(pid=os.getpid(), updated=now)
+        tmp = PROGRESS_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(_PROG, fh)
+        os.replace(tmp, PROGRESS_FILE)
+    except Exception:
+        pass
+
+
+def _stopped(signum, _frame):
+    raise SystemExit(128 + signum)
 
 
 def log(*a):
@@ -749,6 +780,8 @@ def collect(api, status, source, display=None, game_key=None, big_key=None, reac
     order = sorted(range(len(clips)),
                    key=lambda i: (-(float(clips[i].get("predicted_score") or -1)), i))
     name = display or source
+    if game_key or big_key:
+        progress("check")
     if not display and source.startswith(("http://", "https://")):
         import glob
         meta = glob.glob(os.path.join(REPO, "output", job_id, "*_metadata.json"))
@@ -775,8 +808,10 @@ def collect(api, status, source, display=None, game_key=None, big_key=None, reac
     if os.path.exists(folder):
         folder += time.strftime(" %Y-%m-%d %H%M")
     os.makedirs(folder)
+    progress("finish", folder=folder, n=0, total=len(order))
     rows = []
     for n, i in enumerate(order, 1):
+        progress("finish", n=n)
         c = clips[i]
         rel = c.get("video_url") or ""
         clip_file = os.path.basename(rel.split("?")[0])
@@ -838,6 +873,7 @@ def main():
         log(f"DRY RUN ok: would process {video} (API healthy, key present). Nothing uploaded.")
         notify("Dry run OK: Clip Inbox autopilot is working. Message Claude.")
         return
+    progress("start", video=video, is_url=is_url, started=time.time())
     body = {"acknowledged": True, "output_format": "vertical", "captions": True,
             "auto_hook": True, "clip_max_seconds": 59, "target_clips": TOP_N}
     hide = hide_flagged(video, is_url)
@@ -856,6 +892,7 @@ def main():
         label = video if is_url else os.path.basename(video)
         work = os.path.join(HIDE_WORK, re.sub(r"[^A-Za-z0-9_-]+", "_", safe_name(label))[:60] + time.strftime("_%H%M%S"))
         os.makedirs(work, exist_ok=True)
+        progress("hide")
         try:
             if is_url:
                 src, title = fetch_link_for_hiding(video, work)
@@ -877,6 +914,7 @@ def main():
             shutil.rmtree(work, ignore_errors=True)
             sys.exit(EXIT_RETRY)
         log(f"HIDE: facecam step done: {label}")
+        progress("upload")
         try:
             body["upload_id"] = upload(api, hidden)
         finally:
@@ -887,17 +925,21 @@ def main():
     elif is_url:
         body["url"] = video
     else:
+        progress("upload")
         body["upload_id"] = upload(api, video)
     jid = api.call("POST", "/api/process", json.dumps(body).encode(),
                    {"Content-Type": "application/json"})["job_id"]
     print(f"JOB_ID {jid}", flush=True)
     log(f"job {jid} started")
+    progress("job", job=jid, target=body["target_clips"], from_link="url" in body)
     gk = key if game else None
     if not hide:
         wait_and_collect(api, jid, video, quiet, game_key=gk, big_key=None if game else key, reactor=reactor)
+        progress("done")
         return
     try:
         folder = wait_and_collect(api, jid, video, quiet, display, game_key=gk)
+        progress("voice")
         hide_voice(folder, label)
         if reactor:   # after the voice step, or his "Check this out" would be stripped too
             add_reactor(folder, reactor, label)
@@ -905,6 +947,7 @@ def main():
         removed = scrub_job_media(jid)   # also when the job failed: partial clips have his voice
         log(f"HIDE: {removed} leftover file(s) with his voice deleted: {label}")
     log(f"HIDE: voice step done: {label}")
+    progress("done")
 
 
 def upload(api, video):
@@ -927,6 +970,7 @@ def wait_and_collect(api, jid, video, quiet, display=None, game_key=None, big_ke
         if s != last:
             log(f"status={s} after {int(time.time() - t0)} s")
             last = s
+        progress(status=str(s))   # also keeps "updated" fresh for the status bar
         if s in ("completed", "done"):
             break
         if s in ("failed", "error", "cancelled"):
@@ -944,6 +988,7 @@ def wait_and_collect(api, jid, video, quiet, display=None, game_key=None, big_ke
 
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, _stopped)
     try:
         main()
     except Exception as e:
