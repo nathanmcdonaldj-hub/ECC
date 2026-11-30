@@ -880,23 +880,13 @@ def point_bounds(segs, start, end, cap, key):
         return None                       # it wandered off to a different moment
     room = cap - 0.8                      # leaves space for a little air around the words
     if e - s > room:
-        # The whole point is too long for one clip: keep the ENDING and start later. Gemini's own
-        # pick of a later start is used when it fits; otherwise the first line that fits, moved on
-        # to the start of a sentence when one is close.
+        # The whole point is too long for one clip: keep the ENDING and start at the earliest line
+        # that fits, so as much of the lead-in as possible stays. (Starting later at a tidy sentence
+        # start was tried on his debate and dropped the question the reply was about. The prompt asks
+        # for LATE only so that Gemini does not shorten the point from its end; it is not used.)
         whole = e - s
-        try:
-            late = idx[int(v.get("late")) - 1] if 1 <= int(v.get("late")) <= len(idx) else None
-        except (ValueError, TypeError):
-            late = None
-        if late is not None and first < late <= last and POINT_MIN <= e - segs[late]["start"] <= room:
-            first = late
-        else:
-            while first < last and e - segs[first]["start"] > room:
-                first += 1
-            for k in range(first, min(first + 4, last)):
-                if k and segs[k - 1]["text"].rstrip().endswith((".", "?", "!")) and e - segs[k]["start"] >= room * 0.6:
-                    first = k
-                    break
+        while first < last and e - segs[first]["start"] > room:
+            first += 1
         log(f"POINT: the whole point is {whole:.0f} s ({fmt_t(s)} to {fmt_t(e)}), too long for one clip: "
             f"kept the ending, starts at {fmt_t(segs[first]['start'])}")
     while first > idx[0] and e - segs[first]["start"] < POINT_MIN and e - segs[first - 1]["start"] <= room:
