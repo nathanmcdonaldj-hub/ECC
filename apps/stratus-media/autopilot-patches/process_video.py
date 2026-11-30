@@ -819,12 +819,16 @@ def job_source(job_id, source):
     return None
 
 
-def ask_gemini(parts, key, tag, timeout=120):
-    """Gemini's JSON answer as a dict, or None when the call failed (logged under tag)."""
+def ask_gemini(parts, key, tag, timeout=45, tries=4):
+    """Gemini's JSON answer as a dict, or None when the call failed (logged under tag).
+    A busy Gemini (time-out, 429, 500, 503) is asked again, a little later each time."""
     body = json.dumps({"contents": [{"parts": parts}],
                        "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}).encode()
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-    for attempt in range(3):
+    why = ""
+    for attempt in range(tries):
+        if attempt:
+            time.sleep(10 * attempt)
         try:
             req = urllib.request.Request(url, data=body, method="POST",
                                          headers={"Content-Type": "application/json", "x-goog-api-key": key})
@@ -832,16 +836,16 @@ def ask_gemini(parts, key, tag, timeout=120):
                 data = json.loads(r.read())
             text = data["candidates"][0]["content"]["parts"][0]["text"]
             v = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
-            return v if isinstance(v, dict) else None
+            if isinstance(v, dict):
+                return v
+            why = "the answer was not in the form asked for"
         except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 503) and attempt < 2:
-                time.sleep(20)
-                continue
-            log(f"{tag}: check failed (HTTP {e.code})")
-            return None
-        except Exception as e:
-            log(f"{tag}: check failed ({str(e)[:120]})")
-            return None
+            why = f"HTTP {e.code}"
+            if e.code not in (429, 500, 503):
+                break
+        except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
+            why = str(e)[:120] or type(e).__name__       # a time-out or a dropped line is an OSError
+    log(f"{tag}: check failed ({why})")
     return None
 
 
@@ -856,11 +860,15 @@ def point_bounds(segs, start, end, cap, key):
     num = {k: n for n, k in enumerate(idx, 1)}
     lines = "\n".join(f"{num[k]} | {segs[k]['start']:.1f} | {segs[k]['text']}" for k in idx)
     v = ask_gemini([{"text": POINT_PROMPT.format(a=num[a], b=num[max(a, b)], cap=int(cap)) + "\n\n" + lines}], key, "POINT")
+    if v is None:
+        return None                       # Gemini could not be reached; already logged
     try:
         nf, nl = int(v["first"]), int(v["last"])
     except (KeyError, ValueError, TypeError):
+        log(f"POINT: answer not usable ({json.dumps(v, ensure_ascii=False)[:160]})")
         return None
     if not (1 <= nf <= nl <= len(idx)):
+        log(f"POINT: answer not usable (lines {nf} to {nl} of {len(idx)})")
         return None
     first, last = idx[nf - 1], idx[nl - 1]
     room = cap - 0.8                      # leaves space for a little air around the words
@@ -871,8 +879,10 @@ def point_bounds(segs, start, end, cap, key):
         first -= 1                        # too short to be a clip: let it start earlier
     s, e = segs[first]["start"], segs[last]["end"]
     if e - s > room or e - s < 5:
+        log(f"POINT: answer not usable ({fmt_t(s)} to {fmt_t(e)} is {e - s:.1f} s)")
         return None
     if min(e, end) - max(s, start) < min(end - start, e - s) / 3:
+        log(f"POINT: answer not usable ({fmt_t(s)} to {fmt_t(e)} is a different moment)")
         return None                       # it wandered off to a different moment
     before = segs[first - 1]["end"] if first > 0 else 0.0
     after = segs[last + 1]["start"] if last + 1 < len(segs) else e + 9
