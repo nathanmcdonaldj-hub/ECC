@@ -90,17 +90,20 @@ POINT_PROMPT = (
     "Below are numbered lines from the transcript of a debate, podcast or interview. Each line is: "
     "number | start time in seconds | the words spoken. A short video clip was already cut from line {a} "
     "to line {b}. It may start too late, stop before the point is finished, or run on past it.\n"
-    "Find the ONE complete point that clip is about, so that someone who hears only your lines "
-    "understands it and gets the payoff:\n"
+    "Find the ONE complete point (one subject of the conversation) that clip is about, however long it is, "
+    "so that someone who hears only your lines understands it and gets the payoff:\n"
     "- FIRST line: where that question, claim or challenge is first raised. Start at the beginning of a sentence.\n"
-    "- LAST line: the line that settles the point: the answer, the punchline, the gotcha or mic-drop, or the "
-    "other person's reaction right after it. Stop there. Never stop in the middle of a sentence or in the "
-    "middle of the back-and-forth, and never run on into the next subject.\n"
-    "- FIRST to LAST must last at most {cap} seconds (use the start times). If the whole point is longer "
-    "than that, keep the LAST line and pick a later FIRST line that still makes sense on its own.\n"
+    "- LAST line: the line that settles the point: the end of the answer, the punchline, the gotcha or "
+    "mic-drop, or the other person's reaction right after it. Stop there. A question or a challenge is never "
+    "the end: the point runs on through the reply to it, until that reply has landed. Never stop in the "
+    "middle of a sentence or in the middle of the back-and-forth, and never run on into the next subject.\n"
     "- If lines {a} to {b} already are the complete point, answer with {a} and {b}.\n"
-    "Reply with JSON only: {{\"first\": line number, \"last\": line number, \"ending\": the last five words "
-    "of your LAST line, \"why\": one short sentence}}")
+    "- LATE line: one clip can be at most {cap} seconds long (use the start times). If FIRST to LAST is "
+    "longer than that, do NOT move LAST. Give LATE: the line to start from instead, so that LATE to LAST "
+    "fits in {cap} seconds, begins at the start of a sentence, and still makes sense to someone who did "
+    "not hear the earlier lines. If FIRST to LAST already fits, LATE is the same as FIRST.\n"
+    "Reply with JSON only: {{\"first\": line number, \"last\": line number, \"late\": line number, "
+    "\"ending\": the last five words of your LAST line, \"why\": one short sentence}}")
 
 # --- Stratus House "Reactor" (added 2026-11-27) ------------------------------
 # The dashboard notes the reactor picked for a source in ~/Movies/Clip Inbox/reactor.json
@@ -871,19 +874,37 @@ def point_bounds(segs, start, end, cap, key):
         log(f"POINT: answer not usable (lines {nf} to {nl} of {len(idx)})")
         return None
     first, last = idx[nf - 1], idx[nl - 1]
-    room = cap - 0.8                      # leaves space for a little air around the words
-    while first < last and segs[last]["end"] - segs[first]["start"] > room:
-        first += 1                        # too long for one clip: keep the ending, start later
-    while first > idx[0] and segs[last]["end"] - segs[first]["start"] < POINT_MIN \
-            and segs[last]["end"] - segs[first - 1]["start"] <= room:
-        first -= 1                        # too short to be a clip: let it start earlier
     s, e = segs[first]["start"], segs[last]["end"]
-    if e - s > room or e - s < 5:
-        log(f"POINT: answer not usable ({fmt_t(s)} to {fmt_t(e)} is {e - s:.1f} s)")
-        return None
     if min(e, end) - max(s, start) < min(end - start, e - s) / 3:
         log(f"POINT: answer not usable ({fmt_t(s)} to {fmt_t(e)} is a different moment)")
         return None                       # it wandered off to a different moment
+    room = cap - 0.8                      # leaves space for a little air around the words
+    if e - s > room:
+        # The whole point is too long for one clip: keep the ENDING and start later. Gemini's own
+        # pick of a later start is used when it fits; otherwise the first line that fits, moved on
+        # to the start of a sentence when one is close.
+        whole = e - s
+        try:
+            late = idx[int(v.get("late")) - 1] if 1 <= int(v.get("late")) <= len(idx) else None
+        except (ValueError, TypeError):
+            late = None
+        if late is not None and first < late <= last and POINT_MIN <= e - segs[late]["start"] <= room:
+            first = late
+        else:
+            while first < last and e - segs[first]["start"] > room:
+                first += 1
+            for k in range(first, min(first + 4, last)):
+                if k and segs[k - 1]["text"].rstrip().endswith((".", "?", "!")) and e - segs[k]["start"] >= room * 0.6:
+                    first = k
+                    break
+        log(f"POINT: the whole point is {whole:.0f} s ({fmt_t(s)} to {fmt_t(e)}), too long for one clip: "
+            f"kept the ending, starts at {fmt_t(segs[first]['start'])}")
+    while first > idx[0] and e - segs[first]["start"] < POINT_MIN and e - segs[first - 1]["start"] <= room:
+        first -= 1                        # too short to be a clip: let it start earlier
+    s = segs[first]["start"]
+    if e - s > room or e - s < 5:
+        log(f"POINT: answer not usable ({fmt_t(s)} to {fmt_t(e)} is {e - s:.1f} s)")
+        return None
     before = segs[first - 1]["end"] if first > 0 else 0.0
     after = segs[last + 1]["start"] if last + 1 < len(segs) else e + 9
     s2 = max(0.0, min(s, max(s - 0.25, before + 0.02)))      # a little air, without the neighbour's words
@@ -936,6 +957,11 @@ def whole_points(api, order, clips, job_id, source, key, cap):
             if abs(s - s0) <= POINT_SHIFT and abs(e - e0) <= POINT_SHIFT:
                 log(f"POINT: candidate {i} -> already the whole point ({fmt_t(s0)} to {fmt_t(e0)})")
                 continue
+            twin = next((j for j in order if j != i and min(e, float(clips[j].get("end") or 0))
+                         - max(s, float(clips[j].get("start") or 0)) > (e - s) / 2), None)
+            if twin is not None:
+                log(f"POINT: candidate {i} -> left as it is ({fmt_t(s)} to {fmt_t(e)} would repeat candidate {twin})")
+                continue
             log(f"POINT: candidate {i} -> {fmt_t(s0)}-{fmt_t(e0)} becomes {fmt_t(s)}-{fmt_t(e)} "
                 f"({e - s:.1f} s), ends on \"{ending}\": {why}")
             progress("point")
@@ -970,7 +996,7 @@ def show_points(folder, key):
             same = abs(s - s0) <= POINT_SHIFT and abs(e - e0) <= POINT_SHIFT
             print(f"   whole point {fmt_t(s)}-{fmt_t(e)} ({e - s:.1f} s){' = same, no re-cut' if same else ' = RE-CUT'}: {why}")
             inside = [x for x in segs if x["end"] > s and x["start"] < e]
-            for x in inside[:3] + ([{"start": 0, "text": "..."}] if len(inside) > 6 else []) + inside[3:][-3:]:
+            for x in inside[:3] + ([{"start": 0, "text": "..."}] if len(inside) > 9 else []) + inside[3:][-6:]:
                 print(f"   {fmt_t(x['start']) if x['text'] != '...' else '':>8} {x['text']}")
             was_end = [x for x in segs if x["start"] < e0 and x["end"] > e0 - 6]
             print("   the old clip ended on:", " ".join(x["text"] for x in was_end)[-140:])
