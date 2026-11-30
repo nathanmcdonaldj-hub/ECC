@@ -71,6 +71,37 @@ BIG_PROMPT = ("You get the audio of one short clip (under 60 s) and {n} frames f
 # If OpenShorts' /api/process takes a free-text focus for picking moments, set its field name here.
 OPENSHORTS_HINT_FIELD = None
 
+# --- the whole point (2026-11-30) ---------------------------------------------
+# Mr. McDonald: debate clips stopped before the point was finished, so the completed subject or the
+# mic-drop line was missing. Two causes inside OpenShorts: a moment that runs past the length limit
+# has its ENDING chopped off, and nothing makes a clip end on the finished point. So for every big
+# moment kept from a conversation, Gemini reads the transcript around it (OpenShorts saves it, with
+# timings, in the job's _metadata.json) and marks where that point begins and the line that settles
+# it. When that differs from the clip OpenShorts cut, the point is cut out of the full video on the
+# Mac and sent through OpenShorts again as one clip that fills it (the same path as his own start
+# and end times). When the length limit is too short for the whole point, the ENDING is kept and
+# the start moves later. If any of this fails, the clip OpenShorts made is kept, so a run never
+# ends with fewer clips than before.
+POINT_BEFORE, POINT_AFTER = 75, 90    # seconds of transcript read before and after a clip
+POINT_SHIFT = 1.2                     # a start or end that would move less than this is left alone
+POINT_MIN = 12                        # a point is never made shorter than this many seconds
+POINT_SLACK = 1.0                     # the re-cut clip may be this much shorter than the point, no more
+POINT_PROMPT = (
+    "Below are numbered lines from the transcript of a debate, podcast or interview. Each line is: "
+    "number | start time in seconds | the words spoken. A short video clip was already cut from line {a} "
+    "to line {b}. It may start too late, stop before the point is finished, or run on past it.\n"
+    "Find the ONE complete point that clip is about, so that someone who hears only your lines "
+    "understands it and gets the payoff:\n"
+    "- FIRST line: where that question, claim or challenge is first raised. Start at the beginning of a sentence.\n"
+    "- LAST line: the line that settles the point: the answer, the punchline, the gotcha or mic-drop, or the "
+    "other person's reaction right after it. Stop there. Never stop in the middle of a sentence or in the "
+    "middle of the back-and-forth, and never run on into the next subject.\n"
+    "- FIRST to LAST must last at most {cap} seconds (use the start times). If the whole point is longer "
+    "than that, keep the LAST line and pick a later FIRST line that still makes sense on its own.\n"
+    "- If lines {a} to {b} already are the complete point, answer with {a} and {b}.\n"
+    "Reply with JSON only: {{\"first\": line number, \"last\": line number, \"ending\": the last five words "
+    "of your LAST line, \"why\": one short sentence}}")
+
 # --- Stratus House "Reactor" (added 2026-11-27) ------------------------------
 # The dashboard notes the reactor picked for a source in ~/Movies/Clip Inbox/reactor.json
 # ({"links": {url: character}, "files": {name: character}}). Each finished clip (captions already
@@ -760,6 +791,181 @@ def pick_big_moments(order, clips, job_id, key, name):
     return big
 
 
+def job_transcript(job_id):
+    """The lines OpenShorts heard in a job's video: [{"start", "end", "text"}], or [] when it kept none."""
+    import glob
+    for meta in sorted(glob.glob(os.path.join(REPO, "output", job_id, "*_metadata.json"))):
+        try:
+            with open(meta, encoding="utf-8") as fh:
+                segs = (json.load(fh).get("transcript") or {}).get("segments") or []
+            out = [{"start": float(s["start"]), "end": float(s["end"]), "text": str(s.get("text") or "").strip()}
+                   for s in segs if str(s.get("text") or "").strip()]
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            continue
+        if out:
+            return out
+    return []
+
+
+def job_source(job_id, source):
+    """The full video a job was made from, as a file on the Mac, or None."""
+    if not source.startswith(("http://", "https://")):
+        return source if os.path.isfile(source) else None
+    import glob
+    for meta in sorted(glob.glob(os.path.join(REPO, "output", job_id, "*_metadata.json"))):
+        for ext in (".mp4", ".mkv", ".webm", ".mov"):
+            if os.path.isfile(meta[:-len("_metadata.json")] + ext):
+                return meta[:-len("_metadata.json")] + ext
+    return None
+
+
+def ask_gemini(parts, key, tag, timeout=120):
+    """Gemini's JSON answer as a dict, or None when the call failed (logged under tag)."""
+    body = json.dumps({"contents": [{"parts": parts}],
+                       "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}).encode()
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, data=body, method="POST",
+                                         headers={"Content-Type": "application/json", "x-goog-api-key": key})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = json.loads(r.read())
+            text = data["candidates"][0]["content"]["parts"][0]["text"]
+            v = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
+            return v if isinstance(v, dict) else None
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 503) and attempt < 2:
+                time.sleep(20)
+                continue
+            log(f"{tag}: check failed (HTTP {e.code})")
+            return None
+        except Exception as e:
+            log(f"{tag}: check failed ({str(e)[:120]})")
+            return None
+    return None
+
+
+def point_bounds(segs, start, end, cap, key):
+    """Where the whole point around a clip begins and ends, from the transcript.
+    Returns (start, end, ending words, why) in seconds of the full video, or None to leave the clip as it is."""
+    idx = [k for k, s in enumerate(segs) if s["end"] > start - POINT_BEFORE and s["start"] < end + POINT_AFTER]
+    if len(idx) < 3:
+        return None
+    a = next((k for k in idx if segs[k]["end"] > start + 0.2), idx[0])
+    b = next((k for k in reversed(idx) if segs[k]["start"] < end - 0.2), idx[-1])
+    num = {k: n for n, k in enumerate(idx, 1)}
+    lines = "\n".join(f"{num[k]} | {segs[k]['start']:.1f} | {segs[k]['text']}" for k in idx)
+    v = ask_gemini([{"text": POINT_PROMPT.format(a=num[a], b=num[max(a, b)], cap=int(cap)) + "\n\n" + lines}], key, "POINT")
+    try:
+        nf, nl = int(v["first"]), int(v["last"])
+    except (KeyError, ValueError, TypeError):
+        return None
+    if not (1 <= nf <= nl <= len(idx)):
+        return None
+    first, last = idx[nf - 1], idx[nl - 1]
+    room = cap - 0.8                      # leaves space for a little air around the words
+    while first < last and segs[last]["end"] - segs[first]["start"] > room:
+        first += 1                        # too long for one clip: keep the ending, start later
+    while first > idx[0] and segs[last]["end"] - segs[first]["start"] < POINT_MIN \
+            and segs[last]["end"] - segs[first - 1]["start"] <= room:
+        first -= 1                        # too short to be a clip: let it start earlier
+    s, e = segs[first]["start"], segs[last]["end"]
+    if e - s > room or e - s < 5:
+        return None
+    if min(e, end) - max(s, start) < min(end - start, e - s) / 3:
+        return None                       # it wandered off to a different moment
+    before = segs[first - 1]["end"] if first > 0 else 0.0
+    after = segs[last + 1]["start"] if last + 1 < len(segs) else e + 9
+    s2 = max(0.0, min(s, max(s - 0.25, before + 0.02)))      # a little air, without the neighbour's words
+    e2 = max(e, min(e + 0.4, after - 0.02))
+    return s2, e2, str(v.get("ending") or "")[:80], str(v.get("why") or "")[:160]
+
+
+def recut(api, source_file, start, end, cap):
+    """Send one stretch of the full video through OpenShorts again as ONE clip that fills it.
+    Returns the new clip (its times are in the full video, "_job" is its job) and the seconds missing at its end."""
+    work = os.path.join(HIDE_WORK, "point" + time.strftime("_%H%M%S"))
+    os.makedirs(work, exist_ok=True)
+    try:
+        part_file, seconds = cut_part(source_file, work, start, end)
+        low = round(max(5.0, seconds - POINT_SLACK), 1)
+        body = {"acknowledged": True, "output_format": "vertical", "captions": True, "auto_hook": True,
+                "target_clips": 1, "clip_min_seconds": low,
+                "clip_max_seconds": max(int(cap), int(math.ceil(low + 5))),     # OpenShorts wants max 5 s above min
+                "upload_id": upload(api, part_file)}
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    jid = api.call("POST", "/api/process", json.dumps(body).encode(), {"Content-Type": "application/json"})["job_id"]
+    log(f"POINT: job {jid} started")
+    got = (wait_job(api, jid, 45 * 60).get("result") or {}).get("clips") or []
+    if not got:
+        raise RuntimeError("the re-cut came back with no clip")
+    c = dict(max(got, key=lambda x: float(x.get("end") or 0) - float(x.get("start") or 0)))
+    rel_s, rel_e = float(c.get("start") or 0), float(c.get("end") or 0)
+    c["_job"], c["start"], c["end"] = jid, start + rel_s, start + rel_e
+    return c, seconds - rel_e
+
+
+def whole_points(api, order, clips, job_id, source, key, cap):
+    """Give every kept big moment its whole point (see "the whole point" at the top). Changes clips in place."""
+    segs, src = job_transcript(job_id), job_source(job_id, source)
+    if not segs or not src:
+        log("POINT: no transcript or no full video for this job, clips left as OpenShorts cut them")
+        return
+    for i in order:
+        c = clips[i]
+        if not c.get("big_moment"):
+            continue
+        s0, e0 = float(c.get("start") or 0), float(c.get("end") or 0)
+        try:
+            found = point_bounds(segs, s0, e0, cap, key)
+            if not found:
+                log(f"POINT: candidate {i} -> left as it is (no clear answer)")
+                continue
+            s, e, ending, why = found
+            if abs(s - s0) <= POINT_SHIFT and abs(e - e0) <= POINT_SHIFT:
+                log(f"POINT: candidate {i} -> already the whole point ({fmt_t(s0)} to {fmt_t(e0)})")
+                continue
+            log(f"POINT: candidate {i} -> {fmt_t(s0)}-{fmt_t(e0)} becomes {fmt_t(s)}-{fmt_t(e)} "
+                f"({e - s:.1f} s), ends on \"{ending}\": {why}")
+            progress("point")
+            new, lost = recut(api, src, s, e, cap)
+            if lost > 2.0:
+                log(f"POINT: candidate {i} -> the re-cut lost {lost:.1f} s of the ending, kept the clip OpenShorts made")
+                continue
+            new["big_moment"], new["predicted_score"] = c["big_moment"], c.get("predicted_score")
+            new["whole_point"] = {"was": [s0, e0], "ending": ending, "why": why}
+            clips[i] = new
+            log(f"POINT: candidate {i} -> re-cut done, {fmt_t(new['start'])} to {fmt_t(new['end'])} "
+                f"(starts {new['start'] - s:.1f} s into the point, ends {max(0.0, lost):.1f} s before its end)")
+        except Exception as ex:
+            log(f"POINT: candidate {i} -> could not re-cut, kept the clip OpenShorts made ({str(ex)[:200]})")
+
+
+def show_points(folder, key):
+    """--points: say where the whole point of each big moment in a Clips Ready folder is. Cuts and changes nothing."""
+    with open(os.path.join(folder, "clips.json"), encoding="utf-8") as fh:
+        d = json.load(fh)
+    segs = job_transcript(d["job_id"])
+    print(f"job {d['job_id']}: {len(segs)} transcript lines, full video: {job_source(d['job_id'], d.get('source') or '')}")
+    for n, c in enumerate(d.get("clips") or [], 1):
+        s0, e0 = float(c.get("start") or 0), float(c.get("end") or 0)
+        for cap in (59, 54):
+            found = point_bounds(segs, s0, e0, cap, key) if segs else None
+            print(f"\nclip {n}, limit {cap} s: was {fmt_t(s0)}-{fmt_t(e0)} ({e0 - s0:.1f} s)")
+            if not found:
+                print("   no clear answer: it would be left as it is")
+                continue
+            s, e, ending, why = found
+            same = abs(s - s0) <= POINT_SHIFT and abs(e - e0) <= POINT_SHIFT
+            print(f"   whole point {fmt_t(s)}-{fmt_t(e)} ({e - s:.1f} s){' = same, no re-cut' if same else ' = RE-CUT'}: {why}")
+            inside = [x for x in segs if x["end"] > s and x["start"] < e]
+            for x in inside[:3] + ([{"start": 0, "text": "..."}] if len(inside) > 6 else []) + inside[3:][-3:]:
+                print(f"   {fmt_t(x['start']) if x['text'] != '...' else '':>8} {x['text']}")
+            was_end = [x for x in segs if x["start"] < e0 and x["end"] > e0 - 6]
+            print("   the old clip ended on:", " ".join(x["text"] for x in was_end)[-140:])
+
+
 MEDIA_EXT = (".mp4", ".mov", ".m4v", ".mkv", ".webm", ".m4a", ".mp3", ".wav", ".aac", ".opus", ".ogg")
 
 
@@ -839,8 +1045,9 @@ def thumbnail(clip_host_path, job_id, clip_file, dest):
     shutil.move(os.path.join(REPO, "output", job_id, os.path.basename(tmp)), dest)
 
 
-def collect(api, status, source, display=None, game_key=None, big_key=None, reactor=None, part=None):
-    """part: (start in the full video, seconds of the cut part, True when it must be one clip that fills it)."""
+def collect(api, status, source, display=None, game_key=None, big_key=None, reactor=None, part=None, cap=59):
+    """part: (start in the full video, seconds of the cut part, True when it must be one clip that fills it).
+    cap: the longest a clip may be in this run, in seconds."""
     job_id = status["job_id"]
     clips = (status.get("result") or {}).get("clips") or []
     if not clips:
@@ -870,6 +1077,8 @@ def collect(api, status, source, display=None, game_key=None, big_key=None, reac
     elif big_key:
         order = pick_big_moments(order, clips, job_id, big_key, os.path.basename(name).replace("_", " "))
     order = order[:TOP_N]
+    if big_key and not part and any(clips[i].get("big_moment") for i in order):
+        whole_points(api, order, clips, job_id, source, big_key, cap)   # conversations: each clip holds the whole point
     offset = part[0] if part else 0.0
     if part and part[2]:
         # his own part: keep the one clip that covers the most of it, and note how much that is
@@ -889,7 +1098,8 @@ def collect(api, status, source, display=None, game_key=None, big_key=None, reac
         c = clips[i]
         rel = c.get("video_url") or ""
         clip_file = os.path.basename(rel.split("?")[0])
-        src = os.path.join(REPO, "output", job_id, clip_file)
+        cjob = c.get("_job") or job_id       # a clip re-cut to its whole point lives in its own job folder
+        src = os.path.join(REPO, "output", cjob, clip_file)
         if not os.path.exists(src):
             raise RuntimeError(f"clip file missing on disk: {src}")
         dest = os.path.join(folder, f"clip{n}.mp4")
@@ -899,19 +1109,19 @@ def collect(api, status, source, display=None, game_key=None, big_key=None, reac
             label, base = os.path.basename(name), src
             try:
                 if bottom:   # his box sits at the bottom: the words go just above it first
-                    base = raise_captions(job_id, clip_file, bottom, n, scale)
-                added = reactor_render(reactor, base, dest, label, speech_end(job_id, clip_file))
+                    base = raise_captions(cjob, clip_file, bottom, n, scale)
+                added = reactor_render(reactor, base, dest, label, speech_end(cjob, clip_file))
             except Exception as e:
                 log(f"REACTOR: failed to move the words above him on clip {n}, kept the plain clip: "
                     f"{label} ({str(e)[:200]})")
             finally:
-                drop_raised(job_id, n)
+                drop_raised(cjob, n)
         if added:
             log(f"REACTOR: {reactor} added to clip {n}: {os.path.basename(name)}")
         else:
             shutil.copy2(src, dest)
         try:
-            thumbnail(src, job_id, clip_file, os.path.join(folder, f"clip{n}.jpg"))
+            thumbnail(src, cjob, clip_file, os.path.join(folder, f"clip{n}.jpg"))
         except Exception as e:
             log(f"thumbnail {n} failed: {e}")
         s, e = float(c.get("start") or 0) + offset, float(c.get("end") or 0) + offset   # times in the full video
@@ -941,6 +1151,9 @@ def main():
     key = read_key()
     if not key:
         raise RuntimeError("GEMINI_API_KEY is empty in autopilot-keys.env")
+    if "--points" in sys.argv:      # look only: where is the whole point of each big moment in a Clips Ready folder
+        show_points(video, key)
+        return
     api = Api(key)
     api.call("GET", "/health/ready")
     if dry:
@@ -956,6 +1169,7 @@ def main():
     trim = trim_pick(video, is_url)
     if reactor:
         body["clip_max_seconds"] = 59 - reactor_room(reactor)
+    cap = body["clip_max_seconds"]     # the longest a clip may be in this run
     if game:
         body["target_clips"] = GAME_CANDIDATES   # more candidates, keep the best 3 that show the game
     elif not hide:
@@ -1032,7 +1246,7 @@ def main():
     gk = key if game else None
     if not hide:
         wait_and_collect(api, jid, video, quiet, display, game_key=gk,
-                         big_key=None if (game or own) else key, reactor=reactor, part=part)
+                         big_key=None if (game or own) else key, reactor=reactor, part=part, cap=cap)
         progress("done")
         return
     try:
@@ -1060,7 +1274,8 @@ def upload(api, video):
     return slot["upload_id"]
 
 
-def wait_and_collect(api, jid, video, quiet, display=None, game_key=None, big_key=None, reactor=None, part=None):
+def wait_job(api, jid, limit=4 * 3600):
+    """Wait for an OpenShorts job to finish. Returns its last status; raises when it failed or took too long."""
     t0, last = time.time(), None
     while True:
         st = api.call("GET", f"/api/status/{jid}")
@@ -1073,11 +1288,16 @@ def wait_and_collect(api, jid, video, quiet, display=None, game_key=None, big_ke
             break
         if s in ("failed", "error", "cancelled"):
             raise RuntimeError(f"job {s}: " + " | ".join((st.get("logs") or [])[-6:]))
-        if time.time() - t0 > 4 * 3600:
-            raise RuntimeError("job still running after 4 h")
+        if time.time() - t0 > limit:
+            raise RuntimeError("job still running after " + (f"{limit // 3600} h" if limit >= 3600 else f"{limit // 60} min"))
         time.sleep(20)
     st["job_id"] = jid
-    folder = collect(api, st, video, display, game_key, big_key, reactor, part)
+    return st
+
+
+def wait_and_collect(api, jid, video, quiet, display=None, game_key=None, big_key=None, reactor=None, part=None, cap=59):
+    st = wait_job(api, jid)
+    folder = collect(api, st, video, display, game_key, big_key, reactor, part, cap)
     log(f"saved clips to {folder}")
     print(f"SAVED {folder}", flush=True)
     if not quiet:

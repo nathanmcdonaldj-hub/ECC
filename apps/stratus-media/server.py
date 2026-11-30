@@ -2401,12 +2401,14 @@ def clipper_progress(running=None):
                 step, detail = 3, "Listening to the video and picking the best parts. This is the longest step."
             else:
                 detail = "Downloading the video."
-        elif s in ("check", "finish", "voice", "done"):
+        elif s in ("check", "point", "finish", "voice", "done"):
             look = _job_look(p.get("job"))
             title = look.get("title") or title
             step = 5
             if s == "check":
                 detail = "Checking which clips are good enough to keep."
+            elif s == "point":
+                detail = "Cutting a clip again so it holds the whole point, start to mic-drop. This adds a few minutes."
             elif s == "voice":
                 detail = "Taking the streamer's voice out of the clips."
             elif s == "done":

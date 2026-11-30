@@ -16,6 +16,23 @@ The Studio Floor is Mr. McDonald's own pixel-art office picture. Everything live
   (kept in the project files under `media-dashboard/design/`). Run it again only if the design changes.
 - Still pictures only: nothing on the floor moves.
 
+## Debate clips hold the whole point (2026-11-30)
+
+Clips from debates and podcasts used to stop before the point was finished. OpenShorts chops the
+ENDING of a moment that runs past the length limit, and nothing made a clip end on the finished point.
+
+- For every big moment kept from a conversation, `process_video.py` (`whole_points`) has Gemini read the
+  transcript around it (OpenShorts saves it in the job's `_metadata.json`) and mark the line where the
+  point begins and the line that settles it.
+- When that differs from the clip by more than about a second, the point is cut out of the full video
+  on the Mac and sent through OpenShorts again as one clip that fills it (the same path as "Clip only
+  one part"). When the limit (59 s, less with a reactor) is too short, the ENDING is kept and the
+  start moves later.
+- Any failure keeps the clip OpenShorts made, so a run never ends with fewer clips. Each re-cut adds a
+  few minutes. Log lines start with `POINT:`.
+- Not used for game-play runs, "Hide the streamer" runs, or a part he picked himself.
+- Look only, nothing cut: `process_video.py "CLIPS_READY_FOLDER" --points`.
+
 ## Clip only one part of a video (2026-11-29)
 
 The Inbox Clerk has optional Start and End boxes (minutes and seconds). Empty boxes change nothing.
