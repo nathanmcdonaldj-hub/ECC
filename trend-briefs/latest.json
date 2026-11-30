@@ -1,63 +1,63 @@
 {
-  "report": 7,
-  "date": "2026-11-28",
-  "generated_at": "2026-11-29T02:58:00Z",
+  "report": 8,
+  "date": "2026-11-29",
+  "generated_at": "2026-11-30T02:58:00Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "#1 and #2 use other people's original audio; may be blocked on business accounts, Instagram and YouTube. Fall back to TikTok only plus a trending Reels sound.",
-    "#2 names GTA 6 but must not show its footage or logo (copyright); AI city visuals only.",
-    "#3 health claim stays general (grip strength is a well-studied healthy-aging sign); fictional AI person, no medical promises."
+    "#1 'Who's That?' audio is someone else's; may be blocked on business accounts, Instagram and YouTube. Fall back to TikTok only plus a trending Reels sound.",
+    "AI often misspells signs and on-screen words; every word in #1 and #2 is checked before approval.",
+    "4 of the last 6 picks were dogs, so tonight's pick goes to business."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Funny + Dogs",
-      "title": "\"Don't be angry, I'm so cute\": the chewed package",
-      "length": "8-10 s",
-      "why": "240 creators, Fresh, just spotted (Virlo, Nov 28)",
-      "hook": "When he opens my Black Friday package before I do...",
-      "caption": "He's not sorry. Tag someone whose dog does this. #funnydog #dogsoftiktok #blackfriday #puppy",
-      "sound": "Trend's own audio (may be blocked outside personal TikTok)",
-      "post_time": "Sun Nov 29, 5-7 PM Phoenix (fast-moving new trend; Sunday-evening scroll peak)",
+      "niche": "Business + Funny",
+      "title": "\"Who's That?\" soft launch: the reveal is the business",
+      "length": "10-12 s",
+      "why": "277 creators, Fresh, new this week (Virlo, Nov 29)",
+      "hook": "Soft launching who I've been spending all my time with...",
+      "caption": "Been seeing someone. It's my business. Who else is in a relationship with their grind? #entrepreneur #smallbusiness #softlaunch #businessowner",
+      "sound": "Trend's own 'Who's That?' audio (may be blocked outside personal TikTok)",
+      "post_time": "Mon Nov 30, 6-8 PM Phoenix (Cyber Monday evening; business owners online)",
       "build_plan": [
-        "AI visuals: living room covered in shredded cardboard, 3 s",
-        "Slow push-in on a fluffy puppy in the empty box, head tilted, 5 s",
-        "Text on the beat: 'Don't be angry because I'm so cute.' No voice"
+        "AI visuals: 3 teasing shots, 2 s each (two coffee cups at 5 AM, a hand on a laptop late at night, a shadow across a desk)",
+        "On the beat, reveal a glowing shop sign or website reading 'OPEN', 3 s",
+        "Text: 'We're official.' No voice"
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Business",
-      "title": "\"Everyone plays GTA 6 except me\"",
-      "length": "8-10 s",
-      "why": "199 creators, new; base 'partying except me' trend 582, +67% (Virlo, Nov 28)",
-      "hook": "In this town everyone plays GTA 6 except me...",
-      "caption": "They're playing. You're building. Tag a builder. #entrepreneur #success #businessowner #grind",
-      "sound": "Trend's own audio (may be blocked outside personal TikTok)",
-      "post_time": "Mon Nov 30, 7-9 PM Phoenix (Cyber Monday night scrolling)",
+      "niche": "Success",
+      "title": "5:00-6:30 AM founder routine, timestamped",
+      "length": "20-25 s",
+      "why": "10x usual views, 10 accounts (Volume, Nov 28)",
+      "hook": "5:00 AM. Day 1 of December. Most people start in January.",
+      "caption": "Day 1 of 31. Which part are you stealing? #morningroutine #success #discipline #5amclub",
+      "sound": "Upbeat focused track from app library (safe everywhere)",
+      "post_time": "Tue Dec 1, 5-7 AM Phoenix (same hour as the video; early risers scrolling)",
       "build_plan": [
-        "AI visuals: night city, every window glowing with TV light, 4 s (no game footage)",
-        "Zoom into one office window: laptop, coffee, whiteboard of plans, 4 s",
-        "Text: '...I'm building mine.' No voice"
+        "AI visuals: 6 shots, 3 s each (alarm 5:00, water 5:05, dawn walk 5:15, journal 5:45, workout 6:00, laptop 6:30)",
+        "Timestamp in the corner of every shot",
+        "AI voice on the last shot only: '31 days. Start today.'"
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Anti-aging",
-      "title": "The dead-hang test",
-      "length": "15-20 s",
-      "why": "17x usual views, 12 accounts (Volume, Nov 27)",
-      "hook": "This 70-year-old can hang for 60 seconds. Here's why that matters.",
-      "caption": "How long can you hang? Test it this week. #antiaging #longevity #gripstrength #over40",
-      "sound": "AI voice + calm beat from app library (safe everywhere)",
-      "post_time": "Tue Dec 1, 6-8 AM Phoenix (new-month health goals)",
+      "niche": "Fitness + Funny",
+      "title": "\"Every gym regular in December when...\"",
+      "length": "7-9 s",
+      "why": "7x usual views, 15 accounts (Volume, Nov 28)",
+      "hook": "Every gym regular in December when every machine is free:",
+      "caption": "31 days of peace. Then January hits. Tag your gym buddy. #gymhumor #fitness #gymlife #december",
+      "sound": "Calm happy track from app library, then a record scratch (safe everywhere)",
+      "post_time": "Wed Dec 2, 6-8 AM Phoenix (gym-goers scroll before early workouts)",
       "build_plan": [
-        "AI visuals: fictional older man doing a calm dead hang in a park, 4 s",
-        "AI voice: 'Grip strength is one of the strongest signs of how well you're aging. Try it: hang as long as you can.'",
-        "Text: target chart (under 20 s / 20-40 s / 40 s+), end on 'Comment your time.'"
+        "AI visuals: empty gym, one guy slowly spinning with arms out, 4 s",
+        "Cut to text 'January:' over a packed gym, 3 s",
+        "AI voice whispers: 'Enjoy it while it lasts.'"
       ]
     }
   ]
