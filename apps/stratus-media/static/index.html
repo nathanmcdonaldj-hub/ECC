@@ -6,11 +6,13 @@
 <title>Stratus House Media</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e3b54a'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-weight='700' font-size='28' text-anchor='middle' fill='%23030b2e'%3ESH%3C/text%3E%3C/svg%3E">
 <style>
-/* Look B "Studio Cards": flat navy, big rounded cards, gold actions; studio floor of stations with little workers. */
+/* "SH Studio" look (his design, 2026-11-29): night-time studio, neon-blue trim, gold actions.
+   The Studio Floor is his pixel-art office picture with live status marks and numbers drawn on top. */
 :root{
-  --navy:#030b2e; --floor:#0a1747; --card:#13215c; --card2:#1a2a6c; --line:#2a3b7d;
-  --gold:#e3b54a; --gold2:#f6dc8a; --ink:#eef1fb; --mute:#9aa6cf;
-  --ok:#3ecf8e; --sleep:#7a86b3; --bad:#ff6b6b; --tt:#ff5c8a;
+  --navy:#030a26; --floor:#051238; --card:#0a1b4b; --card2:#0f2460; --line:#27448f;
+  --neon:#3b8dff; --neon2:#8fd0ff;
+  --gold:#e9b949; --gold2:#fad16b; --ink:#eef1fb; --mute:#9aa6cf;
+  --ok:#3be477; --sleep:#8d95a8; --bad:#ff6b6b; --tt:#ff5c8a;
   --sans:"Bricolage Grotesque","Manrope","Avenir Next","Helvetica Neue",system-ui,sans-serif;
   --serif:"Cinzel","Trajan Pro",Georgia,serif;
   color-scheme:dark;
@@ -21,31 +23,27 @@ html,body{margin:0;background:var(--navy);color:var(--ink);font-family:var(--san
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 60px;display:flex;flex-direction:column;gap:16px}
-.hero{position:relative;height:84px;margin:-6px -10px 2px}
-.hero img{position:absolute;top:0;left:50%;transform:translateX(-50%);height:84px;width:auto;max-width:34%;object-fit:cover;object-position:50% 50%;
-  -webkit-mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 66%,transparent);
-  -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 66%,transparent);mask-composite:intersect}
-.bar{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:14px 10px 0;pointer-events:none}
-.bar>*{pointer-events:auto}
-.bar .pill{box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.gatebox{display:flex;flex-direction:column;align-items:center;gap:3px;margin-right:auto}
-.gate{border:0;border-radius:999px;padding:10px 22px;font-weight:900;font-size:15px;letter-spacing:.08em;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);display:inline-flex;align-items:center;gap:8px}
-.gate::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}
-.gate.open{background:var(--ok);color:#062b1c}
-.gate.closed{background:#3a2440;color:#ff9b9b;border:1px solid var(--bad)}
-.gatebox small{font-size:11px;color:var(--ink);font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.8);white-space:nowrap}
+.wrap{max-width:1500px;margin:0 auto;padding:14px 20px 60px;display:flex;flex-direction:column;gap:14px}
+.topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.topbar .pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.gatebox{display:flex;align-items:center;gap:10px;justify-self:start}
+.gate{border:2px solid;border-radius:999px;padding:8px 20px;font-weight:900;font-size:16px;letter-spacing:.06em;cursor:pointer;display:inline-flex;align-items:center;gap:9px}
+.gate::before{content:"";width:11px;height:11px;border-radius:50%;background:currentColor}
+.gate.open{background:#06261a;color:#3ff474;border-color:#2fd46a;box-shadow:0 0 14px rgba(63,244,116,.35)}
+.gate.closed{background:#2a1020;color:#ff9b9b;border-color:var(--bad);box-shadow:0 0 14px rgba(255,107,107,.3)}
+.gatebox small{font-size:12px;color:var(--mute);font-weight:700;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:10px;line-height:1}
+.brand b{font:700 26px Georgia,"Times New Roman",serif;color:var(--gold2);text-shadow:0 0 12px rgba(250,209,107,.35)}
+.brand span{border-left:2px solid var(--neon2);padding-left:11px;font:300 22px var(--sans);letter-spacing:.16em;color:var(--neon2);text-shadow:0 0 10px var(--neon)}
+body.tab-floor .brand{visibility:hidden}   /* the floor picture has the sign on its wall */
+@media (max-width:820px){.topbar{grid-template-columns:1fr;justify-items:center}.gatebox{justify-self:center}.topbar .pills{justify-content:center}body.tab-floor .brand{display:none}}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(2,6,24,.7);display:grid;place-items:center;padding:16px}
 .modal .card{background:var(--card2);border:1px solid var(--gold);border-radius:20px;padding:20px;max-width:440px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .modal h3{margin:0;font-size:19px}
 .modal p{margin:0}
 .modal .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
-@media (max-width:700px){.hero{height:auto}.hero img{position:relative;display:block;height:70px;max-width:80%;left:auto;transform:none;margin:0 auto}.bar{justify-content:center;padding-top:0}}
-.sh{width:44px;height:44px;border-radius:12px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font:700 18px var(--serif)}
-.bar h1{margin:0;font-size:20px;font-weight:800;flex:1 1 240px}
-.bar h1 small{display:block;font-size:12px;color:var(--mute);font-weight:600}
-.pill{border:0;font-size:12px;font-weight:800;padding:8px 13px;border-radius:999px;background:var(--card);white-space:nowrap}
-.pill.g{background:var(--gold);color:var(--navy)}
+.pill{border:1px solid var(--line);font-size:12px;font-weight:800;padding:8px 13px;border-radius:999px;background:var(--card);white-space:nowrap}
+.pill.g{background:linear-gradient(180deg,#fad961,#dca02f);border-color:transparent;color:#0b0b12}
 .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:0}
 .tab{border:0;background:none;color:var(--mute);font-weight:800;font-size:14px;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer}
 .tab.on{color:var(--ink);border-bottom-color:var(--gold)}
@@ -135,10 +133,11 @@ details.pr summary{cursor:pointer;font-size:12px;color:var(--mute);font-weight:8
 .streak{font-size:28px;font-weight:900;color:var(--gold2)}
 .empty{background:var(--card);border-radius:18px;padding:28px;text-align:center;color:var(--mute)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.kpi{background:var(--card);border-radius:16px;padding:12px 14px;border:0;text-align:left}
+.kpi{background:var(--card);border-radius:16px;padding:10px 14px;border:1px solid var(--line);text-align:left}
 .kpi .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
 .kpi .k{font-size:12px;color:var(--mute);font-weight:600}
-.kpi.hi{background:var(--gold);color:var(--navy)} .kpi.hi .k{color:#3b2e0a}
+.kpi.hi{background:linear-gradient(180deg,#fad961,#dca02f);border-color:transparent;color:#0b0b12} .kpi.hi .k{color:#3b2e0a}
+body.tab-floor #kpis{order:5}   /* on the Studio Floor the picture comes first; the number tiles sit under it */
 .errs{display:flex;flex-direction:column;gap:8px}
 .err{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;background:rgba(255,107,107,.1);border:1px solid var(--bad);border-radius:14px;padding:12px 14px}
 .err .ic{width:28px;height:28px;border-radius:50%;background:var(--bad);color:var(--navy);display:grid;place-items:center;font-weight:800;flex:none}
@@ -150,44 +149,79 @@ details.pr summary{cursor:pointer;font-size:12px;color:var(--mute);font-weight:8
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.floor{background:var(--floor);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.lanehead{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);font-weight:800;margin:4px 6px 2px}
-.lane{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.belt{height:10px;border-radius:5px;margin:6px 6px 4px;background:repeating-linear-gradient(90deg,rgba(227,181,74,.55) 0 14px,transparent 14px 26px);background-size:26px 10px;opacity:.55}
-@keyframes belt{to{background-position:26px 0}}
-.st{background:var(--card);border-radius:18px;padding:12px 12px 14px;display:flex;flex-direction:column;gap:5px;min-width:0;position:relative;border:1px solid transparent;text-align:left;color:var(--ink)}
-.st:hover{border-color:var(--line)}
-.st.you{border-color:var(--gold);background:linear-gradient(180deg,#2a2a4f,#13215c)}
-.st.error{border-color:var(--bad);background:linear-gradient(180deg,#3a1f3a,#13215c)}
-.sign{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.sign b{font-size:13px;font-weight:800}
-.num{font-size:11px;color:var(--mute);font-weight:800}
-.stage{height:190px;display:flex;align-items:flex-end;justify-content:center;position:relative}
-.stage svg{height:106px;width:auto;max-width:100%}
-.stage::before{content:"";position:absolute;bottom:2px;left:30%;right:30%;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent)}
-.stage img.emp{position:relative;height:182px;width:auto;max-width:100%;object-fit:contain;display:block;transform-origin:50% 100%;transition:transform .25s}
-.st:hover .stage img.emp{transform:scale(1.04)}
-.st.error .stage img.emp{filter:sepia(.4) saturate(1.6) hue-rotate(-35deg) brightness(.85)}
-img.face{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 0%;background:#13215c;border:2px solid var(--gold)}
-.desk{position:absolute;left:8%;right:8%;bottom:0;height:6px;border-radius:3px;background:var(--gold);opacity:.8}
-.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800}
-.doing{font-size:12px;color:var(--mute)}
-.zzz{position:absolute;right:20%;top:6px;font-weight:800;color:var(--sleep);font-size:13px}
-
-@keyframes bob{50%{transform:translateY(-3px)}}
-.badge{position:absolute;top:-9px;right:10px;background:var(--gold);color:var(--navy);font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
-.st.error .badge{background:var(--bad)}
-@media (prefers-reduced-motion:reduce){.belt,.st.ok svg{animation:none}}
+/* Studio Floor: his picture, with a click area + live status mark for each employee, and the live wall screens */
+.floorwrap{overflow-x:auto;border-radius:18px;box-shadow:0 0 0 1px rgba(59,141,255,.5),0 0 26px rgba(59,141,255,.22)}
+.fart{position:relative;min-width:940px;aspect-ratio:2688/1152;background:#0b0f1e url(/static/studio-floor.jpg) 0 0/100% 100% no-repeat;overflow:hidden;--u:14px}
+.fart>*{position:absolute}
+.st{background:transparent;border:0;padding:0;border-radius:calc(var(--u)*.9);color:var(--ink);transition:box-shadow .15s,background .15s}
+.st.you{box-shadow:inset 0 0 0 2px rgba(250,209,107,.8)}
+.st.error{box-shadow:inset 0 0 0 2px rgba(255,107,107,.9)}
+.st:hover,.st:focus-visible{outline:0;background:rgba(250,209,107,.07);box-shadow:inset 0 0 0 2px var(--gold2),0 0 calc(var(--u)*1.6) rgba(250,209,107,.4);z-index:4}
+.bdg{position:absolute;width:calc(var(--u)*1.8);height:calc(var(--u)*1.8);margin:calc(var(--u)*-.9) 0 0 calc(var(--u)*-.9);border-radius:50%;display:grid;place-items:center;
+  font:900 calc(var(--u)*1.1)/1 var(--sans);font-style:normal;color:#06210f;background:var(--ok);box-shadow:0 0 0 calc(var(--u)*.16) #0c1326,0 0 calc(var(--u)*.7) rgba(0,0,0,.55);pointer-events:none}
+.bdg.you{background:var(--gold2);color:#2b1d00}
+.bdg.idle,.bdg.off{background:var(--sleep);color:#1b2030}
+.bdg.error{background:var(--bad);color:#2a0606}
+.tip{position:absolute;left:50%;bottom:calc(100% - var(--u)*.6);transform:translateX(-50%);width:max-content;max-width:calc(var(--u)*17);background:rgba(4,12,44,.97);border:1px solid var(--neon);
+  border-radius:10px;padding:7px 11px;font-size:max(12px,calc(var(--u)*.95));line-height:1.3;text-align:center;opacity:0;pointer-events:none;transition:opacity .12s;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.tip b{display:block}
+.st:hover .tip,.st:focus-visible .tip{opacity:1}
+.tile{border:0;padding:0;background:transparent;overflow:hidden;border-radius:calc(var(--u)*.2);color:#fff}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tile .noth{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#0b1d52,#040d31);font:700 calc(var(--u)*1.8) Georgia,serif;color:var(--gold2)}
+.tile .cnt{position:absolute;left:0;right:0;bottom:0;height:19%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#0b1d52,#071441);font:800 calc(var(--u)*.98)/1 var(--sans);white-space:nowrap}
+.tile:hover,.tile:focus-visible,.tv:hover,.tv:focus-visible{outline:0;box-shadow:0 0 0 2px var(--gold2)}
+.tv{border:0;background:linear-gradient(180deg,#081c50,#04123c);color:#fff;border-radius:calc(var(--u)*.25);display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*.45) calc(var(--u)*.6) calc(var(--u)*.4);gap:calc(var(--u)*.18)}
+.tv .k{font:800 calc(var(--u)*.95)/1.1 var(--sans);letter-spacing:.04em}
+.tv .v{font:900 calc(var(--u)*1.9)/1.05 var(--sans);color:var(--gold2);font-variant-numeric:tabular-nums;text-shadow:0 0 calc(var(--u)*.5) rgba(250,209,107,.35);white-space:nowrap}
+.tv .v.long{font-size:calc(var(--u)*1.5)}
+.tv .s{font:800 calc(var(--u)*.82)/1.1 var(--sans);color:#3ff474;align-self:flex-start;white-space:nowrap}
+.tv .bars{flex:1;min-height:0;align-self:stretch;display:flex;align-items:flex-end;justify-content:flex-end;gap:5%}
+.tv .bars i{flex:0 0 8.5%;background:linear-gradient(180deg,#39c6ff,#1479e6);min-height:5%}
+.underfloor{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:10px}
+.face{display:inline-block;flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--gold);background-color:var(--card);background-repeat:no-repeat;image-rendering:pixelated}
 /* sheet */
-.scrim{position:fixed;inset:0;background:rgba(1,4,20,.6);display:flex;justify-content:flex-end;z-index:20}
-.sheet{width:min(640px,100%);height:100%;overflow:auto;background:var(--floor);border-left:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px}
-.sheet h2{margin:0;font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px}
-.sheet h2 .x{margin-left:auto}
-.sheet h3{margin:6px 0 0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
+.scrim{position:fixed;inset:0;background:rgba(2,5,18,.66);display:flex;justify-content:flex-end;z-index:20}
+.sheet{width:min(720px,100%);height:100%;overflow:auto;background:linear-gradient(180deg,#041240,#031644 55%,#041241);border-left:2px solid #cfeaff;box-shadow:-3px 0 26px rgba(59,141,255,.6);padding:22px 26px 28px;display:flex;flex-direction:column;gap:14px}
+.sheet>*{flex:none}
+.shead{display:flex;align-items:center;gap:18px}
+.shead .face{width:96px;height:96px;border-width:3px;box-shadow:0 0 0 2px #0a0f24,0 0 16px rgba(250,209,107,.35)}
+.shead .face.gear{display:grid;place-items:center;font-size:44px;border-color:var(--line);box-shadow:none}
+.shead .who{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.shead h2{margin:0;font-size:34px;font-weight:800;line-height:1.1}
+.shead .stat{display:inline-flex;align-items:center;gap:10px;font-size:20px;font-weight:800}
+.shead .stat .dot{width:16px;height:16px}
+.shead .x{align-self:flex-start;background:#04113d;border:2px solid #3d6fd6;border-radius:12px;padding:11px 22px;font-size:17px;box-shadow:0 0 10px rgba(59,141,255,.25)}
+.shead .x:hover{border-color:var(--neon2)}
+.scene{aspect-ratio:3/1;border:2px solid var(--neon2);border-radius:14px;box-shadow:0 0 14px rgba(59,141,255,.65),inset 0 0 18px rgba(4,10,36,.6);background-color:#0b0f1e;background-repeat:no-repeat;image-rendering:pixelated}
+.sdoing{font-size:17px;font-weight:600}
+.sheet h3{margin:8px 0 0;display:flex;align-items:center;gap:16px;text-align:center;font-size:15px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--gold2)}
+.sheet h3::before,.sheet h3::after{content:"";flex:1;min-width:18px;height:2px;border-radius:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.sheet h3::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.sheet .box{background:rgba(8,23,57,.78);border:1px solid #3663af;border-radius:14px;padding:14px}
+.sheet .drop{display:flex;align-items:center;justify-content:center;gap:18px;text-align:left;border:2px dashed var(--neon2);box-shadow:0 0 12px rgba(59,141,255,.3);color:var(--ink);cursor:pointer;padding:18px}
+.sheet .drop b{display:block;font-size:19px}
+.sheet .drop small{display:block;font-size:13px;color:#c5d2f3}
+.sheet .drop.on{border-color:var(--gold2);box-shadow:0 0 14px rgba(250,209,107,.4)}
+.reel{width:52px;height:52px;flex:none}
+.it{display:flex;align-items:center;gap:12px}.it .reel{width:28px;height:28px}
+.sheet label.f.lead{font-size:18px;color:var(--ink);gap:10px}
+.sheet input[type=text],.sheet input[type=password],.sheet input[type=url],.sheet input[type=datetime-local],.sheet textarea,.sheet select{background:#0b1a3e;border-color:#3663af}
+.sheet label.f.lead input{padding:12px 14px;font-size:16px;font-weight:400}
+.sheet .hidesw{background:rgba(8,23,57,.6);border-color:#3663af;padding:12px 14px;gap:16px}
+.sheet .hidesw b{font-size:16px}.sheet .hidesw small{font-size:13px;color:#c5d2f3}
+.sheet .hidesw .knob{width:50px;height:28px;background:#505860}.sheet .hidesw .knob::after{width:22px;height:22px}
+.sheet .hidesw input:checked+.knob{background:var(--ok)}.sheet .hidesw input:checked+.knob::after{transform:translateX(22px)}
+.btn.go.wide{width:100%;padding:13px;font-size:19px;border-radius:12px;box-shadow:0 2px 0 #a8741a}
+.sheet table{border-collapse:separate;border-spacing:0;border:1px solid #3763b5;border-radius:12px;overflow:hidden;font-size:14px}
+.sheet th{background:#0e234d;color:var(--ink);font-size:12px;letter-spacing:.08em;padding:11px 13px;border-bottom:1px solid #3763b5}
+.sheet td{background:#050d35;padding:11px 13px;border-bottom:1px solid #1d3272}
+.sheet tr:last-child td{border-bottom:0}
+.sheet th+th,.sheet td+td{border-left:1px solid #1d3272}
 .muted{color:var(--mute)}
 .btn{border:0;border-radius:12px;padding:9px 14px;font-weight:800;font-size:13px;background:#1e2f78}
 a.btn{color:var(--ink);text-decoration:none;display:inline-block}
-.btn.go{background:var(--gold);color:var(--navy)}
+.btn.go{background:linear-gradient(180deg,#fad961,#dca02f);color:#0b0b12}
 .btn.bad{background:transparent;border:1px solid var(--bad);color:var(--bad)}
 .btn.sm{padding:6px 10px;font-size:12px;border-radius:10px}
 .btn:disabled{opacity:.5;cursor:default}
@@ -226,17 +260,16 @@ th{color:var(--gold2);font-size:11px;letter-spacing:.06em;text-transform:upperca
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .seg button{border:0;background:transparent;padding:5px 12px;font-size:12px;font-weight:800;color:var(--mute)}
 .seg button.on{background:var(--gold);color:var(--navy)}
-@media (max-width:900px){.lane{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.clipcard{grid-template-columns:minmax(0,1fr)}.clipcard video{width:100%}}
 
 /* ---------- demo mode ---------- */
 .demoflag{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--gold);color:var(--navy);text-align:center;font-weight:800;font-size:13px;padding:6px 12px}
 body.demo .wrap{padding-top:34px;padding-bottom:230px}
-body.demo .st{opacity:.38;transition:opacity .3s,transform .3s,box-shadow .3s}
-body.demo .st.spot{opacity:1;transform:translateY(-4px);border-color:var(--gold);box-shadow:0 0 0 3px rgba(227,181,74,.35),0 14px 30px rgba(0,0,0,.45)}
-body.demo .st.done{opacity:.75}
+/* the employee being explained stays lit; the rest of the floor goes dim */
+body.demo .st.spot{z-index:5;background:transparent;box-shadow:inset 0 0 0 3px var(--gold2),0 0 0 9999px rgba(2,6,20,.66)}
 .demobox{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:31;width:min(760px,calc(100vw - 32px));background:var(--card2);border:1px solid var(--gold);border-radius:20px;padding:14px 16px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.55)}
-.demobox img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 0;background:var(--navy);border:2px solid var(--gold)}
+.demobox .face{width:64px;height:64px}
 .demobox .step{font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
 .demobox h3{margin:2px 0 4px;font-size:18px}
 .demobox p{margin:0 0 8px;color:var(--ink)}
@@ -250,7 +283,7 @@ body.demo .st.done{opacity:.75}
 .demobox .bar2 i{display:block;height:100%;background:var(--gold);width:0}
 .demobox.play .bar2 i{animation:dfill linear forwards}
 @keyframes dfill{to{width:100%}}
-@media (max-width:560px){.demobox{grid-template-columns:1fr}.demobox img{display:none}}
+@media (max-width:560px){.demobox{grid-template-columns:1fr}.demobox .face{display:none}}
 /* ---------- clipper status bar + Stop (2026-11-28) ---------- */
 .clipbar{background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .clipbar .top{display:flex;gap:10px;align-items:center}
@@ -270,13 +303,16 @@ body.demo .st.done{opacity:.75}
 </head>
 <body>
 <div class="wrap">
-  <div class="hero"><img src="/static/banner.jpg" alt="Stratus House"><div class="bar">
+  <div class="topbar">
     <span class="gatebox"><button class="gate" id="gateBtn" title="Open or close clipping">…</button><small id="gateNote"></small></span>
-    <button class="pill" id="awakeBtn" title="Keep your Mac from going to sleep so posting and clipping keep running">☕ Stays awake</button>
-    <button class="pill" id="demoBtn">▶ Demo</button>
-    <button class="pill" id="settingsBtn">⚙ Settings</button>
-    <button class="pill g" id="talkBtn">🎙 Talk to manager</button>
-  </div></div>
+    <span class="brand" aria-label="SH Studio"><b>SH</b><span>STUDIO</span></span>
+    <span class="pills">
+      <button class="pill" id="awakeBtn" title="Keep your Mac from going to sleep so posting and clipping keep running">☕ Stays awake</button>
+      <button class="pill" id="demoBtn">▶ Demo</button>
+      <button class="pill" id="settingsBtn">⚙ Settings</button>
+      <button class="pill g" id="talkBtn">🎙 Talk to manager</button>
+    </span>
+  </div>
   <div class="errs" id="errs"></div>
   <div id="clipBar"></div>
   <div class="kpis" id="kpis"></div>
@@ -288,14 +324,16 @@ body.demo .st.done{opacity:.75}
     <button class="tab" data-tab="warmup" role="tab">🔥 Warm-Up</button>
   </nav>
   <div id="floorView">
-  <div class="legend">
-    <span><i class="dot" style="background:var(--ok)"></i>Working</span>
-    <span><i class="dot" style="background:var(--gold)"></i>Waiting on you</span>
-    <span><i class="dot" style="background:var(--sleep)"></i>Off shift / quiet</span>
-    <span><i class="dot" style="background:var(--bad)"></i>Problem</span>
+  <div class="floorwrap"><div class="fart" id="floor"></div></div>
+  <div class="underfloor">
+    <div class="legend">
+      <span><i class="dot" style="background:var(--ok)"></i>Working</span>
+      <span><i class="dot" style="background:var(--gold2)"></i>Waiting on you</span>
+      <span><i class="dot" style="background:var(--sleep)"></i>Off shift / quiet</span>
+      <span><i class="dot" style="background:var(--bad)"></i>Problem</span>
+    </div>
+    <span class="muted">Click any employee to open their station.</span>
   </div>
-  <div class="floor" id="floor"></div>
-  <p class="muted" style="margin:0">Click any employee to open their station.</p>
   </div>
   <div id="liveView" hidden></div>
   <div id="createView" hidden></div>
@@ -349,88 +387,31 @@ function dropZone(el, accept, cb) {
   el.addEventListener("click", () => pickFile(accept, cb));
 }
 
-/* ---------- little workers (flat SVG) ---------- */
-const G="#e3b54a",G2="#f6dc8a",N="#030b2e",W="#eef1fb";
-const props={
-  box:`<rect x="64" y="56" width="26" height="20" rx="2" fill="${G}"/><path d="M64 62h26" stroke="${N}" stroke-width="2"/><rect x="73" y="53" width="8" height="6" fill="${W}"/>`,
-  scissors:`<circle cx="70" cy="74" r="5" fill="none" stroke="${G}" stroke-width="3"/><circle cx="82" cy="74" r="5" fill="none" stroke="${G}" stroke-width="3"/><path d="M72 70l14-18M80 70l-10-18" stroke="${W}" stroke-width="3" stroke-linecap="round"/>`,
-  pen:`<rect x="62" y="64" width="26" height="16" rx="2" fill="${W}"/><path d="M66 69h14M66 74h10" stroke="#9aa6cf" stroke-width="2"/><path d="M84 52l6 6-12 12-7 1 1-7z" fill="${G}"/>`,
-  stamp:`<rect x="64" y="70" width="26" height="9" rx="2" fill="${G}"/><rect x="73" y="56" width="8" height="15" fill="${G2}"/><circle cx="77" cy="54" r="5" fill="${G}"/>`,
-  plane:`<path d="M62 70l32-16-10 26-7-7-8 5 2-9z" fill="${W}"/><path d="M77 73l17-19" stroke="${G}" stroke-width="2"/>`,
-  phone:`<rect x="68" y="50" width="18" height="30" rx="4" fill="${N}" stroke="${G}" stroke-width="2"/><path d="M73 62c3-3 6 3 9 0" stroke="#ff5c8a" stroke-width="2" fill="none"/>`,
-  chart:`<rect x="62" y="54" width="30" height="26" rx="3" fill="${W}"/><rect x="66" y="68" width="5" height="9" fill="${G}"/><rect x="74" y="63" width="5" height="14" fill="${G}"/><rect x="82" y="58" width="5" height="19" fill="${G}"/>`,
-  binoc:`<circle cx="70" cy="62" r="6" fill="${N}" stroke="${G}" stroke-width="3"/><circle cx="84" cy="62" r="6" fill="${N}" stroke="${G}" stroke-width="3"/><rect x="74" y="59" width="6" height="5" fill="${G}"/>`,
-  camera:`<rect x="62" y="58" width="30" height="20" rx="4" fill="${N}" stroke="${G}" stroke-width="2"/><circle cx="77" cy="68" r="6" fill="${G}"/><circle cx="77" cy="68" r="2.5" fill="${N}"/><rect x="66" y="54" width="8" height="5" rx="1" fill="${G}"/>`,
-  book:`<rect x="62" y="54" width="28" height="26" rx="2" fill="${W}"/><rect x="62" y="54" width="5" height="26" fill="${G}"/><path d="M72 62h12M72 67h9" stroke="#9aa6cf" stroke-width="2"/>`,
-  mic:`<rect x="74" y="60" width="3" height="20" fill="${W}"/><rect x="70" y="48" width="11" height="15" rx="5.5" fill="${G}"/><path d="M72 52h7M72 56h7" stroke="${N}" stroke-width="1.2"/>`
-};
-let _wid = 0;
-function shade(hex, amt) {
-  const n = parseInt(hex.slice(1), 16);
-  const f = c => Math.max(0, Math.min(255, Math.round(c + (amt > 0 ? (255 - c) * amt : c * amt))));
-  return "#" + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map(v => v.toString(16).padStart(2, "0")).join("");
+/* ---------- studio art (his "SH Studio" design) ----------
+   /static/studio-floor.jpg is the whole office (2688 x 1152). /static/studio-crew.jpg is one sheet with a
+   scene banner and a face for every employee, cut from that floor. Both come from assets/make-studio-art.py,
+   which holds the same numbers. Still pictures only: nothing on the floor moves. */
+const FW = 2688, FH = 1152;
+/* where each employee sits: click area x0, y0, x1, y1, then the centre of the status mark */
+const SPOTS = {
+  inbox: [215, 300, 555, 600, 503, 347], clipper: [730, 305, 1015, 600, 948, 355], captions: [1180, 310, 1455, 600, 1391, 347],
+  desk: [1630, 295, 2020, 600, 1842, 347], manager: [2200, 235, 2660, 565, 2486, 284], courier: [85, 770, 490, 1050, 250, 781],
+  analyst: [525, 725, 870, 1050, 560, 772], scout: [910, 760, 1235, 1050, 922, 772], ugc: [1295, 725, 1760, 1050, 1537, 781],
+  sales: [1785, 690, 2255, 1050, 1930, 772]};
+const WALL_TILES = [[1195, 66, 1316, 265], [1355, 66, 1479, 265], [1514, 66, 1637, 265], [1674, 66, 1802, 265]];   // the 4 video screens
+const WALL_VIEWS = [1843, 76, 2086, 263];                                                                             // the Total Views screen
+const pct = (x0, y0, x1, y1) => `left:${(x0 / FW * 100).toFixed(3)}%;top:${(y0 / FH * 100).toFixed(3)}%;width:${((x1 - x0) / FW * 100).toFixed(3)}%;height:${((y1 - y0) / FH * 100).toFixed(3)}%`;
+const CREW = ["inbox", "clipper", "captions", "desk", "courier", "analyst", "scout", "ugc", "sales", "manager"];   // order on the crew sheet
+function crewBg(id, kind) {
+  const i = CREW.indexOf(id); if (i < 0) return "";
+  const SW = 1600, SH = 1100;
+  const [w, h, x, y] = kind === "scene" ? [660, 220, (i % 2) * 660, (i >> 1) * 220] : [140, 140, 1320 + (i % 2) * 140, (i >> 1) * 140];
+  return `background-image:url(/static/studio-crew.jpg);background-size:${(SW / w * 100).toFixed(3)}% ${(SH / h * 100).toFixed(3)}%;background-position:${(x / (SW - w) * 100).toFixed(3)}% ${(y / (SH - h) * 100).toFixed(3)}%`;
 }
-/* 3D-style employee: shaded head and body, gold metal accents, eye shine, floor shadow. */
-function workerSVG(o, sleep) {
-  const k = "w" + (++_wid);
-  const skinG = `url(#${k}s)`, bodyG = `url(#${k}b)`, goldG = `url(#${k}g)`;
-  const defs = `<defs>
-    <radialGradient id="${k}s" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="${shade(o.skin, .35)}"/><stop offset=".55" stop-color="${o.skin}"/><stop offset="1" stop-color="${shade(o.skin, -.35)}"/></radialGradient>
-    <linearGradient id="${k}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(o.shirt, .28)}"/><stop offset=".6" stop-color="${o.shirt}"/><stop offset="1" stop-color="${shade(o.shirt, -.45)}"/></linearGradient>
-    <linearGradient id="${k}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1bf"/><stop offset=".45" stop-color="#e3b54a"/><stop offset="1" stop-color="#9a6d16"/></linearGradient>
-    <radialGradient id="${k}h" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="${shade(o.hair || "#222", .3)}"/><stop offset="1" stop-color="${o.hair || "#222"}"/></radialGradient>
-  </defs>`;
-  const eyes = sleep
-    ? `<path d="M40 41h5M53 41h5" stroke="${N}" stroke-width="2.2" stroke-linecap="round"/>`
-    : `<ellipse cx="42.5" cy="40.5" rx="2.6" ry="3" fill="${N}"/><ellipse cx="55.5" cy="40.5" rx="2.6" ry="3" fill="${N}"/><circle cx="43.4" cy="39.4" r=".9" fill="#fff"/><circle cx="56.4" cy="39.4" r=".9" fill="#fff"/>`;
-  const top = o.hat === "cap"
-    ? `<path d="M30.5 33a18.5 17 0 0 1 37 0z" fill="${goldG}"/><path d="M58 30h15a2 2 0 0 1 0 4H58z" fill="${goldG}"/><path d="M34 27q15-9 30 0" stroke="#fff6d6" stroke-width="1.4" fill="none" opacity=".7"/>`
-    : o.hat === "beret"
-    ? `<ellipse cx="47" cy="25" rx="20" ry="8" fill="${goldG}"/><circle cx="47" cy="17.5" r="2.8" fill="${goldG}"/><ellipse cx="41" cy="22.5" rx="8" ry="2" fill="#fff6d6" opacity=".55"/>`
-    : `<path d="M30.5 38c0-15 8.5-21 18.5-21s18.5 6 18.5 21c-4-7-10.5-9.5-18.5-9.5s-14.5 2.5-18.5 9.5z" fill="url(#${k}h)"/>`;
-  const body = o.suit
-    ? `<rect x="27" y="58" width="42" height="45" rx="15" fill="${bodyG}"/><path d="M40 59L49 80L58 59z" fill="#f4f6ff"/><path d="M40 59L46 83M58 59L52 83" stroke="${shade(o.shirt, .35)}" stroke-width="2.6"/><path d="M46.5 61h5l1.5 3.5-2.5 13-1.5 2-1.5-2-2.5-13z" fill="${goldG}"/><path d="M32.5 72h7.5l-3.7 4.3z" fill="${goldG}"/><circle cx="49" cy="91" r="1.5" fill="${goldG}"/><circle cx="49" cy="97" r="1.5" fill="${goldG}"/>`
-    : `<rect x="27" y="58" width="42" height="45" rx="15" fill="${bodyG}"/><path d="M40 60l8 10 8-10" fill="none" stroke="${goldG}" stroke-width="2.4"/>`;
-  return `<svg viewBox="0 0 100 112" aria-hidden="true">${defs}
-    <ellipse cx="49" cy="106" rx="27" ry="4.5" fill="#000" opacity=".35"/>
-    ${body}
-    <rect x="29" y="60" width="9" height="30" rx="4.5" fill="#fff" opacity=".08"/>
-    <path d="M62 66l10 4" stroke="${bodyG}" stroke-width="10" stroke-linecap="round"/>
-    <circle cx="73" cy="70" r="5" fill="${skinG}"/>
-    <path d="M32 68l-4 14" stroke="${bodyG}" stroke-width="10" stroke-linecap="round"/>
-    <ellipse cx="49" cy="57.5" rx="9" ry="2.6" fill="#000" opacity=".25"/>
-    <circle cx="49" cy="40" r="18.5" fill="${skinG}"/>
-    <circle cx="30.8" cy="42" r="3.4" fill="${shade(o.skin, -.15)}"/><circle cx="67.2" cy="42" r="3.4" fill="${shade(o.skin, -.15)}"/>
-    ${top}${eyes}
-    <ellipse cx="38.5" cy="47" rx="2.6" ry="1.6" fill="#ff8a8a" opacity=".25"/><ellipse cx="59.5" cy="47" rx="2.6" ry="1.6" fill="#ff8a8a" opacity=".25"/>
-    <path d="M44 48.5q5 4.2 10 0" stroke="${N}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    <g>${(props[o.prop] || "").replaceAll('fill="${G}"', 'fill="' + goldG + '"').replaceAll('fill="#e3b54a"', 'fill="' + goldG + '"')}</g>
-  </svg>`;
-}
-const LOOKS = {
-  inbox:{prop:"box",skin:"#c68a5c",shirt:"#2c4cb0",hair:"#2b1a10"},
-  clipper:{prop:"scissors",skin:"#f0c8a0",shirt:"#3a2f7a",hat:"beret"},
-  captions:{prop:"pen",skin:"#8d5a3b",shirt:"#1f6b5a",hair:"#111"},
-  desk:{prop:"stamp",skin:"#a86f48",shirt:"#0b1747",hair:"#1a1a1a"},
-  courier:{prop:"plane",skin:"#e7b98f",shirt:"#2c4cb0",hat:"cap"},
-  tiktok:{prop:"phone",skin:"#c68a5c",shirt:"#6b2a4a",hair:"#3a2210"},
-  analyst:{prop:"chart",skin:"#f0c8a0",shirt:"#1f3f8f",hair:"#6b4a2a"},
-  scout:{prop:"binoc",skin:"#8d5a3b",shirt:"#3a2f7a",hat:"cap"},
-  ugc:{prop:"camera",skin:"#e7b98f",shirt:"#1f6b5a",hat:"beret"},
-  sales:{prop:"book",skin:"#a86f48",shirt:"#2c4cb0",hair:"#111"},
-  manager:{prop:"mic",skin:"#c68a5c",shirt:"#050d33",hair:"#2b1a10",suit:true}
-};
-/* 3D employee portraits (made in Higgsfield), shown as still, full-colour cut-outs.
-   Falls back to the drawn version if a picture is missing. */
-const EMP_IMG = id => `/static/employees/${id}.png`;
-function empImg(id, sleep) {
-  return `<img class="emp" src="${EMP_IMG(id)}" alt="" onerror="this.outerHTML=workerSVG(LOOKS['${id}'], ${sleep})">`;
-}
-function faceImg(id) {
-  return `<img class="face" src="${EMP_IMG(id)}" alt="" onerror="this.outerHTML='<span style=&quot;width:42px;display:inline-block&quot;>'+workerSVG(LOOKS['${id}'], false)+'</span>'">`;
-}
-const LANES = [["Clip line",["inbox","clipper","captions","desk"]],["Posting + results",["courier","analyst","scout"]],["Books + UGC",["ugc","sales","manager"]]];
-const STATUS = {ok:["var(--ok)","Working"],you:["var(--gold)","Waiting on you"],idle:["var(--sleep)","Quiet"],off:["var(--sleep)","Off shift"],error:["var(--bad)","Problem"]};
+const faceImg = id => `<span class="face" style="${crewBg(id, "face")}" aria-hidden="true"></span>`;
+const REEL = `<svg class="reel" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#e9eef8" stroke="#8b97b8" stroke-width="2"/>${[0, 1, 2, 3, 4].map(k => {
+  const a = k * 2 * Math.PI / 5 - Math.PI / 2; return `<circle cx="${(24 + 12.5 * Math.cos(a)).toFixed(1)}" cy="${(24 + 12.5 * Math.sin(a)).toFixed(1)}" r="5.6" fill="#0b1c4d"/>`; }).join("")}<circle cx="24" cy="24" r="3.4" fill="#0b1c4d"/></svg>`;
+const STATUS = {ok:["var(--ok)","Working"],you:["var(--gold2)","Waiting on you"],idle:["var(--sleep)","Quiet"],off:["var(--sleep)","Off shift"],error:["var(--bad)","Problem"]};
 
 /* ---------- render ---------- */
 let lastFloor = "";
@@ -467,7 +448,7 @@ function clipBarHTML() {
 }
 function inboxLineHTML() {
   return `${clipBarHTML()}<h3>In line to clip</h3>
-    ${S.inbox.length ? `<table><tr><th>Item</th><th>Type</th><th></th></tr>${S.inbox.map(i => `<tr><td style="word-break:break-all">${i.now ? "<b>✂️ Clipping now</b><br>" : ""}${esc(i.name)}</td><td>${i.kind === "link" ? "Link" : i.size_mb + " MB"}${i.hide ? (S.hide_ready ? " · 🙈 streamer hidden" : " · 🙈 waits for setup (in progress)") : ""}${i.game ? " · 🎮 game play only" : ""}${i.reactor ? " · 🎙 " + esc(i.reactor) : ""}</td>
+    ${S.inbox.length ? `<table><tr><th>Item</th><th>Type</th><th></th></tr>${S.inbox.map(i => `<tr><td style="word-break:break-all"><span class="it">${REEL}<span>${i.now ? "<b>✂️ Clipping now</b><br>" : ""}${esc(i.kind === "link" ? i.name.replace(/^https?:\/\/(www\.)?/, "") : i.name)}</span></span></td><td>${i.kind === "link" ? "Link" : i.size_mb + " MB"}${i.hide ? (S.hide_ready ? " · 🙈 streamer hidden" : " · 🙈 waits for setup (in progress)") : ""}${i.game ? " · 🎮 game play only" : ""}${i.reactor ? " · 🎙 " + esc(i.reactor) : ""}</td>
       <td><button class="btn sm ${i.now ? "stop" : "bad"}" data-linerm="${esc(i.name)}" data-kind="${esc(i.kind)}">${i.now ? "⛔ Stop &amp; cancel" : "✕ Remove"}</button></td></tr>`).join("")}</table>` : `<p class="muted">Nothing in line.</p>`}`;
 }
 let pendingConfirm = null;
@@ -515,20 +496,31 @@ function render() {
     <button class="kpi" data-open="courier"><div class="v">${S.posts_limit ? S.posts_used + " / " + S.posts_limit : S.posts_used}</div><div class="k">${S.posts_limit ? "Free posts this month" : "Posts this month · unlimited"}</div></button>
     <button class="kpi" data-open="sales"><div class="v">${S.sales.imported_at ? "$" + S.sales.royalty.toLocaleString(undefined,{minimumFractionDigits:2}) : "–"}</div><div class="k">Book royalties (last report)</div></button>`;
   const W = Object.fromEntries(S.workers.map(w => [w.id, w]));
-  const floorHTML = LANES.map(([title, ids], i) => `
-    <div class="lanehead">${title}</div>
-    <div class="lane">${ids.map((id, n) => {
-      const w = W[id]; const [c, label] = STATUS[w.status] || STATUS.idle;
-      const num = LANES.slice(0, i).reduce((a, l) => a + l[1].length, 0) + n + 1;
-      const badge = w.status === "error" ? "Problem" : (w.status === "you" && w.count ? w.count + " waiting" : "");
-      return `<button class="st ${w.status}" data-open="${id}">
-        ${badge ? `<span class="badge">${badge}</span>` : ""}
-        <div class="sign"><b>${esc(w.name)}</b><span class="num">#${num}</span></div>
-        <div class="stage">${empImg(id, w.status === "off")}${w.status === "off" ? '<span class="zzz">z z</span>' : ""}</div>
-        <span class="status"><i class="dot" style="background:${c}"></i>${label}</span>
-        <span class="doing">${esc(w.doing)}</span></button>`;
-    }).join("")}</div>
-    ${i < LANES.length - 1 ? '<div class="belt" aria-hidden="true"></div>' : ""}`).join("");
+  // Wall screens: his real top 4 posts and real view total (the sample numbers in the design are covered).
+  const posts = (S.posted || []).map(c => Object.assign({}, c, {tot: postTotals(c)}));
+  const byTime = (x, y) => String(x.posted_at || "").localeCompare(String(y.posted_at || ""));
+  const top4 = [...posts].sort((x, y) => (y.tot.views || 0) - (x.tot.views || 0) || byTime(y, x)).slice(0, 4);
+  const tiles = WALL_TILES.map((r, i) => {
+    const p = top4[i];
+    return `<button class="tile" data-tab="live" style="${pct(...r)}" title="${p ? esc((p.caption || "Clip " + p.num).split("\n")[0].slice(0, 70)) + " · " : ""}Open Live Posts">${
+      p ? (p.thumb_url ? `<img src="${p.thumb_url}" alt="">` : `<span class="noth">SH</span>`) : ""}<span class="cnt">▶ ${p ? fmtN(p.tot.views) : "–"}</span></button>`;
+  }).join("");
+  const total = st.views != null ? st.views : (posts.some(p => p.tot.views != null) ? posts.reduce((n, p) => n + (p.tot.views || 0), 0) : null);
+  const totalTxt = total == null ? "–" : total >= 1e7 ? fmtN(total) : total.toLocaleString();
+  const last8 = [...posts].sort(byTime).slice(-8);
+  const peak = Math.max(1, ...last8.map(p => p.tot.views || 0));
+  const views = `<button class="tv" data-open="analyst" style="${pct(...WALL_VIEWS)}" title="Views on your last ${last8.length} posts · open the Analyst">
+    <span class="k">TOTAL VIEWS</span><span class="v ${totalTxt.length > 7 ? "long" : ""}">${totalTxt}</span>
+    <span class="s">▶ ${posts.length} post${posts.length === 1 ? "" : "s"} live</span>
+    <span class="bars">${last8.map(p => `<i style="height:${Math.round((p.tot.views || 0) / peak * 100)}%"></i>`).join("")}</span></button>`;
+  const floorHTML = tiles + views + Object.keys(SPOTS).map(id => {
+    const w = W[id]; if (!w) return "";
+    const s = SPOTS[id]; const [c, label] = STATUS[w.status] || STATUS.idle;
+    const mark = w.status === "ok" ? "✓" : w.status === "you" ? (w.count || "!") : w.status === "error" ? "!" : "–";
+    return `<button class="st ${w.status}" data-open="${id}" style="${pct(s[0], s[1], s[2], s[3])}" aria-label="${esc(w.name)}: ${label}. ${esc(w.doing)}">
+      <i class="bdg ${STATUS[w.status] ? w.status : "idle"}" style="left:${((s[4] - s[0]) / (s[2] - s[0]) * 100).toFixed(2)}%;top:${((s[5] - s[1]) / (s[3] - s[1]) * 100).toFixed(2)}%">${mark}</i>
+      <span class="tip"><b style="color:${c}">${label}</b>${esc(w.doing)}</span></button>`;
+  }).join("");
   if (floorHTML !== lastFloor) { $("#floor").innerHTML = floorHTML; lastFloor = floorHTML; }
 }
 
@@ -554,9 +546,14 @@ function renderSheet(id, soft) {
   const w = S.workers.find(x => x.id === id) || {name: "Settings"};
   const scrollTop = soft ? ($("#sheetRoot .sheet")?.scrollTop || 0) : 0;
   const html = (SHEETS[id] || (() => ""))();
-  $("#sheetRoot").innerHTML = `<div class="scrim" data-scrim><div class="sheet" role="dialog" aria-label="${esc(w.name)}">
-    <h2>${id === "settings" ? "⚙" : `${faceImg(id)}`}${esc(id === "settings" ? "Settings" : w.name)}<button class="btn sm x" data-close>Close</button></h2>
-    ${w.doing ? `<div class="muted">${esc(w.doing)}</div>` : ""}${html}</div></div>`;
+  const [c, label] = STATUS[w.status] || STATUS.idle;
+  // His panel design: big face + name + status, Close, a scene of the employee at work, then what they are working on.
+  const head = id === "settings"
+    ? `<div class="shead"><span class="face gear" aria-hidden="true">⚙</span><div class="who"><h2>Settings</h2></div><button class="btn x" data-close>Close</button></div>`
+    : `<div class="shead">${faceImg(id)}<div class="who"><h2>${esc(w.name)}</h2><span class="stat" style="color:${c}"><i class="dot" style="background:${c}"></i>${label}</span></div><button class="btn x" data-close>Close</button></div>
+       <div class="scene" style="${crewBg(id, "scene")}" role="img" aria-label="${esc(w.name)} at work"></div>
+       ${w.doing ? `<div class="sdoing">${esc(w.doing)}</div>` : ""}`;
+  $("#sheetRoot").innerHTML = `<div class="scrim" data-scrim><div class="sheet" role="dialog" aria-label="${esc(w.name)}">${head}${html}</div></div>`;
   $("#sheetRoot .sheet").scrollTop = scrollTop;
   (AFTER[id] || (() => {}))();
 }
@@ -573,13 +570,13 @@ const musicSelect = (cur, key) => `<select data-music="${esc(key)}"><option valu
 
 const SHEETS = {
   inbox: () => `
-    <div class="drop" id="vidDrop">Drag a video here, or click to pick one<br><small>Clipped whenever clipping is OPEN · 10–20 min videos work best</small></div>
-    <div class="box"><label class="f">Or paste a video link<input type="url" id="linkIn" placeholder="https://…"></label>
-      <label class="hidesw"><input type="checkbox" id="hideSw" ${hideOn ? "checked" : ""}><span class="knob"></span><span><b>🙈 Hide the streamer</b><small>Covers his facecam and removes his voice. Game and background sound stay.</small></span></label>
-      <label class="hidesw"><input type="checkbox" id="gameSw" ${gameOn ? "checked" : ""}><span class="knob"></span><span><b>🎮 Game play only</b><small>Only clips moments of the game itself. Skips tweets, web pages, his desktop and just-chatting parts.</small></span></label>
+    <div class="drop" id="vidDrop">${REEL}<span><b>Drag a video here, or click to pick one</b><small>Clipped whenever clipping is OPEN · 10–20 min videos work best</small></span></div>
+    <div class="box"><label class="f lead">Or paste a video link<input type="url" id="linkIn" placeholder="https://…"></label>
+      <label class="hidesw"><input type="checkbox" id="hideSw" ${hideOn ? "checked" : ""}><span class="knob"></span><span><b>Hide the streamer</b><small>Covers his facecam and removes his voice. Game and background sound stay.</small></span></label>
+      <label class="hidesw"><input type="checkbox" id="gameSw" ${gameOn ? "checked" : ""}><span class="knob"></span><span><b>Game play only</b><small>Only clips moments of the game itself. Skips tweets, web pages, his desktop and just-chatting parts.</small></span></label>
       ${S.reactor_ready ? `<div class="rxpick"><b>🎙 Add a reactor</b><small>For podcast and debate clips. Pick him before you add the video. He opens with “Check this out” in your voice, then watches from the corner.</small>
         <div class="rxrow"><button class="rx ${reactorPick && S.reactor_ready ? "" : "on"}" data-reactor=""><span class="none">🚫</span><b>None</b></button>${(S.reactors || []).map(r => `<button class="rx ${S.reactor_ready && reactorPick === r.id ? "on" : ""}" data-reactor="${esc(r.id)}" ${S.reactor_ready ? "" : "disabled"}><img src="/reactor-thumb?id=${encodeURIComponent(r.id)}" alt=""><b>${esc(r.name)}</b></button>`).join("")}</div></div>` : ""}
-      <div><button class="btn go" id="linkGo">Add link</button></div>
+      <button class="btn go wide" id="linkGo">Add link</button>
       </div>
     <div id="inboxLine" style="display:flex;flex-direction:column;gap:14px">${inboxLineHTML()}</div>`,
   clipper: () => `
@@ -673,7 +670,7 @@ const SHEETS = {
       <span class="muted" style="font-size:12px">${u.status === "made" ? "Sent to Your Desk." : "Higgsfield shows the credit cost before you press Generate. Download the video, then press “Add finished video”."}</span></div>`).join("") || `<p class="muted">No briefs yet.</p>`}`,
   sales: () => {
     const s = S.sales;
-    return `<div class="drop" id="kdpDrop">Drop your KDP report here (.xlsx or .csv), or click to pick it<br><small>KDP → Reports → Prior Months' Royalties or Orders → Download</small></div>
+    return `<div class="drop" id="kdpDrop"><span><b>Drop your KDP report here, or click to pick it</b><small>.xlsx or .csv · KDP → Reports → Prior Months' Royalties or Orders → Download</small></span></div>
       ${s.imported_at ? `<div class="box"><b>${s.units} sold · $${s.royalty.toLocaleString(undefined,{minimumFractionDigits:2})} royalty</b><span class="muted">From ${esc(s.file)} · imported ${esc(s.imported_at.replace("T", " ").slice(0, 16))}${s.other_currencies.length ? " · other currencies not added: " + esc(s.other_currencies.join(", ")) : ""}</span></div>
       <table><tr><th>Book</th><th>Sold</th><th>Royalty (USD)</th></tr>${s.books.map(b => `<tr><td>${esc(b.title)}</td><td>${b.units}</td><td>$${b.royalty.toFixed(2)}</td></tr>`).join("")}</table>` : `<p class="muted">No report imported yet.</p>`}`;
   },
@@ -832,7 +829,7 @@ function demoShow() {
     S = demoState(DEMO_STEPS.length - 1); lastFloor = ""; render();
     document.querySelectorAll(".st").forEach(el => el.classList.remove("spot"));
     $("#demoRoot").innerHTML = `<div class="demoflag">DEMO · sample data only · nothing is posted · no credits spent</div>
-      <div class="demobox"><img src="${EMP_IMG("manager")}" alt=""><div>
+      <div class="demobox">${faceImg("manager")}<div>
         <div class="step">Demo finished</div><h3>That's your whole team, Mr. McDonald</h3>
         <p>Nothing was posted and no credits were spent. Press Exit to go back to your real dashboard.</p>
         <div class="row"><span class="dots"></span><button class="btn" data-demo="replay">↺ Replay</button><button class="btn go" data-demo="exit">Exit demo</button></div></div></div>`;
@@ -848,7 +845,7 @@ function demoShow() {
   const spot = document.querySelector(`.st[data-open="${id}"]`);
   if (spot) spot.scrollIntoView({behavior: "smooth", block: "center"});
   $("#demoRoot").innerHTML = `<div class="demoflag">DEMO · sample data only · nothing is posted · no credits spent</div>
-    <div class="demobox ${demo.play ? "play" : ""}"><img src="${EMP_IMG(id)}" alt=""><div>
+    <div class="demobox ${demo.play ? "play" : ""}">${faceImg(id)}<div>
       <div class="step">Step ${i + 1} of ${DEMO_STEPS.length}</div><h3>${esc(w.name)}</h3>
       <p>${what}</p><div class="ex">${ex}</div>
       <div class="row"><span class="dots">${DEMO_STEPS.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</span>
@@ -901,6 +898,7 @@ function postTotals(c) {
 function setTab(t) {
   tab = t; try { localStorage.setItem("tab", t); } catch (e) {}
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  document.body.classList.toggle("tab-floor", t === "floor");
   $("#floorView").hidden = t !== "floor"; $("#liveView").hidden = t !== "live"; $("#createView").hidden = t !== "create";
   $("#hunterView").hidden = t !== "hunter"; $("#warmupView").hidden = t !== "warmup";
   if (t === "hunter") renderHunter(true);
@@ -1301,6 +1299,10 @@ async function copyText(s) {
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 
 setTab(tab);
+// Everything drawn on the floor picture is sized from its width (--u = 1% of the floor), so it always lines up.
+const fitFloor = () => { const f = $("#floor"); if (f && f.clientWidth) f.style.setProperty("--u", (f.clientWidth / 100) + "px"); };
+if (window.ResizeObserver) new ResizeObserver(fitFloor).observe($("#floor")); else window.addEventListener("resize", fitFloor);
+fitFloor();
 refresh().then(() => { if (location.hash === "#settings" && S) { history.replaceState(null, "", "/"); openSheet("settings"); } });
 setInterval(() => { if (!busy && !document.hidden) refresh(); }, 15000);
 // While the Clipper is working (or stopping), keep the status bar fresh.

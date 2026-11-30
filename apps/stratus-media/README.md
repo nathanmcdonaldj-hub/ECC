@@ -4,6 +4,18 @@ A local dashboard for the clip autopilot: a "studio floor" of little workers,
 one per step, from adding a video to posting, stats, KDP book sales, UGC
 videos and a Social Media Manager you can talk to.
 
+## The "SH Studio" look (2026-11-29)
+
+The Studio Floor is Mr. McDonald's own pixel-art office picture. Everything live is drawn on top of it:
+
+- `static/studio-floor.jpg` is the whole floor. Each employee has a click area and a live status mark
+  (`SPOTS` in `static/index.html`). The wall screens show his real top 4 posts and real view total.
+- `static/studio-crew.jpg` is one sheet with a scene banner and a face per employee, used by the panel
+  that slides in when an employee is clicked.
+- Both pictures are made by `assets/make-studio-art.py` from the design picture
+  (kept in the project files under `media-dashboard/design/`). Run it again only if the design changes.
+- Still pictures only: nothing on the floor moves.
+
 ## What it needs
 
 - macOS with Apple's Python 3.9+ (`/usr/bin/python3`). No other packages.
