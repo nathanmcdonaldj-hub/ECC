@@ -1248,10 +1248,15 @@ def _num(v):
         return 0.0
 
 
-def parse_kdp(path):
-    """Pull title / units / royalty rows out of a KDP report."""
+def read_kdp(path):
+    """Read a KDP report: its sales lines, whether it is a sales report at all, and the time it covers.
+
+    A report downloaded before the first sale still has KDP's sales columns, just no lines under
+    them. That is a real answer (nothing sold yet), not a file we couldn't read.
+    """
     sheets = _xlsx_rows(path) if path.lower().endswith(".xlsx") else _csv_rows(path)
     rows = []
+    is_report = False
     for sname, srows in sheets.items():
         for hi, header in enumerate(srows[:15]):
             low = [str(h).strip().lower() for h in header]
@@ -1268,6 +1273,7 @@ def parse_kdp(path):
             di = next((i for i, h in enumerate(low) if "date" in h), None)
             if ui is None and ri is None:
                 continue
+            is_report = True
             for r in srows[hi + 1:]:
                 if ti >= len(r) or not str(r[ti]).strip():
                     continue
@@ -1282,7 +1288,25 @@ def parse_kdp(path):
             break
     # The "Combined Sales" sheet repeats the per-format sheets; prefer detailed sheets.
     detailed = [r for r in rows if "combined" not in r["sheet"].lower()]
-    return detailed or rows
+    return {"rows": detailed or rows, "is_report": is_report, "period": _kdp_period(sheets)}
+
+
+def _kdp_period(sheets):
+    """The time a KDP report covers, in KDP's own words ("November 2026"), from its Summary sheet."""
+    for sname, srows in sheets.items():
+        if str(sname).strip().lower() != "summary" or len(srows) < 2:
+            continue
+        if not srows[0] or str(srows[0][0]).strip().lower() != "date":
+            continue
+        dates = [str(r[0]).strip()[:40] for r in srows[1:] if r and str(r[0]).strip()]
+        if dates:
+            return dates[0] if dates[0] == dates[-1] else "{} to {}".format(dates[0], dates[-1])
+    return ""
+
+
+def parse_kdp(path):
+    """Pull title / units / royalty rows out of a KDP report."""
+    return read_kdp(path)["rows"]
 
 
 def sales_summary():
@@ -1303,6 +1327,7 @@ def sales_summary():
     return {
         "imported_at": STATE["sales"].get("imported_at"),
         "file": STATE["sales"].get("file"),
+        "period": STATE["sales"].get("period") or "",
         "books": books,
         "units": sum(b["units"] for b in books),
         "royalty": round(sum(b["royalty"] for b in books), 2),
@@ -1461,8 +1486,9 @@ def snapshot_text():
         lines.append("Followers: " + ", ".join("{} {}".format(k, v) for k, v in st["followers"].items()))
     sales = s["sales"]
     if sales["imported_at"]:
-        lines.append("Book sales (last KDP import {}): {} units, ${} royalty".format(
-            sales["imported_at"][:10], sales["units"], sales["royalty"]))
+        lines.append("Book sales (last KDP import {}{}): {} units, ${} royalty".format(
+            sales["imported_at"][:10], ", report covers " + sales["period"] if sales.get("period") else "",
+            sales["units"], sales["royalty"]))
     for e in s["errors"][:5]:
         lines.append("OPEN PROBLEM at {}: {}".format(e["worker"], e["title"]))
     return "\n".join(lines)
@@ -2974,22 +3000,27 @@ def r_test_claude(d):
 
 def import_kdp(path):
     try:
-        rows = parse_kdp(path)
+        report = read_kdp(path)
     except (zipfile.BadZipFile, ET.ParseError, OSError, ValueError, KeyError) as exc:
         raise_error("Sales Clerk", "Couldn't read that KDP file",
                     "The file {} isn't a KDP report I can read ({}).".format(os.path.basename(path), exc.__class__.__name__),
                     "On KDP go to Reports → Prior Months' Royalties (or Orders), download the .xlsx and drop it here.",
                     key="kdp:read")
         return {"ok": False, "message": "Couldn't read that file. The red banner says why."}
-    if not rows:
-        raise_error("Sales Clerk", "No sales found in that file",
+    rows = report["rows"]
+    if not rows and not report["is_report"]:
+        raise_error("Sales Clerk", "That file isn't a KDP sales report",
                     "{} opened fine but has no Title / Units / Royalty columns.".format(os.path.basename(path)),
                     "Download the royalties report (.xlsx) from KDP Reports and drop it here.", key="kdp:empty")
-        return {"ok": False, "message": "No sales rows found."}
+        return {"ok": False, "message": "That isn't a KDP sales report. The red banner says why."}
     with LOCK:
-        STATE["sales"] = {"imported_at": now_iso(), "file": os.path.basename(path), "rows": rows}
+        STATE["sales"] = {"imported_at": now_iso(), "file": os.path.basename(path), "rows": rows,
+                          "period": report["period"]}
         persist()
     resolve_errors("kdp:")
+    if not rows:        # a real report from before the first sale: show zero, don't call it a problem
+        return {"ok": True, "message": "Report read. No sales yet{}: 0 sold, $0.00."
+                .format(" for " + report["period"] if report["period"] else "")}
     s = sales_summary()
     return {"ok": True, "message": "Imported {} sales lines: {} books sold, ${:,.2f} royalty."
             .format(len(rows), s["units"], s["royalty"])}

@@ -671,8 +671,9 @@ const SHEETS = {
   sales: () => {
     const s = S.sales;
     return `<div class="drop" id="kdpDrop"><span><b>Drop your KDP report here, or click to pick it</b><small>.xlsx or .csv · KDP → Reports → Prior Months' Royalties or Orders → Download</small></span></div>
-      ${s.imported_at ? `<div class="box"><b>${s.units} sold · $${s.royalty.toLocaleString(undefined,{minimumFractionDigits:2})} royalty</b><span class="muted">From ${esc(s.file)} · imported ${esc(s.imported_at.replace("T", " ").slice(0, 16))}${s.other_currencies.length ? " · other currencies not added: " + esc(s.other_currencies.join(", ")) : ""}</span></div>
-      <table><tr><th>Book</th><th>Sold</th><th>Royalty (USD)</th></tr>${s.books.map(b => `<tr><td>${esc(b.title)}</td><td>${b.units}</td><td>$${b.royalty.toFixed(2)}</td></tr>`).join("")}</table>` : `<p class="muted">No report imported yet.</p>`}`;
+      ${s.imported_at ? `<div class="box"><b>${s.units} sold · $${s.royalty.toLocaleString(undefined,{minimumFractionDigits:2})} royalty</b><span class="muted">${s.period ? "Report for " + esc(s.period) + " · " : ""}From ${esc(s.file)} · imported ${esc(s.imported_at.replace("T", " ").slice(0, 16))}${s.other_currencies.length ? " · other currencies not added: " + esc(s.other_currencies.join(", ")) : ""}</span></div>
+      ${s.books.length ? `<table><tr><th>Book</th><th>Sold</th><th>Royalty (USD)</th></tr>${s.books.map(b => `<tr><td>${esc(b.title)}</td><td>${b.units}</td><td>$${b.royalty.toFixed(2)}</td></tr>`).join("")}</table>`
+        : `<p class="muted">No sales in this report yet, so there are no books to list. After a book sells, download the report again and drop it here.</p>`}` : `<p class="muted">No report imported yet.</p>`}`;
   },
   manager: () => `
     <div class="row"><span class="muted">Brain</span><div class="seg" id="modelSeg">${S.models.map(m => `<button class="${m === S.chat_model ? "on" : ""}" data-model="${m}">${m.includes("opus") ? "Opus 5.5" : "Sonnet 5.5"}</button>`).join("")}</div>
