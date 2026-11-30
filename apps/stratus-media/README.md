@@ -16,6 +16,22 @@ The Studio Floor is Mr. McDonald's own pixel-art office picture. Everything live
   (kept in the project files under `media-dashboard/design/`). Run it again only if the design changes.
 - Still pictures only: nothing on the floor moves.
 
+## Clip only one part of a video (2026-11-29)
+
+The Inbox Clerk has optional Start and End boxes (minutes and seconds). Empty boxes change nothing.
+
+- The dashboard saves the times in `~/Movies/Clip Inbox/trim.json`
+  (`{"links": {url: [start, end]}, "files": {name: [start, end]}}`, whole seconds, `end` null = to the end).
+- `autopilot-patches/process_video.py` cuts that part out on the Mac (its own ffmpeg) before OpenShorts
+  sees the video, so every clip comes from inside it:
+  - a part that fits in one clip (59 s, less with a reactor) becomes exactly one clip that fills it;
+  - a part up to 2 minutes becomes one clip, the best stretch inside it;
+  - a longer part is clipped the usual way (up to 3 clips, the usual checks).
+- OpenShorts cannot be handed exact clip times. The one clip is asked for through its length rule
+  (`clip_min_seconds` 2 s under the part), so it may start or end up to 2 s inside the part.
+- OpenShorts refuses a video shorter than its `MIN_SOURCE_SECONDS` (45 unless `~/openshorts/.env`
+  sets it lower). The dashboard's `part_min_seconds` (config.json, default 45) must be the same number.
+
 ## What it needs
 
 - macOS with Apple's Python 3.9+ (`/usr/bin/python3`). No other packages.

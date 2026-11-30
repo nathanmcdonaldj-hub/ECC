@@ -93,6 +93,16 @@ body.tab-floor .brand{visibility:hidden}   /* the floor picture has the sign on 
 details.pr summary{cursor:pointer;font-size:12px;color:var(--mute);font-weight:800}
 .rxpick{display:flex;flex-direction:column;gap:6px;background:var(--navy);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .rxpick small{font-size:12px;color:var(--mute);font-weight:600}
+.partpick{display:flex;flex-direction:column;gap:8px;background:var(--navy);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.partpick small{font-size:12px;color:var(--mute);font-weight:600}
+.partpick .times{display:flex;flex-wrap:wrap;gap:10px 30px;align-items:center}
+.partpick .times span{display:inline-flex;align-items:center;gap:8px;font-weight:800}
+.partpick .times span>b{min-width:44px}
+.partpick input[type=text]{width:62px;text-align:center;padding:9px 6px;font-size:16px;font-weight:700}
+.partpick em{font-style:normal;color:var(--mute);font-size:13px;font-weight:600}
+.sheet .partpick{background:rgba(8,23,57,.6);border-color:#3663af;padding:12px 14px}
+.onlypart{color:var(--gold2);word-break:normal;white-space:nowrap}
+.sheet .partpick>b{font-size:16px}.sheet .partpick small{font-size:13px;color:#c5d2f3}.sheet .partpick em{color:#c5d2f3}
 .rxrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .rx{border:2px solid var(--line);background:transparent;border-radius:14px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:inherit;font:inherit}
 .rx img,.rx .none{width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover;display:block}
@@ -351,6 +361,17 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 let S = null;            // latest state
 let gameOn = (() => { try { return localStorage.getItem("gameOnly") === "1"; } catch (e) { return false; } })();
 let reactorPick = "";   // reactor for the NEXT video added; goes back to None after each add
+let partT = {sm: "", ss: "", em: "", es: ""};   // optional start and end (min, sec) for the NEXT video added; emptied after each add
+function partTimes() {  // -> {start, end} in seconds (null = not typed), or {msg} when the times make no sense; the server checks the same rules
+  const PART_MIN = S.part_min || 45;
+  const n = k => partT[k] === "" ? null : parseInt(partT[k], 10) || 0;
+  const t = (m, s) => n(m) === null && n(s) === null ? null : (n(m) || 0) * 60 + (n(s) || 0);
+  const start = t("sm", "ss"), end = t("em", "es");
+  if (end === null) return {start: start || null, end: null};
+  if (end <= (start || 0)) return {msg: "The end time has to be after the start time."};
+  if (end - (start || 0) < PART_MIN) return {msg: `That part is only ${end - (start || 0)} seconds. Pick at least ${PART_MIN} seconds.`};
+  return {start: start || 0, end};
+}
 let hideOn = (() => { try { return localStorage.getItem("hideStreamer") === "1"; } catch (e) { return false; } })();
 let openStation = null;  // station currently shown in the sheet
 let voiceOn = (() => { try { return localStorage.getItem("voice") !== "off"; } catch (e) { return true; } })();
@@ -448,7 +469,7 @@ function clipBarHTML() {
 }
 function inboxLineHTML() {
   return `${clipBarHTML()}<h3>In line to clip</h3>
-    ${S.inbox.length ? `<table><tr><th>Item</th><th>Type</th><th></th></tr>${S.inbox.map(i => `<tr><td style="word-break:break-all"><span class="it">${REEL}<span>${i.now ? "<b>✂️ Clipping now</b><br>" : ""}${esc(i.kind === "link" ? i.name.replace(/^https?:\/\/(www\.)?/, "") : i.name)}</span></span></td><td>${i.kind === "link" ? "Link" : i.size_mb + " MB"}${i.hide ? (S.hide_ready ? " · 🙈 streamer hidden" : " · 🙈 waits for setup (in progress)") : ""}${i.game ? " · 🎮 game play only" : ""}${i.reactor ? " · 🎙 " + esc(i.reactor) : ""}</td>
+    ${S.inbox.length ? `<table><tr><th>Item</th><th>Type</th><th></th></tr>${S.inbox.map(i => `<tr><td style="word-break:break-all"><span class="it">${REEL}<span>${i.now ? "<b>✂️ Clipping now</b><br>" : ""}${esc(i.kind === "link" ? i.name.replace(/^https?:\/\/(www\.)?/, "") : i.name)}${i.part ? `<br><b class="onlypart">✂️ Only ${esc(i.part)}</b>` : ""}</span></span></td><td>${i.kind === "link" ? "Link" : i.size_mb + " MB"}${i.hide ? (S.hide_ready ? " · 🙈 streamer hidden" : " · 🙈 waits for setup (in progress)") : ""}${i.game ? " · 🎮 game play only" : ""}${i.reactor ? " · 🎙 " + esc(i.reactor) : ""}</td>
       <td><button class="btn sm ${i.now ? "stop" : "bad"}" data-linerm="${esc(i.name)}" data-kind="${esc(i.kind)}">${i.now ? "⛔ Stop &amp; cancel" : "✕ Remove"}</button></td></tr>`).join("")}</table>` : `<p class="muted">Nothing in line.</p>`}`;
 }
 let pendingConfirm = null;
@@ -572,6 +593,8 @@ const SHEETS = {
   inbox: () => `
     <div class="drop" id="vidDrop">${REEL}<span><b>Drag a video here, or click to pick one</b><small>Clipped whenever clipping is OPEN · 10–20 min videos work best</small></span></div>
     <div class="box"><label class="f lead">Or paste a video link<input type="url" id="linkIn" placeholder="https://…"></label>
+      <div class="partpick"><b>Clip only one part</b><small>Optional. Type where the part starts and ends before you add the video. Leave these empty to clip the whole video.</small>
+        <div class="times">${[["Start", "s"], ["End", "e"]].map(([w, k]) => `<span><b>${w}</b><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" data-part="${k}m" value="${esc(partT[k + "m"])}" aria-label="${w} minutes"><em>min</em><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" data-part="${k}s" value="${esc(partT[k + "s"])}" aria-label="${w} seconds"><em>sec</em></span>`).join("")}</div></div>
       <label class="hidesw"><input type="checkbox" id="hideSw" ${hideOn ? "checked" : ""}><span class="knob"></span><span><b>Hide the streamer</b><small>Covers his facecam and removes his voice. Game and background sound stay.</small></span></label>
       <label class="hidesw"><input type="checkbox" id="gameSw" ${gameOn ? "checked" : ""}><span class="knob"></span><span><b>Game play only</b><small>Only clips moments of the game itself. Skips tweets, web pages, his desktop and just-chatting parts.</small></span></label>
       ${S.reactor_ready ? `<div class="rxpick"><b>🎙 Add a reactor</b><small>For podcast and debate clips. Pick him before you add the video. He opens with “Check this out” in your voice, then watches from the corner.</small>
@@ -709,16 +732,22 @@ function confirmCard(a) {
 
 const AFTER = {
   inbox: () => {
-    const rxUsed = j => { if (j && j.ok && reactorPick) { reactorPick = ""; if (openStation === "inbox") renderSheet("inbox", true); } };
+    // after a video is added, the reactor pick and the typed times go back to empty: they were for that video only
+    const rxUsed = j => { if (j && j.ok && (reactorPick || Object.values(partT).some(v => v))) { reactorPick = ""; partT = {sm: "", ss: "", em: "", es: ""}; if (openStation === "inbox") renderSheet("inbox", true); } };
+    const part = () => { const p = partTimes(); if (p.msg) toast(p.msg); return p.msg ? null : p; };   // null = fix the times first
+    document.querySelectorAll("[data-part]").forEach(i => i.oninput = () => { i.value = i.value.replace(/\D/g, ""); partT[i.dataset.part] = i.value; });
     if (!S.reactor_ready) reactorPick = "";
     document.querySelectorAll("[data-reactor]").forEach(b => b.onclick = () => {
       reactorPick = b.dataset.reactor;
       document.querySelectorAll("[data-reactor]").forEach(x => x.classList.toggle("on", x === b));
     });
-    dropZone($("#vidDrop"), "video/*", f => upload("video", f, (hideOn ? "&hide=1" : "") + (gameOn ? "&game=1" : "") + (reactorPick ? "&reactor=" + encodeURIComponent(reactorPick) : "")).then(rxUsed));
+    dropZone($("#vidDrop"), "video/*", f => { const p = part(); if (!p) return;
+      upload("video", f, (hideOn ? "&hide=1" : "") + (gameOn ? "&game=1" : "") + (reactorPick ? "&reactor=" + encodeURIComponent(reactorPick) : "")
+        + (p.start !== null || p.end !== null ? "&start=" + (p.start ?? "") + "&end=" + (p.end ?? "") : "")).then(rxUsed); });
     $("#gameSw").onchange = e => { gameOn = e.target.checked; try { localStorage.setItem("gameOnly", gameOn ? "1" : "0"); } catch (x) {} };
     $("#hideSw").onchange = e => { hideOn = e.target.checked; try { localStorage.setItem("hideStreamer", hideOn ? "1" : "0"); } catch (x) {} };
-    $("#linkGo").onclick = () => api("/api/link", {url: $("#linkIn").value, hide: hideOn, game: gameOn, reactor: reactorPick}).then(rxUsed);
+    $("#linkGo").onclick = () => { const p = part(); if (!p) return;
+      api("/api/link", {url: $("#linkIn").value, hide: hideOn, game: gameOn, reactor: reactorPick, start: p.start, end: p.end}).then(rxUsed); };
   },
   ugc: () => {
     let cover = null;

@@ -50,6 +50,9 @@ DEFAULT_CONFIG = {
     "tiktok_auto": False,              # True = Upload-Post posts to TikTok too (Basic plan)
     "end_tag": True,                   # his OK 2026-11-24: 2 s liquid-gold SH tag on the end of every clip
     "reactor": False,                  # reactor picker in the Inbox Clerk; on once the character + his voice are approved
+    # Shortest part he can ask for with the Inbox Clerk's start and end times. OpenShorts refuses a video under
+    # its MIN_SOURCE_SECONDS (45 unless ~/openshorts/.env sets it lower), so keep the two numbers the same.
+    "part_min_seconds": 45,
     # Clipping hours: weekdays from market close until morning, weekends all day.
     "clip_weekday_open": "14:30",
     "clip_close": "06:30",
@@ -402,11 +405,97 @@ def set_reactor(kind, value, character):
         pass
 
 
+# Only one part of a video (2026-11-29): optional start and end times he types when adding it. Read by
+# the clipping pipeline from Clip Inbox/trim.json: {"links": {url: [start, end]}, "files": {name: [start, end]}},
+# whole seconds; end null = to the end of the video.
+TRIM_FILE = "trim.json"
+
+
+def part_min():
+    """Shortest part, in seconds, the clipper can work with (config "part_min_seconds")."""
+    try:
+        return max(5, int(CONFIG.get("part_min_seconds") or 45))
+    except (ValueError, TypeError):
+        return 45
+
+
+def clock(seconds):
+    """163 -> "2:43", 3763 -> "1:02:43"."""
+    s = int(seconds)
+    return "{}:{:02d}:{:02d}".format(s // 3600, s % 3600 // 60, s % 60) if s >= 3600 else "{}:{:02d}".format(s // 60, s % 60)
+
+
+def clean_trim(start, end, shortest=5):
+    """What the page sent -> (start, end or None) in whole seconds, or None when no times were given.
+    Raises ValueError with words he can read when the times make no sense (shortest: fewest seconds allowed)."""
+    def secs(v):
+        if v is None or str(v).strip() == "":
+            return None
+        n = float(v)        # ValueError for anything that is not a number
+        if n != n or n < 0 or n > 48 * 3600:
+            raise ValueError("bad time")
+        return int(n)
+    try:
+        s, e = secs(start), secs(end)
+    except (ValueError, TypeError):
+        raise ValueError("Those times don't look right. Use numbers, like 2 min 43 sec.")
+    if not s and e is None:
+        return None
+    s = s or 0
+    if e is not None and e <= s:
+        raise ValueError("The end time has to be after the start time.")
+    if e is not None and e - s < shortest:
+        raise ValueError("That part is only {} seconds. Pick at least {} seconds.".format(e - s, shortest))
+    return (s, e)
+
+
+def part_note(trim):
+    """One plain sentence for the "added" message about the part he picked."""
+    if not trim:
+        return ""
+    if trim[1] is not None and trim[1] - trim[0] <= 59:
+        return " Only the part from {} will be clipped.".format(trim_words(trim))
+    return " Only the part from {} will be used. It is longer than one clip, so the clipper picks the best of it.".format(trim_words(trim))
+
+
+def trim_words(trim):
+    if not trim:
+        return ""
+    return "{} to {}".format(clock(trim[0]), clock(trim[1]) if trim[1] is not None else "the end")
+
+
+def trim_flags():
+    d = load_json(os.path.join(CONFIG["clip_inbox"], TRIM_FILE), {})
+    out = {"links": {}, "files": {}}
+    for key in out:
+        for name, t in (d.get(key) or {}).items() if isinstance(d.get(key), dict) else []:
+            try:
+                out[key][name] = clean_trim(t[0], t[1])
+            except (ValueError, TypeError, IndexError, KeyError):
+                continue
+    return out
+
+
+def set_trim(kind, value, trim):
+    """Remember (or clear, with trim None) the part picked for one inbox item."""
+    d = trim_flags()
+    key = "links" if kind == "link" else "files"
+    d[key].pop(value, None)
+    if trim:
+        d[key][value] = trim
+    d = {k: {n: list(t) for n, t in v.items() if t} for k, v in d.items()}
+    try:
+        save_json(os.path.join(CONFIG["clip_inbox"], TRIM_FILE), d)
+    except OSError:
+        pass
+
+
 def list_inbox():
     inbox = CONFIG["clip_inbox"]
     hide = hide_flags()
     game = hide_flags(GAMEPLAY_FILE)
     reactor = reactor_flags()
+    trim = trim_flags()
     processed = set()
     for name in ("processed.txt",):
         for base in (inbox, os.path.join(CONFIG["openshorts_dir"], "autopilot")):
@@ -431,6 +520,7 @@ def list_inbox():
                     continue
                 items.append({"kind": "video", "name": name, "hide": name in hide["files"], "game": name in game["files"],
                               "reactor": reactor_name(reactor["files"].get(name)),
+                              "part": trim_words(trim["files"].get(name)),
                               "size_mb": round(os.path.getsize(full) / 1e6, 1)})
     except OSError:
         pass
@@ -440,7 +530,8 @@ def list_inbox():
                 url = line.strip()
                 if url and not url.startswith("#") and url not in processed:
                     items.append({"kind": "link", "name": url, "hide": url in hide["links"], "game": url in game["links"],
-                                  "reactor": reactor_name(reactor["links"].get(url))})
+                                  "reactor": reactor_name(reactor["links"].get(url)),
+                                  "part": trim_words(trim["links"].get(url))})
     except OSError:
         pass
     return items
@@ -1654,10 +1745,14 @@ def write_captions(force_ids=None):
 
 # ---------------------------------------------------------------- actions
 
-def add_link(url, hide=False, game=False, reactor=None):
+def add_link(url, hide=False, game=False, reactor=None, start=None, end=None):
     url = (url or "").strip()
     if not re.match(r"^https?://\S+$", url):
         return False, "That doesn't look like a video link."
+    try:
+        trim = clean_trim(start, end, part_min())
+    except ValueError as exc:
+        return False, str(exc)
     inbox = CONFIG["clip_inbox"]
     try:
         os.makedirs(inbox, exist_ok=True)
@@ -1669,12 +1764,14 @@ def add_link(url, hide=False, game=False, reactor=None):
             set_hide("link", url, True, GAMEPLAY_FILE)
         reactor = reactor if (reactor_ready() and reactor in reactors()) else None
         set_reactor("link", url, reactor)
+        set_trim("link", url, trim)
     except OSError as exc:
         raise_error("Inbox Clerk", "Couldn't save the link",
                     "Writing to Movies → Clip Inbox failed ({}).".format(exc),
                     "Ask Claude in your project chat to check the Clip Inbox folder.", key="inbox:write")
         return False, "Couldn't save it."
-    return True, "Queued for the next clipping run." + (" The streamer's face and voice will be hidden." if hide else "") \
+    return True, "Queued for the next clipping run." + part_note(trim) \
+        + (" The streamer's face and voice will be hidden." if hide else "") \
         + (" Only game play moments will be clipped." if game else "") \
         + (" {} will be added to its clips.".format(reactor_name(reactor)) if reactor else "")
 
@@ -1814,6 +1911,7 @@ def build_state(for_model=False):
         "inbox": inbox,
         "hide_ready": hide_ready(),
         "reactor_ready": reactor_ready(),
+        "part_min": part_min(),
         "reactors": [{"id": k, "name": v["name"]} for k, v in reactors().items()],
         "clips_waiting": waiting,
         "clips_scheduled": scheduled,
@@ -2283,7 +2381,9 @@ def clipper_progress(running=None):
         t0 = p.get("started") or t0
         s = p.get("step")
         step, detail = 2, "Getting the video ready."
-        if s == "hide":
+        if s == "trim":
+            detail = "Cutting out the part you picked."
+        elif s == "hide":
             detail = "Hiding the streamer first. This can take a while."
         elif s == "upload":
             detail = "Handing your video to the clipper."
@@ -2360,6 +2460,7 @@ def remove_from_line(kind, name):
     set_hide(flag, name, False)
     set_hide(flag, name, False, GAMEPLAY_FILE)
     set_reactor(flag, name, None)
+    set_trim(flag, name, None)
     return True
 
 
@@ -2661,6 +2762,18 @@ class Handler(BaseHTTPRequestHandler):
         }.get(kind)
         if not dest_dir:
             return self.send_json({"ok": False, "message": "Unknown upload type."}, 400)
+        trim = None
+        if kind == "video":
+            try:
+                trim = clean_trim((q.get("start") or [""])[0], (q.get("end") or [""])[0], part_min())
+            except ValueError as exc:      # the page checks first, so this is rare: take the upload off the wire, keep nothing
+                left = n
+                while left > 0:
+                    chunk = self.rfile.read(min(1048576, left))
+                    if not chunk:
+                        break
+                    left -= len(chunk)
+                return self.send_json({"ok": False, "message": str(exc)}, 400)
         os.makedirs(dest_dir, exist_ok=True)
         if kind == "cover":
             name = uuid.uuid4().hex[:8] + "_" + name
@@ -2691,8 +2804,10 @@ class Handler(BaseHTTPRequestHandler):
             picked = (q.get("reactor") or [""])[0]
             picked = picked if (reactor_ready() and picked in reactors()) else None
             set_reactor("file", name, picked)
+            set_trim("file", name, trim)
         return self.send_json({"ok": True, "path": dest, "name": name,
                                "message": ("Added to the Clip Inbox. It's clipped on the next run."
+                                           + part_note(trim)
                                            + (" {} will be added to its clips.".format(reactor_name(picked)) if picked else ""))
                                if kind == "video" else "Saved."})
 
@@ -2700,7 +2815,8 @@ class Handler(BaseHTTPRequestHandler):
 # ---------------------------------------------------------------- route handlers
 
 def r_link(d):
-    ok, msg = add_link(d.get("url"), bool(d.get("hide")), bool(d.get("game")), d.get("reactor") or None)
+    ok, msg = add_link(d.get("url"), bool(d.get("hide")), bool(d.get("game")), d.get("reactor") or None,
+                       d.get("start"), d.get("end"))
     return {"ok": ok, "message": msg}
 
 
@@ -4580,6 +4696,7 @@ def r_hunter_remove(d):
             set_hide("link", url, False)
             set_hide("link", url, False, GAMEPLAY_FILE)
             set_reactor("link", url, None)
+            set_trim("link", url, None)
             cancelled = True
         except OSError:
             pass

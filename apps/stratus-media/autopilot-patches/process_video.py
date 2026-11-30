@@ -117,6 +117,20 @@ ASS_STYLE_FIELDS = ["name", "fontname", "fontsize", "primarycolour", "secondaryc
 # steps: start -> hide -> upload -> job -> check -> finish -> voice -> done
 # Stop sends this process a TERM: it then exits through its "finally" clean-ups (hide work folder,
 # moved-word leftovers, media that still has the streamer's voice).
+# --- only one part of a video (his optional start and end times, 2026-11-29) ---
+# The dashboard notes them in ~/Movies/Clip Inbox/trim.json: {"links": {url: [start, end]},
+# "files": {name: [start, end]}}, whole seconds, end null = to the end of the video. The part is cut
+# out on the Mac before OpenShorts sees the video, so every clip comes from inside it.
+#   - A part that fits in one clip: exactly ONE clip that fills it.
+#   - A part up to PART_ONE_MAX seconds: ONE clip, the best stretch inside it.
+#     In both, the big-moment and game-play checks are skipped: he already chose the moment.
+#   - A longer part: clipped the usual way (up to 3 clips, the usual checks), only inside the part.
+# OpenShorts cannot be handed exact clip times and only obeys its length rule through the AI prompt,
+# so the one clip is asked to be at most PART_SLACK seconds shorter than the part.
+TRIM_FILE = os.path.join(HOME, "Movies", "Clip Inbox", "trim.json")
+PART_SLACK = 2
+PART_ONE_MAX = 120
+
 PROGRESS_FILE = os.path.join(REPO, "autopilot", "progress.json")
 _PROG = {}
 
@@ -180,6 +194,59 @@ def hide_flagged(video, is_url, path=HIDE_FILE):
     if is_url:
         return video.strip() in [str(u).strip() for u in (d.get("links") or [])]
     return os.path.basename(video) in [os.path.basename(str(f)) for f in (d.get("files") or [])]
+
+
+def trim_pick(video, is_url, path=None):
+    """(start, end or None) in seconds: the part of this source he asked for on the dashboard, or None."""
+    try:
+        with open(path or TRIM_FILE, encoding="utf-8") as fh:
+            d = json.load(fh)
+        if is_url:
+            t = (d.get("links") or {}).get(video.strip())
+        else:
+            t = (d.get("files") or {}).get(os.path.basename(video))
+        if not t:
+            return None
+        start = float(t[0] or 0)
+        end = None if t[1] is None else float(t[1])
+    except (OSError, ValueError, TypeError, IndexError, KeyError, AttributeError):
+        return None
+    if start < 0 or (end is not None and end <= start) or (not start and end is None):
+        return None
+    return start, end
+
+
+def media_seconds(path):
+    """Length of a video in seconds (host ffmpeg), or None when it can't be read."""
+    probe = subprocess.run([HOST_FFMPEG, "-hide_banner", "-i", path], capture_output=True, text=True).stderr
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", probe)
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else None
+
+
+def cut_part(src, work, start, end):
+    """Cut the part from start to end out of a video, on the Mac. Frame exact, so it is encoded again
+    (near lossless). Returns (path, seconds)."""
+    total = media_seconds(src)
+    if total is not None:
+        if start >= total - 1:
+            raise RuntimeError(f"PART: the start time {fmt_t(start)} is past the end of the video ({fmt_t(total)})")
+        if end is None or end > total:
+            end = total
+    out = os.path.join(work, "part.mp4")
+    head = [HOST_FFMPEG, "-y", "-loglevel", "error", "-ss", f"{start:.3f}", "-i", src]
+    if end is not None:
+        head += ["-t", f"{end - start:.3f}"]
+    head += ["-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn"]
+    tail = ["-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out]
+    err = ""
+    for video_codec in (["-c:v", "libx264", "-preset", "veryfast", "-crf", "17"],
+                        ["-c:v", "h264_videotoolbox", "-b:v", "12M"]):     # the Mac's own encoder, if x264 is missing
+        p = subprocess.run(head + video_codec + tail, capture_output=True, text=True, timeout=2 * 3600)
+        got = media_seconds(out) if p.returncode == 0 and os.path.exists(out) else None
+        if got and got >= 1:
+            return out, got
+        err = (p.stderr or "")[-300:]
+    raise RuntimeError("PART: could not cut the part out of the video: " + err)
 
 
 def reactor_ids(path=None):
@@ -772,7 +839,8 @@ def thumbnail(clip_host_path, job_id, clip_file, dest):
     shutil.move(os.path.join(REPO, "output", job_id, os.path.basename(tmp)), dest)
 
 
-def collect(api, status, source, display=None, game_key=None, big_key=None, reactor=None):
+def collect(api, status, source, display=None, game_key=None, big_key=None, reactor=None, part=None):
+    """part: (start in the full video, seconds of the cut part, True when it must be one clip that fills it)."""
     job_id = status["job_id"]
     clips = (status.get("result") or {}).get("clips") or []
     if not clips:
@@ -802,6 +870,12 @@ def collect(api, status, source, display=None, game_key=None, big_key=None, reac
     elif big_key:
         order = pick_big_moments(order, clips, job_id, big_key, os.path.basename(name).replace("_", " "))
     order = order[:TOP_N]
+    offset = part[0] if part else 0.0
+    if part and part[2]:
+        # his own part: keep the one clip that covers the most of it, and note how much that is
+        order = sorted(order, key=lambda i: -(float(clips[i].get("end") or 0) - float(clips[i].get("start") or 0)))[:1]
+        s, e = float(clips[order[0]].get("start") or 0), float(clips[order[0]].get("end") or 0)
+        log(f"PART: the clip covers {fmt_t(s)} to {fmt_t(e)} of his {part[1]:.1f} s part ({e - s:.1f} s): {os.path.basename(name)}")
     bottom = caption_bottom(reactor) if reactor else None
     scale = caption_scale(reactor) if bottom else None
     folder = os.path.join(OUT_ROOT, safe_name(name))
@@ -840,7 +914,7 @@ def collect(api, status, source, display=None, game_key=None, big_key=None, reac
             thumbnail(src, job_id, clip_file, os.path.join(folder, f"clip{n}.jpg"))
         except Exception as e:
             log(f"thumbnail {n} failed: {e}")
-        s, e = float(c.get("start") or 0), float(c.get("end") or 0)
+        s, e = float(c.get("start") or 0) + offset, float(c.get("end") or 0) + offset   # times in the full video
         rows.append({"n": n, "start": s, "end": e, "len": e - s,
                      "hook": (c.get("viral_hook_text") or "").replace("|", "/"),
                      "score": c.get("predicted_score", "—"),
@@ -879,6 +953,7 @@ def main():
     hide = hide_flagged(video, is_url)
     game = hide_flagged(video, is_url, GAME_FILE)
     reactor = reactor_pick(video, is_url)
+    trim = trim_pick(video, is_url)
     if reactor:
         body["clip_max_seconds"] = 59 - reactor_room(reactor)
     if game:
@@ -888,45 +963,67 @@ def main():
         if OPENSHORTS_HINT_FIELD:
             body[OPENSHORTS_HINT_FIELD] = BIG_HINT
     display = None
-    if hide:
+    part = None     # (start in the full video, seconds of the cut part, one clip that fills it?)
+    if hide or trim:
         label = video if is_url else os.path.basename(video)
         work = os.path.join(HIDE_WORK, re.sub(r"[^A-Za-z0-9_-]+", "_", safe_name(label))[:60] + time.strftime("_%H%M%S"))
         os.makedirs(work, exist_ok=True)
-        progress("hide")
+        progress("hide" if hide else "fetch")
         try:
-            if is_url:
-                src, title = fetch_link_for_hiding(video, work)
-                display = title or None
-            else:
-                src = video
-                display = os.path.basename(video)
-            rc, hidden = hide_face(src, work)
-        except Exception as e:
-            log(f"HIDE: failed: {label} ({str(e)[:200]})")
-            shutil.rmtree(work, ignore_errors=True)
-            sys.exit(EXIT_RETRY)
-        if rc == 3:
-            log(f"HIDE: can't hide streamer (he fills the screen): {label}")
-            shutil.rmtree(work, ignore_errors=True)
-            sys.exit(1)   # marked processed: skipped on purpose
-        if rc != 0:
-            log(f"HIDE: failed: {label} (code {rc})")
-            shutil.rmtree(work, ignore_errors=True)
-            sys.exit(EXIT_RETRY)
-        log(f"HIDE: facecam step done: {label}")
-        progress("upload")
-        try:
-            body["upload_id"] = upload(api, hidden)
+            try:
+                if is_url:
+                    src, title = fetch_link_for_hiding(video, work)
+                    display = title or None
+                else:
+                    src = video
+                    display = os.path.basename(video)
+            except Exception as e:
+                if not hide:
+                    raise                    # a plain failure: reported and marked done, like any other link
+                log(f"HIDE: failed: {label} ({str(e)[:200]})")
+                sys.exit(EXIT_RETRY)         # never clip it unhidden: left in the queue
+            if trim:
+                progress("trim")
+                src, seconds = cut_part(src, work, trim[0], trim[1])
+                part = (trim[0], seconds, seconds <= body["clip_max_seconds"] + 0.5)
+                how = "one clip that fills it" if part[2] else \
+                    ("the best clip inside it" if seconds <= PART_ONE_MAX else "the best moments inside it")
+                log(f"PART: cut {fmt_t(trim[0])} to {fmt_t(trim[0] + seconds)} ({seconds:.1f} s), {how}: {label}")
+            if hide:
+                progress("hide")
+                try:
+                    rc, src = hide_face(src, work)
+                except Exception as e:
+                    log(f"HIDE: failed: {label} ({str(e)[:200]})")
+                    sys.exit(EXIT_RETRY)
+                if rc == 3:
+                    log(f"HIDE: can't hide streamer (he fills the screen): {label}")
+                    sys.exit(1)   # marked processed: skipped on purpose
+                if rc != 0:
+                    log(f"HIDE: failed: {label} (code {rc})")
+                    sys.exit(EXIT_RETRY)
+                log(f"HIDE: facecam step done: {label}")
+            progress("upload")
+            body["upload_id"] = upload(api, src)
         finally:
             shutil.rmtree(work, ignore_errors=True)   # source copies still have his voice
-        body["layouts"] = ["none"]   # plain crop: no camera band / split layout
-        body["captions"] = False     # no burned-in subtitles of his speech: he writes his own caption
-        body["auto_hook"] = False    # no hook title card either
+        if hide:
+            body["layouts"] = ["none"]   # plain crop: no camera band / split layout
+            body["captions"] = False     # no burned-in subtitles of his speech: he writes his own caption
+            body["auto_hook"] = False    # no hook title card either
     elif is_url:
         body["url"] = video
     else:
         progress("upload")
         body["upload_id"] = upload(api, video)
+    own = bool(part and part[1] <= PART_ONE_MAX)    # a short part is one moment he picked himself
+    if own:
+        body["target_clips"] = 1
+        game = False    # no game-play or big-moment check on top of his own pick
+        if part[2]:
+            # OpenShorts wants clip_max at least 5 s above clip_min; the cut part itself is the real upper limit
+            body["clip_min_seconds"] = max(5, int(part[1]) - PART_SLACK)
+            body["clip_max_seconds"] = max(body["clip_max_seconds"], body["clip_min_seconds"] + 5)
     jid = api.call("POST", "/api/process", json.dumps(body).encode(),
                    {"Content-Type": "application/json"})["job_id"]
     print(f"JOB_ID {jid}", flush=True)
@@ -934,11 +1031,12 @@ def main():
     progress("job", job=jid, target=body["target_clips"], from_link="url" in body)
     gk = key if game else None
     if not hide:
-        wait_and_collect(api, jid, video, quiet, game_key=gk, big_key=None if game else key, reactor=reactor)
+        wait_and_collect(api, jid, video, quiet, display, game_key=gk,
+                         big_key=None if (game or own) else key, reactor=reactor, part=part)
         progress("done")
         return
     try:
-        folder = wait_and_collect(api, jid, video, quiet, display, game_key=gk)
+        folder = wait_and_collect(api, jid, video, quiet, display, game_key=gk, part=part)
         progress("voice")
         hide_voice(folder, label)
         if reactor:   # after the voice step, or his "Check this out" would be stripped too
@@ -962,7 +1060,7 @@ def upload(api, video):
     return slot["upload_id"]
 
 
-def wait_and_collect(api, jid, video, quiet, display=None, game_key=None, big_key=None, reactor=None):
+def wait_and_collect(api, jid, video, quiet, display=None, game_key=None, big_key=None, reactor=None, part=None):
     t0, last = time.time(), None
     while True:
         st = api.call("GET", f"/api/status/{jid}")
@@ -979,7 +1077,7 @@ def wait_and_collect(api, jid, video, quiet, display=None, game_key=None, big_ke
             raise RuntimeError("job still running after 4 h")
         time.sleep(20)
     st["job_id"] = jid
-    folder = collect(api, st, video, display, game_key, big_key, reactor)
+    folder = collect(api, st, video, display, game_key, big_key, reactor, part)
     log(f"saved clips to {folder}")
     print(f"SAVED {folder}", flush=True)
     if not quiet:
