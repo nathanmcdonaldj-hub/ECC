@@ -1,0 +1,64 @@
+{
+  "report": 9,
+  "date": "2026-11-30",
+  "generated_at": "2026-12-01T02:51:56Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "Math checked on #1: a penny doubled for 31 days pays $10,737,418.24 on day 31; day 20 is only $5,242.88.",
+    "Sound on #3: the 'My moon, my man' trend audio may be muted on business accounts, Instagram and YouTube. Use TikTok, and a trending sound on Reels.",
+    "AI dogs often get extra legs or melted paws. Every frame of #3 gets checked before it reaches you."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Podcasts & Debates",
+      "title": "$1M now, or a penny doubled every day of December?",
+      "length": "25-30 s",
+      "why": "Contrarian-verdict format, 14x usual views across 8 accounts (Volume, Culture and creative, Nov 29). Dec 1 gives exactly 31 days.",
+      "hook": "Host 1: \"Take the million. Only an idiot takes the penny.\"",
+      "caption": "$1M today or a penny doubled for 31 days? Comment your answer 👇 #money #debate #podcast #compoundinterest #mindset",
+      "sound": "The two AI voices plus a low library beat. Safe everywhere.",
+      "post_time": "Tue Dec 1, 11 AM-1 PM Phoenix. 'Day 1 of December' only works today; lunch is comment-argument time.",
+      "build_plan": [
+        "AI visuals: two original AI hosts at mics in a navy and gold studio, 'Day 1 → Day 31' counter on screen.",
+        "AI voices trade 4 lines. Host 2: \"Day 20, you've got $5,242. Day 31? $10.7 million.\"",
+        "Text: counter jumps, then \"WHO'S RIGHT? 💬 Comment 1M or PENNY.\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Anti-aging",
+      "title": "7 signs you're aging slower than you think",
+      "length": "8-10 s",
+      "why": "'More text than the clip lets you read' format, 9x usual views across 18 accounts (Volume, Health and wellness, Nov 30).",
+      "hook": "On screen: \"7 signs you're aging slower than you think:\"",
+      "caption": "How many of these are you? Save it and check again next year 👇 #antiaging #healthyaging #longevity #wellness",
+      "sound": "Soft, calm library track. Safe everywhere.",
+      "post_time": "Wed Dec 2, 7-9 AM Phoenix. Wellness viewers scroll in the morning and save.",
+      "build_plan": [
+        "AI visuals: one slow 8 s shot of a woman in her 50s walking on a sunny beach, from behind.",
+        "Text stack of 7 general signs (stairs without the rail, 7+ hours of sleep, still learning...). No medical claims.",
+        "No voice. End text: \"How many do you have? 👇\""
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Dogs + Funny",
+      "title": "\"My moon, my man\": the dog version",
+      "length": "10-12 s",
+      "why": "#1 trend tonight: 756 creators in 7 days, Peaking, +24% (Virlo, Nov 30). Cat version already rising (284, new).",
+      "hook": "On screen: \"My moon. My man. My 90-pound bed hog.\"",
+      "caption": "Found my soulmate and he sheds 🐾 Tag your dog's other half #dogsoftiktok #doglover #funnydogs #mymoonmyman",
+      "sound": "The trend's own audio. May be muted outside personal TikTok.",
+      "post_time": "Thu Dec 3, 6-8 PM Phoenix. Prime evening scroll while the trend still climbs.",
+      "build_plan": [
+        "AI visuals: 5 shots, 2 s each: matching pajamas, couch cuddle, shared pizza, car ride, dog taking the whole bed.",
+        "Cut each shot on the beat.",
+        "Last shot text: \"Soulmate confirmed 🐾\". No voice."
+      ]
+    }
+  ]
+}

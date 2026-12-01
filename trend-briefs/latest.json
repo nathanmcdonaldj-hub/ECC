@@ -1,63 +1,63 @@
 {
-  "report": 8,
-  "date": "2026-11-29",
-  "generated_at": "2026-11-30T02:58:00Z",
+  "report": 9,
+  "date": "2026-11-30",
+  "generated_at": "2026-12-01T02:51:56Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "#1 'Who's That?' audio is someone else's; may be blocked on business accounts, Instagram and YouTube. Fall back to TikTok only plus a trending Reels sound.",
-    "AI often misspells signs and on-screen words; every word in #1 and #2 is checked before approval.",
-    "4 of the last 6 picks were dogs, so tonight's pick goes to business."
+    "Math checked on #1: a penny doubled for 31 days pays $10,737,418.24 on day 31; day 20 is only $5,242.88.",
+    "Sound on #3: the 'My moon, my man' trend audio may be muted on business accounts, Instagram and YouTube. Use TikTok, and a trending sound on Reels.",
+    "AI dogs often get extra legs or melted paws. Every frame of #3 gets checked before it reaches you."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Business + Funny",
-      "title": "\"Who's That?\" soft launch: the reveal is the business",
-      "length": "10-12 s",
-      "why": "277 creators, Fresh, new this week (Virlo, Nov 29)",
-      "hook": "Soft launching who I've been spending all my time with...",
-      "caption": "Been seeing someone. It's my business. Who else is in a relationship with their grind? #entrepreneur #smallbusiness #softlaunch #businessowner",
-      "sound": "Trend's own 'Who's That?' audio (may be blocked outside personal TikTok)",
-      "post_time": "Mon Nov 30, 6-8 PM Phoenix (Cyber Monday evening; business owners online)",
+      "niche": "Podcasts & Debates",
+      "title": "$1M now, or a penny doubled every day of December?",
+      "length": "25-30 s",
+      "why": "Contrarian-verdict format, 14x usual views across 8 accounts (Volume, Culture and creative, Nov 29). Dec 1 gives exactly 31 days.",
+      "hook": "Host 1: \"Take the million. Only an idiot takes the penny.\"",
+      "caption": "$1M today or a penny doubled for 31 days? Comment your answer 👇 #money #debate #podcast #compoundinterest #mindset",
+      "sound": "The two AI voices plus a low library beat. Safe everywhere.",
+      "post_time": "Tue Dec 1, 11 AM-1 PM Phoenix. 'Day 1 of December' only works today; lunch is comment-argument time.",
       "build_plan": [
-        "AI visuals: 3 teasing shots, 2 s each (two coffee cups at 5 AM, a hand on a laptop late at night, a shadow across a desk)",
-        "On the beat, reveal a glowing shop sign or website reading 'OPEN', 3 s",
-        "Text: 'We're official.' No voice"
+        "AI visuals: two original AI hosts at mics in a navy and gold studio, 'Day 1 → Day 31' counter on screen.",
+        "AI voices trade 4 lines. Host 2: \"Day 20, you've got $5,242. Day 31? $10.7 million.\"",
+        "Text: counter jumps, then \"WHO'S RIGHT? 💬 Comment 1M or PENNY.\""
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Success",
-      "title": "5:00-6:30 AM founder routine, timestamped",
-      "length": "20-25 s",
-      "why": "10x usual views, 10 accounts (Volume, Nov 28)",
-      "hook": "5:00 AM. Day 1 of December. Most people start in January.",
-      "caption": "Day 1 of 31. Which part are you stealing? #morningroutine #success #discipline #5amclub",
-      "sound": "Upbeat focused track from app library (safe everywhere)",
-      "post_time": "Tue Dec 1, 5-7 AM Phoenix (same hour as the video; early risers scrolling)",
+      "niche": "Anti-aging",
+      "title": "7 signs you're aging slower than you think",
+      "length": "8-10 s",
+      "why": "'More text than the clip lets you read' format, 9x usual views across 18 accounts (Volume, Health and wellness, Nov 30).",
+      "hook": "On screen: \"7 signs you're aging slower than you think:\"",
+      "caption": "How many of these are you? Save it and check again next year 👇 #antiaging #healthyaging #longevity #wellness",
+      "sound": "Soft, calm library track. Safe everywhere.",
+      "post_time": "Wed Dec 2, 7-9 AM Phoenix. Wellness viewers scroll in the morning and save.",
       "build_plan": [
-        "AI visuals: 6 shots, 3 s each (alarm 5:00, water 5:05, dawn walk 5:15, journal 5:45, workout 6:00, laptop 6:30)",
-        "Timestamp in the corner of every shot",
-        "AI voice on the last shot only: '31 days. Start today.'"
+        "AI visuals: one slow 8 s shot of a woman in her 50s walking on a sunny beach, from behind.",
+        "Text stack of 7 general signs (stairs without the rail, 7+ hours of sleep, still learning...). No medical claims.",
+        "No voice. End text: \"How many do you have? 👇\""
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Fitness + Funny",
-      "title": "\"Every gym regular in December when...\"",
-      "length": "7-9 s",
-      "why": "7x usual views, 15 accounts (Volume, Nov 28)",
-      "hook": "Every gym regular in December when every machine is free:",
-      "caption": "31 days of peace. Then January hits. Tag your gym buddy. #gymhumor #fitness #gymlife #december",
-      "sound": "Calm happy track from app library, then a record scratch (safe everywhere)",
-      "post_time": "Wed Dec 2, 6-8 AM Phoenix (gym-goers scroll before early workouts)",
+      "niche": "Dogs + Funny",
+      "title": "\"My moon, my man\": the dog version",
+      "length": "10-12 s",
+      "why": "#1 trend tonight: 756 creators in 7 days, Peaking, +24% (Virlo, Nov 30). Cat version already rising (284, new).",
+      "hook": "On screen: \"My moon. My man. My 90-pound bed hog.\"",
+      "caption": "Found my soulmate and he sheds 🐾 Tag your dog's other half #dogsoftiktok #doglover #funnydogs #mymoonmyman",
+      "sound": "The trend's own audio. May be muted outside personal TikTok.",
+      "post_time": "Thu Dec 3, 6-8 PM Phoenix. Prime evening scroll while the trend still climbs.",
       "build_plan": [
-        "AI visuals: empty gym, one guy slowly spinning with arms out, 4 s",
-        "Cut to text 'January:' over a packed gym, 3 s",
-        "AI voice whispers: 'Enjoy it while it lasts.'"
+        "AI visuals: 5 shots, 2 s each: matching pajamas, couch cuddle, shared pizza, car ride, dog taking the whole bed.",
+        "Cut each shot on the beat.",
+        "Last shot text: \"Soulmate confirmed 🐾\". No voice."
       ]
     }
   ]
