@@ -1,0 +1,64 @@
+{
+  "report": 10,
+  "date": "2026-12-01",
+  "generated_at": "2026-12-02T02:52:36Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "AI gets body parts wrong: on #1 the muscle names and highlights are added in the editor, not drawn by AI.",
+    "Sound on #3: the 'Genie' trend audio may be muted on business accounts, Instagram and YouTube. Use TikTok, and a trending sound on Reels.",
+    "Picks rotate: the last two picks were business and debates, so tonight's pick is fitness."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Fitness",
+      "title": "\"One move. 8 muscles worked.\"",
+      "length": "8-10 s",
+      "why": "Muscle diagram overlay format, 7x usual views across 15 accounts (Volume, Fitness, Nov 30). Easy faceless build, saved for the gym.",
+      "hook": "On screen: \"The move you skip works 8 muscles.\"",
+      "caption": "One move, 8 muscles, zero equipment. Save it for your next workout 💪 #fitness #burpees #fullbodyworkout #homeworkout",
+      "sound": "Hard-hitting library beat. Safe everywhere.",
+      "post_time": "Wed Dec 2, 5-7 AM Phoenix. Gym-goers scroll before early workouts and save it.",
+      "build_plan": [
+        "AI visuals: faceless athlete in a dark gym, one slow-motion burpee, side view, 6 s.",
+        "Editor: each muscle lights up gold with its label as it works: quads, glutes, hamstrings, calves, chest, shoulders, triceps, core.",
+        "AI voice on the last frame: \"Still skipping it?\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Success",
+      "title": "\"The December paradox\"",
+      "length": "15-20 s",
+      "why": "Coin-a-named-concept format, 8x usual views across 10 accounts (Volume, Business and marketing, Nov 30).",
+      "hook": "AI voice: \"I just heard the most genius thing ever: the December paradox.\"",
+      "caption": "Everyone's on pause. You don't have to be. Who's working this month? 👇 #success #mindset #discipline #entrepreneur",
+      "sound": "AI voice over a calm, driving library track. Safe everywhere.",
+      "post_time": "Thu Dec 3, 12-1 PM Phoenix. Lunch-break scroll while it still feels like early December.",
+      "build_plan": [
+        "AI visuals: split screen, couches/parties/sleeping in vs one lit office at night.",
+        "AI voice: \"The less everyone works in December, the less competition you have. January is too late.\"",
+        "Text: \"31 days. No crowd.\" gold on navy."
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Dogs + Funny",
+      "title": "Genie's 4 wishes: shelter dog glow-up",
+      "length": "12-15 s",
+      "why": "Fastest-rising trend: 'Genie you have 4 wishes glow up', 151 creators in 7 days, 151x last week (Virlo, Dec 1).",
+      "hook": "On screen: \"Genie: you have 4 wishes. Him:\"",
+      "caption": "Wish #4 hit different 🥹 What would your dog wish for? #dogsoftiktok #rescuedog #adoptdontshop #glowup",
+      "sound": "The trend's own 'Genie' audio. May be muted outside personal TikTok.",
+      "post_time": "Fri Dec 4, 5-7 PM Phoenix. Feel-good videos get shared most on Friday nights.",
+      "build_plan": [
+        "AI visuals: same dog, 5 shots of 2 s: muddy, bubbly bath, fresh groom, ugly sweater, front door with a family.",
+        "One wish as text per shot, cut on the beat.",
+        "End text: \"Wish #4 granted 🏡\". No voice."
+      ]
+    }
+  ]
+}
