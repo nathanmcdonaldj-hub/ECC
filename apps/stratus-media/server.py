@@ -2949,7 +2949,14 @@ def r_record_post(d):
 
 def r_set_caption(d):
     """Put a ready-made caption on a desk clip (no posting). Marks it "ready" so the Caption Writer
-    won't overwrite it. Optional separate YouTube title."""
+    won't overwrite it. Optional separate YouTube title. Optional "platforms": the only places this
+    card starts with (a video that comes as two copies, one for YouTube, would otherwise go out twice)."""
+    only = None
+    if d.get("platforms") is not None:
+        asked = d.get("platforms") if isinstance(d.get("platforms"), list) else []
+        only = [p for p in dict.fromkeys(asked) if p in ("instagram", "youtube", "tiktok")]
+        if not only:
+            return {"ok": False, "message": "Platforms must be a list with instagram, youtube or tiktok."}
     with LOCK:
         rec = STATE["clips"].get(d.get("id"))
         if not rec:
@@ -2963,7 +2970,7 @@ def r_set_caption(d):
         if "music" in d:  # "none" for finished videos that already have their own sound
             rec["music"] = d.get("music") or "none"
             rec.pop("music_file", None)
-        rec["platforms"] = list(dict.fromkeys((rec.get("platforms") or []) + list(auto_platforms())))
+        rec["platforms"] = only or list(dict.fromkeys((rec.get("platforms") or []) + list(auto_platforms())))
         if not rec.get("time"):
             rec["time"] = suggest_time(0)
         rec["status"] = "ready"
