@@ -1691,12 +1691,36 @@ Clips:
 {clips}"""
 
 
+# Hiccups that pass by themselves. Alerts that need him (no key, key refused, request not accepted) are not here.
+PASSING_CAPTION_ALERTS = ("claude:net", "claude:429", "claude:5xx", "captions:parse")
+CAPTION_RETRY_WAIT = float(os.environ.get("STRATUS_CAPTION_RETRY_WAIT", "5"))   # seconds; then twice as long
+
+
+def clear_passed_caption_alerts():
+    """No clip is waiting for a caption, so a hiccup the Caption Writer had earlier no longer matters.
+
+    Without this, one dropped connection kept the Caption Writer red until the next clip was captioned
+    (seen 2026-12-02: the cards got their captions another way and the alert stayed for good).
+    """
+    with LOCK:
+        changed = False
+        for err in STATE["errors"]:
+            if (not err.get("resolved") and err.get("worker") == "Caption Writer"
+                    and err.get("key") in PASSING_CAPTION_ALERTS):
+                err["resolved"] = True
+                changed = True
+        if changed:
+            persist()
+
+
 def write_captions(force_ids=None):
     with LOCK:
         todo = [r for r in STATE["clips"].values()
                 if r.get("status") == "new" and not r.get("missing")
                 and (force_ids is None or r["id"] in force_ids)]
     if not todo:
+        if force_ids is None:
+            clear_passed_caption_alerts()
         return 0
     listing = "\n\n".join("id: {}\nsource video: {}\nnotes: {}".format(
         r["id"], r["source"], (r.get("notes") or "(no notes)")[:1200]) for r in todo[:6])
@@ -1705,12 +1729,19 @@ def write_captions(force_ids=None):
         listing += "\n\nLessons from his past Clip Hunter posts (use them):\n- " + "\n- ".join(lessons)
     earliest = (now() + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M")
     model = STATE["chat"].get("model") or CONFIG["default_model"]
-    try:
-        resp = call_claude({"max_tokens": 4000, "messages": [{"role": "user", "content":
-                            CAPTION_PROMPT.format(earliest=earliest, clips=listing)}]}, model)
-    except ClaudeError as exc:
-        claude_error_to_alert("Caption Writer", exc)
-        return 0
+    for attempt in (1, 2, 3):
+        began = time.time()
+        try:
+            resp = call_claude({"max_tokens": 4000, "messages": [{"role": "user", "content":
+                                CAPTION_PROMPT.format(earliest=earliest, clips=listing)}]}, model)
+            break
+        except ClaudeError as exc:
+            # A dropped connection is usually back a few seconds later: try again before raising an alert.
+            if exc.kind == "net" and attempt < 3 and time.time() - began < 30:
+                time.sleep(CAPTION_RETRY_WAIT * attempt)
+                continue
+            claude_error_to_alert("Caption Writer", exc)
+            return 0
     raw = text_of(resp.get("content", []))
     m = re.search(r"\[.*\]", raw, re.S)
     try:
@@ -1974,6 +2005,8 @@ def background_loop():
                     and not clipper_running():
                 last_captions_try = stamp
                 write_captions()
+            elif not has_new:
+                clear_passed_caption_alerts()
             # Post anything due.
             due = []
             with LOCK:

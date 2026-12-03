@@ -49,6 +49,15 @@ The Inbox Clerk has optional Start and End boxes (minutes and seconds). Empty bo
 - OpenShorts refuses a video shorter than its `MIN_SOURCE_SECONDS` (45 unless `~/openshorts/.env`
   sets it lower). The dashboard's `part_min_seconds` (config.json, default 45) must be the same number.
 
+## Caption Writer alerts clear themselves (2026-12-03)
+
+One dropped connection to Claude used to leave the Caption Writer red for good when its cards got their
+captions another way (a hand-off). Now the Caption Writer tries a dropped connection three times before it
+raises an alert, and once no clip is waiting for a caption its passing alerts (no connection, busy, server
+trouble, unreadable answer) move to past alerts by themselves. Alerts that need him (no key, key refused,
+request not accepted) stay until he presses "Got it". Look-only check on the Mac:
+`/usr/bin/python3 -I tools/caption_check.py` (add `--try` to send one test caption request; it writes nothing).
+
 ## What it needs
 
 - macOS with Apple's Python 3.9+ (`/usr/bin/python3`). No other packages.
