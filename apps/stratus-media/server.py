@@ -3830,17 +3830,30 @@ def gemini_key():
     return (read_env_file(CONFIG.get("keys_env", "")).get("GEMINI_API_KEY") or "").strip()
 
 
+def _hf_usd(resp, seconds=0):
+    """The price in Higgsfield's estimate answer: a plain "usd", or its 1080p per-second rate times the seconds."""
+    resp = resp if isinstance(resp, dict) else {}
+    try:
+        usd = float(resp.get("usd"))
+    except (TypeError, ValueError):
+        m = re.search(r"1080p:\s*\$\s*(\d+(?:\.\d+)?)", str(resp.get("pricing_description") or ""))
+        usd = float(m.group(1)) * seconds if m else 0.0
+    if usd <= 0:
+        raise ValueError("no price")
+    return usd
+
+
 def cartoon_prices():
     """(one picture, one 5-second move) in USD: Higgsfield's own free estimate, else its quote of 2026-12-03."""
     if _CARTOON_PRICE.get("at", 0) < time.time() - 6 * 3600 and hf_key():
         img = "https://example.com/reference.jpg"
-        try:
-            still = float(hf_call("POST", "/estimate/" + CARTOON_STILL, _still_body("a", img), timeout=20).get("usd"))
-            move = float(hf_call("POST", "/estimate/" + CARTOON_MOVE, _move_body("a", img), timeout=20).get("usd"))
-            if still > 0 and move > 0:
-                _CARTOON_PRICE.update(at=time.time(), still=still, move=move)
-        except (HFError, TypeError, ValueError):
-            pass
+        for what, path, body, secs in (("still", CARTOON_STILL, _still_body("a", img), 0),
+                                       ("move", CARTOON_MOVE, _move_body("a", img), 5)):
+            try:
+                _CARTOON_PRICE[what] = _hf_usd(hf_call("POST", "/estimate/" + path, body, timeout=20), secs)
+                _CARTOON_PRICE["at"] = time.time()
+            except (HFError, TypeError, ValueError):
+                pass
     return _CARTOON_PRICE.get("still", CARTOON_USD["still"]), _CARTOON_PRICE.get("move", CARTOON_USD["move"])
 
 
@@ -3865,7 +3878,8 @@ def _forget(sc, what):
 
 
 def _still_body(prompt, ref_url):
-    return {"prompt": prompt, "image_reference_url": ref_url, "aspect_ratio": "9:16", "resolution": "1080p"}
+    # 720p is the $0.094 picture (1080p costs double). The move model turns it into a 1080p shot either way.
+    return {"prompt": prompt, "image_reference_url": ref_url, "aspect_ratio": "9:16", "resolution": "720p"}
 
 
 def _move_body(prompt, image_url):
@@ -4141,8 +4155,9 @@ def gemini_speak(text, voice, out_path, tries=None):
         raise RuntimeError("nokey")
     why = "?"
     for v in tries or (voice, voice, "Kore"):
-        body = {"contents": [{"parts": [{"text": "Read this aloud as an upbeat, clear explainer narrator at a brisk pace, "
-                                                 "with a short pause after every sentence: " + text}]}],
+        # Only the script is sent. An instruction in front of it ("read this in a brisk voice: ...") can be
+        # read out loud by the voice model, so pace is set afterwards on the Mac instead.
+        body = {"contents": [{"parts": [{"text": text}]}],
                 "generationConfig": {"responseModalities": ["AUDIO"],
                                      "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}}}}
         req = urllib.request.Request("{}/{}:generateContent".format(GEMINI_API, CARTOON_TTS), data=json.dumps(body).encode("utf-8"),
@@ -4222,13 +4237,22 @@ def _cartoon_voice(c, ff, parts):
             c["voice_sig"] = sig
             persist()
     n = len(lines)
-    have = media_duration(ff, raw)
+    # the quiet before the first word and after the last one is cut off, so the words start with the video
+    trim, cut = os.path.join(parts, "voice-trim.wav"), "silenceremove=start_periods=1:start_threshold=-45dB"
+    subprocess.run([ff, "-y", "-loglevel", "error", "-i", raw, "-af", "{0},areverse,{0},areverse".format(cut), trim],
+                   capture_output=True, timeout=180)
+    have = media_duration(ff, trim)
+    if not have or have < 1.0:
+        trim, have = raw, media_duration(ff, raw)
     if not have:
         raise CartoonStop("The narrator's sound file came back empty. Nothing was charged. Press Try again.")
     # 5 seconds a shot is the plan; a slow read is sped up (never past 1.5x) and must end before 56 s
     tempo = min(1.5, max(1.0, have / (n * 5.0 - 0.4), have / 56.0))
+    if have / tempo > 56.5:
+        raise CartoonStop("The narrator's read came out too long for a short ({:.0f} seconds). Nothing was charged. "
+                          "Shorten the narrator lines in the plan, or plan a shorter video.".format(have / tempo))
     voice = os.path.join(parts, "voice.wav")
-    res = subprocess.run([ff, "-y", "-hide_banner", "-i", raw, "-af", "atempo={:.3f},silencedetect=noise=-34dB:d=0.2".format(tempo),
+    res = subprocess.run([ff, "-y", "-hide_banner", "-i", trim, "-af", "atempo={:.3f},silencedetect=noise=-34dB:d=0.2".format(tempo),
                           "-ar", "48000", "-ac", "1", voice], capture_output=True, text=True, timeout=180)
     total = media_duration(ff, voice)
     if res.returncode != 0 or not total:
