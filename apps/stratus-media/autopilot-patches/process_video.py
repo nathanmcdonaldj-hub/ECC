@@ -1369,6 +1369,7 @@ def main():
             return
         except RuntimeError as e:
             if not gemini_busy(e):
+                busy_clear(video)    # it ended for another reason and leaves the line: its busy count starts over
                 raise
             if attempt == tries:
                 busy_left(video, name)

@@ -2598,6 +2598,7 @@ def check_autopilot_log():
         low = line.lower()
         if " processing: " in low:
             explained = False   # the next video starts: what was explained belongs to the one before
+            clear_busy_alert(line.split(" processing: ", 1)[-1].strip())
         busy = "gemini busy:" in low
         if busy and "trying again" in low:
             continue   # the clipper is handling it by itself in this run; an alert only if it stays busy
@@ -2616,6 +2617,26 @@ def check_autopilot_log():
         raise_error("Clipper", "Clipping hit a problem", what, fix, key="clip:" + fix[:40])
 
 
+BUSY_LEFT_FIX = "Nothing to do. It tries again by itself on the next run, within about 3 hours."
+
+
+def clear_busy_alert(label):
+    """A video that a "too busy, it stays in line" alert is about is being tried again, so that alert has done
+    its job. (Seen 2026-12-03: the clip went through 20 minutes later and the alert still said "isn't clipped yet".)"""
+    label = (label or "")[:80]
+    if not label:
+        return
+    with LOCK:
+        changed = False
+        for err in STATE["errors"]:
+            if (not err.get("resolved") and err.get("key") == "clip:" + BUSY_LEFT_FIX[:40]
+                    and label in (err.get("what") or "")):
+                err["resolved"] = True
+                changed = True
+        if changed:
+            persist()
+
+
 def explain_clipper_line(line):
     low = line.lower()
     if "gemini busy:" in low:
@@ -2624,7 +2645,7 @@ def explain_clipper_line(line):
             return ("Google's AI (it picks the best moments) stayed too busy for hours, so this video was taken out of the line: {}".format(name),
                     "Add the video again tomorrow.")
         return ("Google's AI (it picks the best moments) was too busy, so this video isn't clipped yet. It stays in line: {}".format(name),
-                "Nothing to do. It tries again by itself on the next run, within about 3 hours.")
+                BUSY_LEFT_FIX)
     if "gameplay:" in low and "no game play" in low:
         return ("A “Game play only” video had no moments that show the game (all desktop, web pages or chatting), so no clips were made.",
                 "Nothing to do. Try a video with more game play.")
