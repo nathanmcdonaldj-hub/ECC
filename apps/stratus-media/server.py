@@ -2593,9 +2593,11 @@ def check_autopilot_log():
         fh.seek(LOG_POS["pos"])
         new = fh.read()
     LOG_POS["pos"] = size
-    gave_up = False
+    explained = False
     for line in new.splitlines():
         low = line.lower()
+        if " processing: " in low:
+            explained = False   # the next video starts: what was explained belongs to the one before
         busy = "gemini busy:" in low
         if busy and "trying again" in low:
             continue   # the clipper is handling it by itself in this run; an alert only if it stays busy
@@ -2606,10 +2608,10 @@ def check_autopilot_log():
             continue   # Docker's own lines for a failed hide step; the HIDE: line explains it
         if CLIP_ECHO_LINE.search(line):
             continue   # only repeats that a job ended badly; the line with the reason makes the alert
-        if gave_up and " failed: " in low:
-            gave_up = False
-            continue   # the run's own FAILED line for the video the alert above already explains
-        gave_up = busy and "gave up" in low
+        if explained and re.search(r"\d FAILED: ", line):
+            explained = False
+            continue   # the run's own closing line for the video that the alert just raised already explains
+        explained = True
         what, fix = explain_clipper_line(line)
         raise_error("Clipper", "Clipping hit a problem", what, fix, key="clip:" + fix[:40])
 
@@ -2648,13 +2650,19 @@ def explain_clipper_line(line):
     if "hide:" in low or "stratus-hide" in low:
         return ("Hiding the streamer didn't work this time, so the video was NOT clipped. It stays in line.",
                 "Nothing to do. It tries again on the next run.")
+    if re.search(r"exit code -9\b|exit code 137\b|out of memory", low):
+        # the engine was shut down hard while working: seen 2026-12-03 on a 74-minute video (the longest that worked is 48 min)
+        return ("The clipper ran out of memory on this video and was shut down. The video is most likely too long for this Mac "
+                "(up to about 45 minutes has worked), so it was taken out of the line.",
+                "Use a shorter video, or add it again with Start and End times to clip one part.")
     if "gemini" in low and re.search(r"\b503\b|unavailable|high demand|overloaded", low):
         return ("Google's AI (it picks the best moments) was too busy, so no clips were made for this video.",
                 "Add the video again in a little while.")
     if "docker" in low and ("not running" in low or "cannot connect" in low or "is the docker daemon running" in low):
         return ("Docker (the engine the clipper runs in) didn't start.",
                 "Open the Docker app once, then the clipper retries on its next run. Or ask Claude in your project chat.")
-    if "429" in low or "quota" in low or "resource_exhausted" in low:
+    # a bare "429" is not enough: on 2026-12-03 those digits sat inside a long video address and raised this alert falsely
+    if "resource_exhausted" in low or "quota" in low or "http 429" in low or ("gemini" in low and re.search(r"\b429\b", low)):
         return ("Gemini (picks the best moments) hit its free daily limit.",
                 "Nothing to do. The video stays in line and runs again on the next run tomorrow.")
     if "yt-dlp" in low or "download" in low:

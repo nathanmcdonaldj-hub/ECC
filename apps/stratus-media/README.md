@@ -71,6 +71,26 @@ And in `server.py`: the alert now says in plain words that Google's AI was too b
 stays in line. The lines that only repeat that a job ended badly (`status=failed after N s`, the closing
 `Night run done: ...` line) no longer raise the "The clipper's log says" alert that hid the real reason.
 
+### Backup Google model, and a video that is too long (same day)
+
+Seen on the real run after the fix above went in: the engine's model (`gemini-3.1-flash-lite`) stayed
+"503 high demand" for over half an hour while `gemini-3.5-flash-lite` answered at once. So:
+
+- `tools/openshorts_backup_model.py` patches `~/openshorts/main.py` (`_run_gemini_stage`): when the last
+  try of the usual model ends too busy, the backup model is asked once before the job is given up. The
+  usual model still picks the moments on a normal day. `--check` says whether the patch is in, `--undo`
+  takes it out, `GEMINI_BACKUP_MODEL` in `~/openshorts/.env` names another backup (empty = off). An
+  update of OpenShorts overwrites main.py: run the tool again afterwards.
+- `process_video.py` does the same for its own checks (game play, big moments, whole point) through
+  `gemini_call()`; while the usual model is busy the backup is asked first for 10 minutes
+  (`STRATUS_GEMINI_BACKUP`).
+- A 74-minute video was shut down hard while being transcribed (`Process failed with exit code -9`; Docker
+  has 4 GB, the longest video that worked is 48 min). The alert for that now says the video is too long and
+  to use Start and End times. Before, the digits 429 inside the video's download address raised a false
+  "Gemini hit its free daily limit" alert; that rule now needs the 429 to come from Gemini.
+- The run's closing `FAILED: video` line no longer raises a second "The clipper's log says" alert when the
+  line before it already explained the failure.
+
 ## Caption Writer alerts clear themselves (2026-12-03)
 
 One dropped connection to Claude used to leave the Caption Writer red for good when its cards got their

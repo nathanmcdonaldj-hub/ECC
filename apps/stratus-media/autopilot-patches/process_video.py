@@ -54,6 +54,12 @@ BUSY_WORDS = re.compile(r"\b503\b|unavailable|high demand|overloaded", re.I)
 GAME_FILE = os.path.join(HOME, "Movies", "Clip Inbox", "gameplay.json")
 GAME_CANDIDATES = 8
 GEMINI_MODEL = os.environ.get("STRATUS_GEMINI_MODEL", "gemini-3.1-flash-lite")
+# Asked instead when the usual model answers 503 "high demand" (2026-12-03: the usual one stayed busy for over
+# half an hour while this one answered at once). The same backup is patched into OpenShorts by
+# tools/openshorts_backup_model.py. Empty = no backup.
+GEMINI_BACKUP = os.environ.get("STRATUS_GEMINI_BACKUP", "gemini-3.5-flash-lite")
+GEMINI_URL = os.environ.get("STRATUS_GEMINI_URL", "https://generativelanguage.googleapis.com/v1beta/models")
+_GEM = {"busy_until": 0.0}     # while the usual model is busy the backup is asked first
 GAME_PROMPT = ("These are {n} frames from one short clip of a livestream. For EACH frame decide if it mainly shows "
                "video game play (the game world, game HUD, cutscene or game menu). NOT game play: a desktop or file "
                "window, a web page, social media posts or tweets, a chat window, a video player showing something "
@@ -200,7 +206,8 @@ def progress(step=None, **more):
 def gemini_busy(err):
     """True when an OpenShorts job failed only because Gemini was overloaded (a passing 503)."""
     lines = [str(err)] + [str(x) for x in (getattr(err, "logs", None) or [])[-40:]]
-    return any("gemini" in ln.lower() and BUSY_WORDS.search(ln) for ln in lines)
+    # "transient error ..., retrying in 5s" lines are left out: that hiccup may have passed before the job failed elsewhere
+    return any("gemini" in ln.lower() and "retrying in" not in ln.lower() and BUSY_WORDS.search(ln) for ln in lines)
 
 
 def _busy_counts():
@@ -761,6 +768,33 @@ def clip_frames(path, n=4):
     return out
 
 
+def gemini_call(body, key, timeout):
+    """One generateContent request; returns Gemini's answer as a dict.
+    When the usual model is too busy (503, or no answer in time) the backup model is asked instead, and for
+    the next 10 minutes it is asked first, so a busy spell doesn't cost a lost call for every clip."""
+    models = [GEMINI_MODEL]
+    if GEMINI_BACKUP and GEMINI_BACKUP != GEMINI_MODEL:
+        models.append(GEMINI_BACKUP)
+        if time.time() < _GEM["busy_until"]:
+            models.reverse()
+    for n, model in enumerate(models):
+        req = urllib.request.Request(f"{GEMINI_URL}/{model}:generateContent", data=body, method="POST",
+                                     headers={"Content-Type": "application/json", "x-goog-api-key": key})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            if e.code != 503 or n == len(models) - 1:
+                raise
+        except OSError as e:           # a time-out or a dropped line (URLError is an OSError too)
+            if "timed out" not in str(e).lower() or n == len(models) - 1:
+                raise
+        if model == GEMINI_MODEL:
+            if time.time() >= _GEM["busy_until"]:
+                log(f"GEMINI: {GEMINI_MODEL} is too busy, asking the backup model {GEMINI_BACKUP}")
+            _GEM["busy_until"] = time.time() + 600
+
+
 def is_gameplay(path, key):
     """True when at least 3 of 4 frames show the game. None if the check itself failed."""
     import base64
@@ -771,13 +805,9 @@ def is_gameplay(path, key):
         {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}} for b in frames]
     body = json.dumps({"contents": [{"parts": parts}],
                        "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}).encode()
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
     for attempt in range(3):
         try:
-            req = urllib.request.Request(url, data=body, method="POST",
-                                         headers={"Content-Type": "application/json", "x-goog-api-key": key})
-            with urllib.request.urlopen(req, timeout=90) as r:
-                data = json.loads(r.read())
+            data = gemini_call(body, key, 90)
             text = data["candidates"][0]["content"]["parts"][0]["text"]
             votes = [bool(v) for v in json.loads(re.search(r"\{.*\}", text, re.S).group(0))["gameplay"]]
             return sum(votes) >= max(1, len(votes) - 1)
@@ -817,13 +847,9 @@ def big_moment(path, key):
         {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}} for b in frames]
     body = json.dumps({"contents": [{"parts": parts}],
                        "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}).encode()
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
     for attempt in range(3):
         try:
-            req = urllib.request.Request(url, data=body, method="POST",
-                                         headers={"Content-Type": "application/json", "x-goog-api-key": key})
-            with urllib.request.urlopen(req, timeout=120) as r:
-                data = json.loads(r.read())
+            data = gemini_call(body, key, 120)
             text = data["candidates"][0]["content"]["parts"][0]["text"]
             v = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
             return {"conversation": bool(v.get("conversation")), "big": bool(v.get("big")),
@@ -900,16 +926,12 @@ def ask_gemini(parts, key, tag, timeout=45, tries=4):
     A busy Gemini (time-out, 429, 500, 503) is asked again, a little later each time."""
     body = json.dumps({"contents": [{"parts": parts}],
                        "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}).encode()
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
     why = ""
     for attempt in range(tries):
         if attempt:
             time.sleep(10 * attempt)
         try:
-            req = urllib.request.Request(url, data=body, method="POST",
-                                         headers={"Content-Type": "application/json", "x-goog-api-key": key})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                data = json.loads(r.read())
+            data = gemini_call(body, key, timeout)
             text = data["candidates"][0]["content"]["parts"][0]["text"]
             v = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
             if isinstance(v, dict):
