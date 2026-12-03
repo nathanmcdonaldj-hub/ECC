@@ -1,0 +1,514 @@
+[
+[
+"higgsfield-ai/soul/reference",
+{
+"prompt": "PROMPT",
+"image_reference_url": "IMG",
+"aspect_ratio": "9:16"
+}
+],
+[
+"higgsfield-ai/soul/reference",
+{
+"prompt": "PROMPT",
+"image_reference_url": "IMG",
+"resolution": "2K",
+"aspect_ratio": "9:16"
+}
+],
+[
+"higgsfield-ai/soul/reference",
+{
+"prompt": "PROMPT",
+"image_reference_url": "IMG",
+"bogus_field_to_list_the_allowed_ones": 1,
+"aspect_ratio": "9:16"
+}
+],
+[
+"higgsfield-ai/soul/v2/reference",
+{
+"prompt": "PROMPT",
+"image_reference_url": "IMG",
+"aspect_ratio": "9:16"
+}
+],
+[
+"higgsfield-ai/soul/v2/standard",
+{
+"prompt": "PROMPT",
+"image_reference_url": "IMG",
+"aspect_ratio": "9:16"
+}
+],
+[
+"higgsfield-ai/soul/v2/standard",
+{
+"prompt": "PROMPT",
+"bogus_field_to_list_the_allowed_ones": 1,
+"aspect_ratio": "9:16"
+}
+],
+[
+"higgsfield-ai/soul/character",
+{
+"prompt": "PROMPT",
+"image_reference_url": "IMG",
+"aspect_ratio": "9:16"
+}
+],
+[
+"higgsfield-ai/soul/style",
+{
+"prompt": "PROMPT",
+"image_reference_url": "IMG",
+"aspect_ratio": "9:16"
+}
+],
+[
+"nano-banana-pro/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"nano-banana-pro/text-to-image",
+{
+"prompt": "PROMPT",
+"aspect_ratio": "9:16"
+}
+],
+[
+"nano-banana-pro",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"nano-banana-2/text-to-image",
+{
+"prompt": "PROMPT",
+"aspect_ratio": "9:16"
+}
+],
+[
+"nano-banana/text-to-image",
+{
+"prompt": "PROMPT",
+"aspect_ratio": "9:16"
+}
+],
+[
+"nano-banana-2",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"gpt-image-2/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"gpt-image-2/text-to-image",
+{
+"prompt": "PROMPT",
+"aspect_ratio": "9:16"
+}
+],
+[
+"gpt-image-2",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"gpt-image/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"gpt-image-1/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"gpt-image-1.5/text-to-image",
+{
+"prompt": "PROMPT",
+"aspect_ratio": "9:16"
+}
+],
+[
+"seedream/v4/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"seedream/v4.5/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"seedream/v5/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"seedream-4.5/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"seedream-5/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"seedream-5-lite/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"bytedance/seedream-4.5/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"bytedance/seedream-5.0/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"bytedance/seedream-v4/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"bytedance/seedream/v4.5/text-to-image",
+{
+"prompt": "PROMPT",
+"aspect_ratio": "9:16"
+}
+],
+[
+"bytedance/seedream/v5/text-to-image",
+{
+"prompt": "PROMPT",
+"aspect_ratio": "9:16"
+}
+],
+[
+"flux-2-pro/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"flux-2-max/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"flux-kontext/edit",
+{
+"prompt": "PROMPT",
+"image_url": "IMG",
+"aspect_ratio": "9:16"
+}
+],
+[
+"flux-kontext-pro/edit",
+{
+"prompt": "PROMPT",
+"image_url": "IMG",
+"aspect_ratio": "9:16"
+}
+],
+[
+"flux-2-pro/text-to-image",
+{
+"prompt": "PROMPT",
+"aspect_ratio": "9:16"
+}
+],
+[
+"flux-2/text-to-image",
+{
+"prompt": "PROMPT",
+"aspect_ratio": "9:16"
+}
+],
+[
+"z-image/text-to-image",
+{
+"prompt": "PROMPT",
+"aspect_ratio": "9:16"
+}
+],
+[
+"qwen-image/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"kling-image/o1/edit",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"aspect_ratio": "9:16"
+}
+],
+[
+"kling-image/v3/text-to-image",
+{
+"prompt": "PROMPT",
+"aspect_ratio": "9:16"
+}
+],
+[
+"kling-video/v3.0/pro/reference-to-video",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"duration": 5,
+"aspect_ratio": "9:16"
+}
+],
+[
+"kling-video/o3/pro/reference-to-video",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"duration": 5,
+"aspect_ratio": "9:16"
+}
+],
+[
+"kling-video/o1/pro/reference-to-video",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"duration": 5,
+"aspect_ratio": "9:16"
+}
+],
+[
+"kling-video/o1/reference-to-video",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"duration": 5,
+"aspect_ratio": "9:16"
+}
+],
+[
+"kling-video/o3/standard/reference-to-video",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"duration": 5,
+"aspect_ratio": "9:16"
+}
+],
+[
+"kling-video/v3.0/pro/image-to-video",
+{
+"prompt": "PROMPT",
+"image_url": "IMG",
+"duration": 5,
+"bogus_field_to_list_the_allowed_ones": 1
+}
+],
+[
+"kling-video/v2.5-turbo/pro/image-to-video",
+{
+"prompt": "PROMPT",
+"image_url": "IMG",
+"duration": 5,
+"bogus_field_to_list_the_allowed_ones": 1
+}
+],
+[
+"kling-video/v2.6/pro/image-to-video",
+{
+"prompt": "PROMPT",
+"image_url": "IMG",
+"duration": 5,
+"bogus_field_to_list_the_allowed_ones": 1
+}
+],
+[
+"bytedance/seedance-2.0/image-to-video",
+{
+"prompt": "PROMPT",
+"image_url": "IMG",
+"duration": 5,
+"resolution": "720p"
+}
+],
+[
+"bytedance/seedance-2.0/fast/reference-to-video",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"duration": 5,
+"resolution": "720p",
+"aspect_ratio": "9:16"
+}
+],
+[
+"bytedance/seedance-2.5/fast/reference-to-video",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"duration": 5,
+"resolution": "720p",
+"aspect_ratio": "9:16"
+}
+],
+[
+"bytedance/seedance-2.0-fast/reference-to-video",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"duration": 5,
+"resolution": "720p",
+"aspect_ratio": "9:16"
+}
+],
+[
+"bytedance/seedance-2.0/reference-to-video",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"duration": 15,
+"resolution": "720p",
+"generate_audio": true,
+"aspect_ratio": "9:16"
+}
+],
+[
+"bytedance/seedance-2.0/reference-to-video",
+{
+"prompt": "PROMPT",
+"image_urls": [
+"IMG"
+],
+"duration": 5,
+"resolution": "720p",
+"bogus_field_to_list_the_allowed_ones": 1,
+"aspect_ratio": "9:16"
+}
+]
+]

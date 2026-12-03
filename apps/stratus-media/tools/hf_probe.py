@@ -5,7 +5,7 @@ Used to learn which picture and video models Mr. McDonald's API key can use for 
 and what they cost. Uploads one style picture as a temporary reference (free), then only asks for
 prices. Nothing is generated and nothing is charged. The key is never printed.
 
-Usage: hf_probe.py STYLE_PICTURE.jpg
+Usage: hf_probe.py STYLE_PICTURE.jpg TRIES.json   (TRIES.json: [[model path, body], ...]; IMG and PROMPT are filled in)
 """
 import json
 import os
@@ -109,57 +109,59 @@ def machine():
     print("MAC: free disk:", shutil.disk_usage(HOME).free // (1024 ** 3), "GB")
 
 
+def gemini_models():
+    """Names of the picture, video and voice models the clipper's Gemini key can see (a free list call)."""
+    gkey = ""
+    try:
+        with open(os.path.join(HOME, "openshorts", "autopilot-keys.env"), encoding="utf-8") as fh:
+            for ln in fh:
+                if ln.startswith("GEMINI_API_KEY="):
+                    gkey = ln.split("=", 1)[1].strip().strip('"').strip("'")
+    except OSError:
+        pass
+    if not gkey:
+        print("GEMINI: no key")
+        return
+    names, token = [], ""
+    for _ in range(5):
+        url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" + ("&pageToken=" + token if token else "")
+        req = urllib.request.Request(url, headers={"x-goog-api-key": gkey})
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                data = json.loads(r.read())
+        except urllib.error.HTTPError as exc:
+            print("GEMINI: list refused ({})".format(exc.code))
+            return
+        except (urllib.error.URLError, OSError) as exc:
+            print("GEMINI: could not reach Google:", exc)
+            return
+        names += [(m.get("name", ""), ",".join(m.get("supportedGenerationMethods") or [])) for m in data.get("models", [])]
+        token = data.get("nextPageToken") or ""
+        if not token:
+            break
+    keep = [n for n in names if re.search(r"image|imagen|veo|tts|audio|lyria", n[0])]
+    print("GEMINI: {} models listed; picture, video and voice ones:".format(len(names)))
+    for n, how in keep:
+        print("  -", n, "|", how)
+
+
 def main():
     machine()
+    gemini_models()
     if not key():
         raise SystemExit("NOT DONE: no Higgsfield API key is saved in the dashboard.")
     img = upload(sys.argv[1])
     if not img:
         raise SystemExit("NOT DONE: the style picture could not be stored for the test.")
     p = "The same cartoon character as in the reference picture, standing in a bright office, waving. Vertical 9:16."
-    one, many = {"prompt": p, "image_url": img}, {"prompt": p, "image_urls": [img]}
-    tall = {"aspect_ratio": "9:16"}
-    tries = [
-        # pictures from a reference picture
-        ("bytedance/seedream/v4/edit", dict(many, **tall)), ("bytedance/seedream/v4/edit", many),
-        ("bytedance/seedream/v4.5/edit", dict(many, **tall)), ("bytedance/seedream/v5/edit", dict(many, **tall)),
-        ("bytedance/seedream/v5-lite/edit", dict(many, **tall)),
-        ("google/nano-banana/edit", dict(many, **tall)), ("google/nano-banana-pro/edit", dict(many, **tall)),
-        ("google/nano-banana-2/edit", dict(many, **tall)), ("nano-banana/edit", dict(many, **tall)),
-        ("nano-banana-pro/edit", dict(many, **tall)), ("nano-banana-2/edit", dict(many, **tall)),
-        ("openai/gpt-image-1.5/edit", dict(many, **tall)), ("openai/gpt-image-2/edit", dict(many, **tall)),
-        ("gpt-image-1.5/edit", dict(many, **tall)), ("gpt-image/v1.5/edit", dict(many, **tall)),
-        ("flux-2/edit", dict(many, **tall)), ("flux-2/pro/edit", dict(many, **tall)),
-        ("flux-pro/kontext", dict(one, **tall)), ("flux-pro/kontext/max", dict(one, **tall)),
-        ("reve/edit", dict(one, **tall)), ("reve/remix", dict(many, **tall)),
-        ("qwen/image-edit", dict(one, **tall)), ("higgsfield-ai/soul/reference", dict(one, **tall)),
-        # pictures from words only
-        ("higgsfield-ai/soul/standard", dict({"prompt": p}, **tall)), ("higgsfield-ai/soul/v2/standard", dict({"prompt": p}, **tall)),
-        ("reve/text-to-image", dict({"prompt": p}, **tall)), ("bytedance/seedream/v4/text-to-image", dict({"prompt": p}, **tall)),
-        # video from a picture
-        ("kling-video/v2.6/pro/image-to-video", dict(one, duration=5, cfg_scale=0.5, sound="off")),
-        ("kling-video/v2.6/pro/image-to-video", dict(one, duration=10, cfg_scale=0.5, sound="off")),
-        ("kling-video/v2.6/pro/image-to-video", dict(one, duration=5, cfg_scale=0.5, sound="on")),
-        ("kling-video/v2.6/standard/image-to-video", dict(one, duration=5)),
-        ("kling-video/v2.5-turbo/pro/image-to-video", dict(one, duration=5)),
-        ("kling-video/v2.5-turbo/standard/image-to-video", dict(one, duration=5)),
-        ("kling-video/v3.0/pro/image-to-video", dict(one, duration=5)), ("kling-video/v3.0/standard/image-to-video", dict(one, duration=5)),
-        ("kling-video/v3.0-turbo/image-to-video", dict(one, duration=5)), ("kling-video/v2.1/standard/image-to-video", dict(one, duration=5)),
-        ("minimax/hailuo-2.3/standard/image-to-video", dict(one, duration=6)),
-        ("wan/v2.6/image-to-video", dict(one, duration=5)), ("wan/v2.5/image-to-video", dict(one, duration=5)),
-        ("higgsfield-ai/dop/standard", one), ("higgsfield-ai/dop/turbo", one),
-        ("bytedance/seedance/v1/pro/image-to-video", dict(one, duration=5)), ("bytedance/seedance/v1/lite/image-to-video", dict(one, duration=5)),
-        ("bytedance/seedance-2.5/image-to-video", dict(one, duration=5, resolution="720p", generate_audio=False)),
-        ("bytedance/seedance-2.5/reference-to-video", dict(many, duration=5, resolution="720p", generate_audio=True, **tall)),
-        ("bytedance/seedance-2.5/reference-to-video", dict(many, duration=15, resolution="720p", generate_audio=True, **tall)),
-        ("bytedance/seedance-2.0/reference-to-video", dict(many, duration=5, resolution="720p", **tall)),
-        # video from words only (what the Create tab uses today)
-        ("kling-video/v2.6/pro/text-to-video", {"prompt": p, "duration": 5, "cfg_scale": 0.5, "sound": "off", "aspect_ratio": "9:16"}),
-    ]
+    with open(sys.argv[2], encoding="utf-8") as fh:
+        raw_tries = json.load(fh)
+    tries = [(path, json.loads(json.dumps(body).replace("IMG", img).replace("PROMPT", p))) for path, body in raw_tries]
     for path, body in tries:
         code, raw = call("POST", "/estimate/" + path, body)
-        note = {k: v for k, v in body.items() if k not in ("prompt", "image_url", "image_urls")}
-        print("PRICE: {} {} | {} | {}".format(path, json.dumps(note) if note else "", code, clean(raw)[:260].replace("\n", " ")))
+        note = {k: v for k, v in body.items() if k != "prompt" and "image" not in k}
+        refs = [k for k in body if "image" in k]
+        print("PRICE: {} {} {} | {} | {}".format(path, json.dumps(note) if note else "", refs or "", code, clean(raw)[:700].replace("\n", " ")))
         time.sleep(0.4)
     print("RESULT: prices asked only, nothing was made or charged")
 
