@@ -35,6 +35,18 @@ HIDE_WORK = os.path.join(REPO, "output", "_hide")
 HOST_FFMPEG = os.path.join(HOME, "stratus-media", "bin", "ffmpeg")
 EXIT_RETRY = 75   # night_run.sh: hide failed, leave it in the queue for the next run
 
+# --- Google's AI too busy (added 2026-12-03) ---------------------------------
+# OpenShorts picks the moments with Gemini and fails the whole job when Gemini answers
+# "503 UNAVAILABLE ... high demand" (seen 2026-12-03 on two Clip Hunter videos, which were then marked
+# done with no clips). That passes by itself, so a link is handed in again a few minutes later in the
+# same run, and if Gemini stays busy the video is LEFT IN LINE (exit 75) for the next run instead of
+# being marked done. After BUSY_RUNS runs in a row it is given up, so the line can never loop for ever.
+BUSY_WAITS = tuple(int(x) for x in os.environ.get("STRATUS_BUSY_WAITS", "120,300").split(",") if x.strip())
+BUSY_RUNS = 4
+BUSY_RECENT = 20 * 60    # a video right behind one that was just left busy gets one try, not the waits again
+BUSY_FILE = os.environ.get("STRATUS_BUSY_FILE", os.path.join(REPO, "autopilot", "busy.json"))
+BUSY_WORDS = re.compile(r"\b503\b|unavailable|high demand|overloaded", re.I)
+
 # --- Stratus House "Game play only" (added 2026-11-20) ----------------------
 # Flagged in ~/Movies/Clip Inbox/gameplay.json (same format as hide.json). OpenShorts is asked
 # for more candidates; each candidate's frames are checked by Gemini (same key) and only clips
@@ -183,6 +195,67 @@ def progress(step=None, **more):
         os.replace(tmp, PROGRESS_FILE)
     except Exception:
         pass
+
+
+def gemini_busy(err):
+    """True when an OpenShorts job failed only because Gemini was overloaded (a passing 503)."""
+    lines = [str(err)] + [str(x) for x in (getattr(err, "logs", None) or [])[-40:]]
+    return any("gemini" in ln.lower() and BUSY_WORDS.search(ln) for ln in lines)
+
+
+def _busy_counts():
+    try:
+        with open(BUSY_FILE, encoding="utf-8") as fh:
+            v = json.load(fh)
+        return v if isinstance(v, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _busy_save(counts):
+    try:
+        tmp = BUSY_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(counts, fh)
+        os.replace(tmp, BUSY_FILE)
+    except OSError:
+        pass
+
+
+def busy_recent():
+    """Was another video left in line minutes ago because Gemini was busy?"""
+    try:
+        return 0 <= time.time() - float(_busy_counts().get("_last") or 0) < BUSY_RECENT
+    except (TypeError, ValueError):
+        return False
+
+
+def busy_clear(video):
+    """This video went through, so Gemini is answering again."""
+    counts = _busy_counts()
+    if video in counts or "_last" in counts:
+        counts.pop(video, None)
+        counts.pop("_last", None)
+        _busy_save(counts)
+
+
+def busy_left(video, label):
+    """Gemini stayed too busy for this run: leave the video in line, or give it up after BUSY_RUNS runs in a row."""
+    counts = _busy_counts()
+    try:
+        n = int(counts.get(video) or 0) + 1
+    except (TypeError, ValueError):
+        n = 1
+    counts["_last"] = time.time()
+    if n >= BUSY_RUNS:
+        counts.pop(video, None)
+        _busy_save(counts)
+        log(f"GEMINI BUSY: gave up after {n} runs, taken out of the line: {label}")
+        sys.exit(1)
+    counts[video] = n
+    _busy_save(counts)
+    log(f"GEMINI BUSY: Google's AI stayed too busy to pick the moments, left in line for the next run ({n} of {BUSY_RUNS}): {label}")
+    sys.exit(EXIT_RETRY)
 
 
 def _stopped(signum, _frame):
@@ -1264,6 +1337,28 @@ def main():
             # OpenShorts wants clip_max at least 5 s above clip_min; the cut part itself is the real upper limit
             body["clip_min_seconds"] = max(5, int(part[1]) - PART_SLACK)
             body["clip_max_seconds"] = max(body["clip_max_seconds"], body["clip_min_seconds"] + 5)
+    name = video if is_url else os.path.basename(video)
+    # Only a link can simply be handed in again. A video right behind one that was just left busy gets one try.
+    tries = len(BUSY_WAITS) + 1 if "url" in body and not busy_recent() else 1
+    for attempt in range(1, tries + 1):
+        try:
+            run_job(api, body, video, quiet, display, key, hide, game, own, reactor, part, cap, name)
+            busy_clear(video)
+            return
+        except RuntimeError as e:
+            if not gemini_busy(e):
+                raise
+            if attempt == tries:
+                busy_left(video, name)
+            wait = BUSY_WAITS[attempt - 1]
+            log(f"GEMINI BUSY: Google's AI is too busy to pick the moments, trying again in {max(1, round(wait / 60))} min "
+                f"(try {attempt + 1} of {tries}): {name}")
+            progress("busy")
+            time.sleep(wait)
+
+
+def run_job(api, body, video, quiet, display, key, hide, game, own, reactor, part, cap, label):
+    """Hand one video to OpenShorts, wait for it and collect its clips."""
     jid = api.call("POST", "/api/process", json.dumps(body).encode(),
                    {"Content-Type": "application/json"})["job_id"]
     print(f"JOB_ID {jid}", flush=True)
@@ -1313,7 +1408,9 @@ def wait_job(api, jid, limit=4 * 3600):
         if s in ("completed", "done"):
             break
         if s in ("failed", "error", "cancelled"):
-            raise RuntimeError(f"job {s}: " + " | ".join((st.get("logs") or [])[-6:]))
+            err = RuntimeError(f"job {s}: " + " | ".join((st.get("logs") or [])[-6:]))
+            err.logs = st.get("logs") or []     # gemini_busy() reads more of them than the message shows
+            raise err
         if time.time() - t0 > limit:
             raise RuntimeError("job still running after " + (f"{limit // 3600} h" if limit >= 3600 else f"{limit // 60} min"))
         time.sleep(20)

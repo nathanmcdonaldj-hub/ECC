@@ -49,6 +49,28 @@ The Inbox Clerk has optional Start and End boxes (minutes and seconds). Empty bo
 - OpenShorts refuses a video shorter than its `MIN_SOURCE_SECONDS` (45 unless `~/openshorts/.env`
   sets it lower). The dashboard's `part_min_seconds` (config.json, default 45) must be the same number.
 
+## Clipper waits out a busy Google AI (2026-12-03)
+
+What happened: two Clip Hunter videos ended with "Clipping hit a problem (x4) ... status=failed after 60 s".
+The download and the transcript were fine. OpenShorts picks the moments with Gemini, Gemini answered
+`503 UNAVAILABLE ... high demand`, OpenShorts failed the whole job, and `night_run.sh` then marked the
+video as done, so it was never tried again.
+
+Now (`autopilot-patches/process_video.py`):
+
+- A link whose job fails only because Gemini is too busy is handed in again in the same run, after 2 and
+  then 5 minutes (`STRATUS_BUSY_WAITS`). The status bar says so (step `busy`).
+- Still busy after that: the video is left in line (exit 75, the same code the hide step uses) and the next
+  run tries again. A video right behind one that was just left busy gets one try instead of the waits.
+- Dropped files and "Hide the streamer" videos get one try per run, then stay in line the same way.
+- After 4 runs in a row the video is given up, so the line cannot loop for ever. Counts live in
+  `~/openshorts/autopilot/busy.json` and are cleared when a video goes through.
+- Nothing else is retried: a private video, a full disk and Gemini's daily limit (429) behave as before.
+
+And in `server.py`: the alert now says in plain words that Google's AI was too busy and whether the video
+stays in line. The lines that only repeat that a job ended badly (`status=failed after N s`, the closing
+`Night run done: ...` line) no longer raise the "The clipper's log says" alert that hid the real reason.
+
 ## Caption Writer alerts clear themselves (2026-12-03)
 
 One dropped connection to Claude used to leave the Caption Writer red for good when its cards got their

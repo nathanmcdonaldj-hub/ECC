@@ -2420,6 +2420,8 @@ def clipper_progress(running=None):
             detail = "Hiding the streamer first. This can take a while."
         elif s == "upload":
             detail = "Handing your video to the clipper."
+        elif s == "busy":
+            step, detail = 3, "Google's AI is too busy right now. Trying again by itself in a few minutes."
         elif s == "job":
             look = _job_look(p.get("job"))
             title = look.get("title") or title
@@ -2570,6 +2572,9 @@ def stop_clip(kind=None, name=None):
 
 
 LOG_POS = {"pos": None}
+# "status=failed after 60 s" and the run's closing "Night run done: 0 video(s) clipped, 1 failed" say nothing
+# about why. On 2026-12-03 the first one was all his alert showed, with the real reason folded in behind it.
+CLIP_ECHO_LINE = re.compile(r"\bstatus=\w+ after \d+ s\s*$|\bNight run done:")
 
 
 def check_autopilot_log():
@@ -2588,19 +2593,36 @@ def check_autopilot_log():
         fh.seek(LOG_POS["pos"])
         new = fh.read()
     LOG_POS["pos"] = size
+    gave_up = False
     for line in new.splitlines():
         low = line.lower()
-        if not any(w in low for w in ("error", "failed", "traceback", "exception")):
+        busy = "gemini busy:" in low
+        if busy and "trying again" in low:
+            continue   # the clipper is handling it by itself in this run; an alert only if it stays busy
+        if not busy and not any(w in low for w in ("error", "failed", "traceback", "exception")):
             continue
         if "unable to find image" in low or "pull access denied" in low or "error response from daemon" in low \
                 or "hide failed, left for retry" in low:
             continue   # Docker's own lines for a failed hide step; the HIDE: line explains it
+        if CLIP_ECHO_LINE.search(line):
+            continue   # only repeats that a job ended badly; the line with the reason makes the alert
+        if gave_up and " failed: " in low:
+            gave_up = False
+            continue   # the run's own FAILED line for the video the alert above already explains
+        gave_up = busy and "gave up" in low
         what, fix = explain_clipper_line(line)
         raise_error("Clipper", "Clipping hit a problem", what, fix, key="clip:" + fix[:40])
 
 
 def explain_clipper_line(line):
     low = line.lower()
+    if "gemini busy:" in low:
+        name = line.rsplit("): ", 1)[-1].strip()[:80] if "left in line" in low else line.rsplit(": ", 1)[-1].strip()[:80]
+        if "gave up" in low:
+            return ("Google's AI (it picks the best moments) stayed too busy for hours, so this video was taken out of the line: {}".format(name),
+                    "Add the video again tomorrow.")
+        return ("Google's AI (it picks the best moments) was too busy, so this video isn't clipped yet. It stays in line: {}".format(name),
+                "Nothing to do. It tries again by itself on the next run, within about 3 hours.")
     if "gameplay:" in low and "no game play" in low:
         return ("A “Game play only” video had no moments that show the game (all desktop, web pages or chatting), so no clips were made.",
                 "Nothing to do. Try a video with more game play.")
@@ -2626,6 +2648,9 @@ def explain_clipper_line(line):
     if "hide:" in low or "stratus-hide" in low:
         return ("Hiding the streamer didn't work this time, so the video was NOT clipped. It stays in line.",
                 "Nothing to do. It tries again on the next run.")
+    if "gemini" in low and re.search(r"\b503\b|unavailable|high demand|overloaded", low):
+        return ("Google's AI (it picks the best moments) was too busy, so no clips were made for this video.",
+                "Add the video again in a little while.")
     if "docker" in low and ("not running" in low or "cannot connect" in low or "is the docker daemon running" in low):
         return ("Docker (the engine the clipper runs in) didn't start.",
                 "Open the Docker app once, then the clipper retries on its next run. Or ask Claude in your project chat.")
