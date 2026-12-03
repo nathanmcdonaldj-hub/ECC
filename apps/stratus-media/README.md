@@ -16,6 +16,38 @@ The Studio Floor is Mr. McDonald's own pixel-art office picture. Everything live
   (kept in the project files under `media-dashboard/design/`). Run it again only if the design changes.
 - Still pictures only: nothing on the floor moves.
 
+## Cartoon Studio tab (2026-12-03)
+
+His ask: a tab next to Warm-Up that makes cartoon shorts for YouTube, Instagram and TikTok in one of his
+5 styles, from a typed idea and an optional reference link, with the finished video shown in the studio
+and a button that sends it to Your Desk.
+
+- **The form:** style (the 5 pictures in `static/cartoon/`), type of video, the idea, an optional link
+  (YouTube or Instagram is read with yt-dlp; a GitHub repo named in the link or the idea has its README
+  read), length (15, 30, 45 or 55 seconds as 5-second shots), Animated or Moving pictures, narrator, and
+  words on screen. **Plan it** asks Claude for a title, one picture + move + narrator line per shot, a
+  caption and hashtags. Nothing is spent on Higgsfield until **Make it**, and the button carries the price.
+- **Making it** (`_cartoon_run` in `server.py`), in this order so a problem early costs nothing:
+  1. narrator: one free request to Google's AI voice (`gemini-3.8-flash-lite-tts`, the clipper's Gemini
+     key) for the whole script, or the Mac's own voice. A slow read is sped up, never past 1.5x, and the
+     pauses between sentences decide where each shot ends;
+  2. one still per shot from Higgsfield `higgsfield-ai/soul/reference`, with his style picture as the
+     reference and the same host described in every prompt;
+  3. Animated only: each still becomes a 5-second shot with `kling-video/v2.5-turbo/pro/image-to-video`;
+  4. ffmpeg on the Mac builds each shot at 1080x1920, 30 frames a second, burns in the big words (ASS),
+     joins the shots and adds the narrator. The video is saved to `~/Movies/Cartoon Studio/`.
+- **Price** (Higgsfield's free estimate, else its quote of 2026-12-03): $0.094 a picture and $0.2625 a
+  5-second move, so about $1.07 for 15 seconds animated and $0.28 as moving pictures.
+- **Try again never pays twice:** finished pictures and shots are kept, and a job Higgsfield already has
+  is collected instead of being sent again, even when another shot of the same video failed.
+- **Send to my desk** adds one card at Your Desk (source "Cartoon Studio", status ready, caption and
+  hashtags filled in). Nothing posts without his approval there. Delete only takes a cartoon off the
+  list; the video file stays in the folder.
+- **Look-only check on the Mac:** `python3 -I ~/stratus-media/tools/cartoon_check.py OUT_FOLDER` (free
+  price estimate, the four Google voices, the video tool's filters, one test shot with words on it).
+- Not proven with real money yet: how closely `soul/reference` keeps each of his 5 styles. His first
+  **Make it** is that test unless he OKs a small paid test first.
+
 ## Debate clips hold the whole point (2026-11-30)
 
 Clips from debates and podcasts used to stop before the point was finished. OpenShorts chops the

@@ -44,8 +44,8 @@ body.tab-floor .brand{visibility:hidden}   /* the floor picture has the sign on 
 .modal .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .pill{border:1px solid var(--line);font-size:12px;font-weight:800;padding:8px 13px;border-radius:999px;background:var(--card);white-space:nowrap}
 .pill.g{background:linear-gradient(180deg,#fad961,#dca02f);border-color:transparent;color:#0b0b12}
-.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:0}
-.tab{border:0;background:none;color:var(--mute);font-weight:800;font-size:14px;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:0;overflow-x:auto}
+.tab{border:0;background:none;color:var(--mute);font-weight:800;font-size:14px;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;flex:none}
 .tab.on{color:var(--ink);border-bottom-color:var(--gold)}
 .livehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .livehead .tot{display:flex;gap:18px;flex-wrap:wrap;margin-right:auto}
@@ -90,6 +90,17 @@ body.tab-floor .brand{visibility:hidden}   /* the floor picture has the sign on 
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 .price{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--gold2)}
+.tstyles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media (max-width:520px){.tstyles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tstyle{border:2px solid var(--line);background:var(--navy);border-radius:14px;padding:0;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
+.tstyle img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.tstyle b{font-size:11px;padding:6px 2px;text-align:center}
+.tstyle.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(227,181,74,.35)}
+.tstyle.on b{color:var(--gold2)}
+.ccard .thumb img{width:100%;height:100%;object-fit:cover}
+.ccard .thumb.play{position:relative;cursor:pointer}
+.ccard .thumb.play::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:#fff;text-shadow:0 2px 10px #000;background:rgba(0,0,0,.2)}
+.tshot{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;display:flex;flex-direction:column;gap:6px}
 details.pr summary{cursor:pointer;font-size:12px;color:var(--mute);font-weight:800}
 .rxpick{display:flex;flex-direction:column;gap:6px;background:var(--navy);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .rxpick small{font-size:12px;color:var(--mute);font-weight:600}
@@ -332,6 +343,7 @@ body.demo .st.spot{z-index:5;background:transparent;box-shadow:inset 0 0 0 3px v
     <button class="tab" data-tab="create" role="tab">🎥 Create</button>
     <button class="tab" data-tab="hunter" role="tab">🎯 Clip Hunter</button>
     <button class="tab" data-tab="warmup" role="tab">🔥 Warm-Up</button>
+    <button class="tab" data-tab="cartoon" role="tab">🎨 Cartoon Studio</button>
   </nav>
   <div id="floorView">
   <div class="floorwrap"><div class="fart" id="floor"></div></div>
@@ -349,6 +361,7 @@ body.demo .st.spot{z-index:5;background:transparent;box-shadow:inset 0 0 0 3px v
   <div id="createView" hidden></div>
   <div id="hunterView" hidden></div>
   <div id="warmupView" hidden></div>
+  <div id="cartoonView" hidden></div>
 </div>
 <div id="demoRoot"></div>
 <div id="sheetRoot"></div>
@@ -500,6 +513,7 @@ function render() {
   renderCreate(false);
   renderHunter(false);
   renderWarmup(false);
+  renderCartoon(false);
   document.title = (S.clips_waiting.length ? `(${S.clips_waiting.length}) ` : "") + "Stratus House Media";
   $("#errs").innerHTML = S.errors.map(e => `
     <div class="err" role="alert"><span class="ic">!</span>
@@ -621,7 +635,7 @@ const SHEETS = {
       list.map(c => `<div class="clipcard" data-clip="${esc(c.id)}">
         <video src="${c.music_url || c.video_url}" ${c.thumb_url ? `poster="${c.thumb_url}"` : ""} controls preload="none" playsinline></video>
         <div class="fields">
-          <b>${c.source === "UGC" ? "UGC video" : "Clip " + c.num} · <span class="muted">${esc(c.source)}</span></b>
+          <b>${c.source === "UGC" ? "UGC video" : c.source === "Cartoon Studio" ? "Cartoon video" : "Clip " + c.num} · <span class="muted">${esc(c.source)}</span></b>
           <label class="f">Caption (hook + call to action)<textarea data-f="caption">${esc(c.caption)}</textarea></label>
           <label class="f">Hashtags<input type="text" data-f="hashtags" value="${esc(c.hashtags)}"></label>
           ${c.yt_title ? `<div class="muted" style="font-size:12px">YouTube title: <b>${esc(c.yt_title)}</b></div>` : ""}
@@ -930,7 +944,8 @@ function setTab(t) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   document.body.classList.toggle("tab-floor", t === "floor");
   $("#floorView").hidden = t !== "floor"; $("#liveView").hidden = t !== "live"; $("#createView").hidden = t !== "create";
-  $("#hunterView").hidden = t !== "hunter"; $("#warmupView").hidden = t !== "warmup";
+  $("#hunterView").hidden = t !== "hunter"; $("#warmupView").hidden = t !== "warmup"; $("#cartoonView").hidden = t !== "cartoon";
+  if (t === "cartoon") renderCartoon(true);
   if (t === "hunter") renderHunter(true);
   if (t === "warmup") renderWarmup(true);
   if (t === "live") renderLive(true);
@@ -1035,8 +1050,101 @@ function renderCreate(force) {
   const busy = document.activeElement && document.activeElement.closest && document.activeElement.closest("#cList");
   if (listHTML !== lastCreateList && !busy && !$("#cList video")) { $("#cList").innerHTML = listHTML; lastCreateList = listHTML; }
 }
+/* ---------- Cartoon Studio tab (2026-12-03) ---------- */
+const T_STYLES = [["pixel", "Pixel Studio"], ["clay", "Claymation"], ["vinyl", "Vinyl Figure"], ["plush", "Plush Toy"], ["8bit", "8-bit Game"]];
+const T_TYPES = [["explainer", "🧠 Explainer"], ["story", "📖 Story"], ["tips", "✅ Quick tips"], ["skit", "😂 Funny skit"], ["remake", "🔗 Like my link"]];
+const T_LENGTHS = [[15, 3], [30, 6], [45, 9], [55, 11]];
+const T_VOICES = [["Charon", "Deep man"], ["Puck", "Upbeat man"], ["Kore", "Clear woman"], ["Aoede", "Warm woman"], ["mac", "Mac voice"]];
+const T_EXAMPLES = [["Explain how an AI repo works", "Explain in plain words how this AI repo works: "], ["A penny doubled for 30 days", "Why a penny doubled for 30 days beats a million dollars today"], ["3 gym tips", "3 quick tips to stay consistent at the gym"]];
+const T_STATUS = {plan: "Plan ready · not made yet", making: "Making it…", done: "Done · watch it here", failed: "Didn't finish"};
+let tStyle = "pixel", tType = "explainer", tLen = 15, tMove = "animated", tVoice = "Charon", tSubs = true;
+function cartoonPrice() {
+  const p = S.cartoon_setup || {still: 0.094, move: 0.2625}, n = (T_LENGTHS.find(x => x[0] === tLen) || [15, 3])[1];
+  return (n * (p.still + (tMove === "animated" ? p.move : 0))).toFixed(2);
+}
+function cartoonForm() {
+  return `<div class="cform">
+    ${S.settings.has_higgsfield_key ? "" : `<div class="setup"><span style="flex:1"><b>One-time setup:</b> add your Higgsfield API key so cartoons can be made right here.</span><button class="btn go sm" data-act="settings">Open Settings</button></div>`}
+    <h3>1 · Pick the cartoon style</h3>
+    <div class="tstyles">${T_STYLES.map(([k, n]) => `<button class="tstyle ${tStyle === k ? "on" : ""}" data-tstyle="${k}"><img src="/static/cartoon/${k}.jpg" alt="${n}" loading="lazy"><b>${n}</b></button>`).join("")}</div>
+    <h3>2 · What type of video?</h3>
+    <div class="chips">${T_TYPES.map(([k, n]) => `<button class="chip ${tType === k ? "on" : ""}" data-ttype="${k}">${n}</button>`).join("")}</div>
+    <h3>3 · Describe it in your own words</h3>
+    <textarea id="tAsk" rows="4" placeholder="e.g. Create me a video that explains how a certain AI repo works"></textarea>
+    <div class="chips">${T_EXAMPLES.map(([n, x]) => `<button class="chip" data-tex="${esc(x)}">${esc(n)}</button>`).join("")}</div>
+    <h3>4 · Reference link (optional)</h3>
+    <input type="text" id="tLink" placeholder="Paste a YouTube or Instagram link" autocomplete="off">
+    <span class="muted" style="font-size:12px">Your manager reads the link for ideas before writing the plan. A GitHub link works too.</span>
+    <h3>5 · Length, movement and narrator</h3>
+    <div class="chips">${T_LENGTHS.map(([s]) => `<button class="chip ${tLen === s ? "on" : ""}" data-tlen="${s}">${s} sec</button>`).join("")}</div>
+    <div class="chips"><button class="chip ${tMove === "animated" ? "on" : ""}" data-tmove="animated">🎞 Animated</button><button class="chip ${tMove === "stills" ? "on" : ""}" data-tmove="stills">🖼 Moving pictures (cheaper)</button></div>
+    <div class="chips">${T_VOICES.map(([k, n]) => `<button class="chip ${tVoice === k ? "on" : ""}" data-tvoice="${k}">🎙 ${n}</button>`).join("")}</div>
+    <label class="row" style="font-size:13px;gap:8px"><input type="checkbox" id="tSubs" ${tSubs ? "checked" : ""}> Big words on screen (subtitles)</label>
+    <button class="btn go" id="tPlan" style="padding:12px">✍️ Plan it · shows the price first</button>
+    <span class="muted" style="font-size:12px">This one would cost about <b style="color:var(--gold2)">$${cartoonPrice()}</b> from your Higgsfield API balance. The narrator is free. Nothing is spent until you press <b>Make it</b>.</span>
+  </div>`;
+}
+function cartoonCard(c) {
+  const p = c.plan || {}, usd = c.usd != null ? "$" + Number(c.usd).toFixed(2) : null;
+  const editable = c.status === "plan" || c.status === "failed";
+  const thumb = c.status === "done" && c.video_url
+    ? `<button class="thumb play" data-tplay="${c.id}" aria-label="Play">${c.poster_url ? `<img src="${c.poster_url}" alt="">` : ""}</button>`
+    : c.status === "making" ? `<div class="thumb"><div class="spin"></div></div>`
+    : `<div class="thumb"><img src="/static/cartoon/${esc(c.style)}.jpg" alt="" style="opacity:.6"></div>`;
+  return `<div class="ccard">${thumb}<div class="info">
+    <span class="cbadge ${c.status}">${c.status === "making" && c.stage ? esc(c.stage) : c.at_desk ? "At Your Desk" : (T_STATUS[c.status] || c.status)}</span>
+    <b>${esc(p.title || "New cartoon")}</b>
+    <span class="muted" style="font-size:12px">${esc(c.style_name)} · ${esc(c.type_name)} · ${c.status === "done" && c.seconds ? Math.round(c.seconds) : c.length}s · ${c.motion === "animated" ? "animated" : "moving pictures"}${c.ask ? ` · you asked: “${esc(c.ask)}”` : ""}</span>
+    ${c.ref_note ? `<span class="muted" style="font-size:12px">🔗 ${esc(c.ref_note)}</span>` : ""}
+    ${c.error ? `<span style="color:#ff8a8a;font-size:13px;font-weight:700">${esc(c.error)}</span>` : ""}
+    ${c.note ? `<span class="muted" style="font-size:12px">${esc(c.note)}</span>` : ""}
+    ${editable ? `<details class="pr" data-tplan="${c.id}"><summary>See or tweak the plan (${c.scenes.length} shots)</summary>${c.scenes.map((sc, i) => `<div class="tshot"><span class="muted" style="font-size:12px">Shot ${i + 1}${sc.kept ? " · ✅ already made, kept" : ""}</span>
+        <label class="f">Narrator says<input type="text" data-tedit="${c.id}" data-f="say" data-scene="${i}" value="${esc(sc.say)}"></label>
+        <label class="f">Picture<textarea data-tedit="${c.id}" data-f="picture" data-scene="${i}" rows="3">${esc(sc.picture)}</textarea></label></div>`).join("")}</details>
+      <label class="f">Caption<textarea data-tedit="${c.id}" data-f="caption" rows="3">${esc(p.caption)}</textarea></label>
+      <div class="chips">${T_VOICES.map(([k, n]) => `<button class="chip ${c.voice === k ? "on" : ""}" data-tvoice="${k}" data-id="${c.id}">🎙 ${n}</button>`).join("")}</div>
+      <div class="row" style="align-items:center"><button class="btn go" data-tmake="${c.id}">${c.status === "failed" ? "↻ Try again" : "🎬 Make it"}${usd ? " · " + usd : ""}</button>
+        <button class="btn sm bad" data-tdel="${c.id}">Delete</button></div>
+      <span class="muted" style="font-size:12px">${usd ? usd + " comes out of your Higgsfield API balance when you press the button. Nothing is spent before that." : ""}</span>`
+    : c.status === "done" ? (c.at_desk
+      ? `<span class="muted" style="font-size:12px">It's at Your Desk with its caption. Nothing posts without your OK.</span><div class="row"><button class="btn go sm" data-open="desk">Go to Your Desk</button><button class="btn sm bad" data-tdel="${c.id}">Delete</button></div>`
+      : `<span class="muted" style="font-size:12px">Press play to watch it. If you like it, send it to Your Desk to approve it, fix the caption or add music.</span><div class="row"><button class="btn go" data-tsend="${c.id}">📥 Send to my desk</button><button class="btn sm bad" data-tdel="${c.id}">Delete</button></div>`)
+    : `<span class="muted" style="font-size:12px">You can leave this page. You'll get a Mac notification when it's ready.</span>`}
+  </div></div>`;
+}
+const tKeep = () => ({ask: $("#tAsk") ? $("#tAsk").value : "", link: $("#tLink") ? $("#tLink").value : ""});
+function tRedraw() {
+  const k = tKeep(); if ($("#tSubs")) tSubs = $("#tSubs").checked;
+  $("#tForm").innerHTML = cartoonForm(); $("#tAsk").value = k.ask; $("#tLink").value = k.link;
+}
+let lastCartoonList = "";
+function renderCartoon(force) {
+  if (tab !== "cartoon" || !S) return;
+  const list = S.cartoons || [];
+  const listHTML = `<h3 style="margin:0 0 4px">Your cartoons</h3>${list.length ? `<div class="cards">${list.map(cartoonCard).join("")}</div>`
+    : `<div class="empty"><b style="color:var(--ink)">No cartoons yet</b><br>Pick a style, describe the video and press Plan it. The plan and its price show up here, and so does the finished video.</div>`}`;
+  if (force || !$("#tForm")) {
+    const k = tKeep();
+    $("#cartoonView").innerHTML = `<div class="cwrap"><div id="tForm">${cartoonForm()}</div><div id="tList">${listHTML}</div></div>`;
+    $("#tAsk").value = k.ask; $("#tLink").value = k.link;
+    lastCartoonList = listHTML; return;
+  }
+  const a = document.activeElement, busy = a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && a.closest("#tList");   // he is typing in a plan
+  if (listHTML !== lastCartoonList && !busy && !$("#tList video")) {
+    const open = [...document.querySelectorAll("#tList details[open]")].map(x => x.dataset.tplan);
+    $("#tList").innerHTML = listHTML; lastCartoonList = listHTML;
+    open.forEach(id => { const el = document.querySelector(`#tList details[data-tplan="${id}"]`); if (el) el.open = true; });
+  }
+}
 document.addEventListener("focusout", e => {
   const d = e.target.dataset || {};
+  if (d.tedit) {
+    const c = (S.cartoons || []).find(x => x.id === d.tedit), v = e.target.value;
+    const send = body => fetch("/api/cartoon-edit", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({id: d.tedit}, body))});
+    if (!c) return;
+    if (d.scene !== undefined) { const sc = (c.scenes || [])[+d.scene]; if (sc && v.trim() && sc[d.f] !== v) { sc[d.f] = v; send({scene: d.scene, f: d.f, value: v}); } }
+    else if (c.plan && c.plan[d.f] !== v) { c.plan[d.f] = v; send({[d.f]: v}); }
+  }
   if (d.cedit) {
     const c = (S.creations || []).find(x => x.id === d.cedit);
     if (!c) return;
@@ -1254,6 +1362,28 @@ document.addEventListener("click", async e => {
     return;
   }
   if (d.cdel) return api("/api/create-delete", {id: d.cdel});
+  if (d.tstyle) { tStyle = d.tstyle; return tRedraw(); }
+  if (d.ttype) { tType = d.ttype; return tRedraw(); }
+  if (d.tlen) { tLen = +d.tlen; return tRedraw(); }
+  if (d.tmove) { tMove = d.tmove; return tRedraw(); }
+  if (d.tvoice) { if (d.id) return api("/api/cartoon-edit", {id: d.id, voice: d.tvoice}); tVoice = d.tvoice; return tRedraw(); }
+  if (d.tex) { $("#tAsk").value = d.tex; $("#tAsk").focus(); return; }
+  if (t.id === "tPlan") {
+    const ask = $("#tAsk").value.trim(), link = $("#tLink").value.trim();
+    if (ask.length < 4 && !link) { toast("Type a few words about the video first."); return $("#tAsk").focus(); }
+    t.disabled = true; t.textContent = link || /github\.com\//.test(ask) ? "Reading your link and writing the plan…" : "Writing the plan…";
+    const j = await api("/api/cartoon-plan", {style: tStyle, type: tType, ask, link, length: tLen, motion: tMove, voice: tVoice, subs: $("#tSubs").checked});
+    if (j.ok) { $("#tAsk").value = ""; $("#tLink").value = ""; toast("Plan ready. Check it on the right, then press Make it."); }
+    t.disabled = false; t.textContent = "✍️ Plan it · shows the price first";
+    return renderCartoon(false);
+  }
+  if (d.tmake) { const j = await api("/api/cartoon-make", {id: d.tmake}); if (j.need_key) openSheet("settings"); return; }
+  if (d.tsend) return api("/api/cartoon-send", {id: d.tsend});
+  if (d.tdel) {
+    if (!confirmBox) { confirmBox = true; t.textContent = "Tap again to delete"; setTimeout(() => { confirmBox = false; }, 4000); return; }
+    confirmBox = false; return api("/api/cartoon-delete", {id: d.tdel});
+  }
+  if (d.tplay) { const c = (S.cartoons || []).find(x => x.id === d.tplay); if (c) t.outerHTML = `<div class="thumb"><video src="${c.video_url}" controls autoplay playsinline></video></div>`; return; }
   if (d.cplay) { const c = (S.creations || []).find(x => x.id === d.cplay); if (c) t.outerHTML = `<div class="thumb"><video src="${c.video_url}" controls autoplay playsinline></video></div>`; return; }
   if (t.id === "awakeBtn2") return api("/api/stay-awake", {on: !S.settings.stay_awake});
   if (t.id === "awakeBtn") return api("/api/stay-awake", {on: !S.settings.stay_awake});
