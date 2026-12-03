@@ -3818,7 +3818,7 @@ CARTOON_SYSTEM = (
     "diagrams made of plain shapes; NO words, letters, numbers, logos or watermarks in the picture; do not name the art "
     "style, it is added for you), \"motion\": one sentence saying what moves during the 5 seconds (small simple moves: "
     "pointing, nodding, an object sliding in, a light blinking, a slow camera push), \"say\": the narrator's line for "
-    "this shot, 9 to 12 words of plain spoken English ending with a full stop, no hashtags or emoji}, \"caption\": a "
+    "this shot, 11 to 14 words of plain spoken English ending with a full stop, no hashtags or emoji}, \"caption\": a "
     "post caption with a hook in the first line and a short call to action, \"hashtags\": 3-5 hashtags in one string}. "
     "Shot 1 is the hook: its first words must grab attention within 2 seconds. The last shot lands the point or the "
     "punchline. The lines must read as one script when spoken in order. Be truthful: when reference material is given, "
@@ -4197,13 +4197,16 @@ def gemini_speak(text, voice, out_path, tries=None):
 
 
 def _cartoon_cuts(lines, total, quiet):
-    """Where each line ends in the narration: by its share of the letters, moved to the nearest pause within a second."""
+    """Where each line ends in the narration: by its share of the letters, moved to the nearest pause within a
+    second. `quiet` is [(middle of a pause, its length)]; a sentence pause (a third of a second or more) wins
+    over a shorter comma pause."""
     weights = [max(1, len(x)) for x in lines]
     cuts, run, last = [], 0, 0.0
     for k, w in enumerate(weights[:-1]):
         run += w
         cut = total * run / float(sum(weights))
-        near = [q for q in quiet if abs(q - cut) <= 1.0 and q > last + 1.0 and q < total - 1.0 * (len(weights) - 1 - k)]
+        near = [(q, d) for q, d in quiet if abs(q - cut) <= 1.0 and q > last + 1.0 and q < total - 1.0 * (len(weights) - 1 - k)]
+        near = [q for q, d in near if d >= 0.33] or [q for q, d in near if abs(q - cut) <= 0.6]
         if near:
             cut = min(near, key=lambda q: abs(q - cut))
         cut = min(max(cut, last + 1.0), total)
@@ -4259,7 +4262,7 @@ def _cartoon_voice(c, ff, parts):
         raise CartoonStop("The narrator's sound couldn't be prepared. Nothing was charged. Press Try again.")
     starts = [float(x) for x in re.findall(r"silence_start:\s*(-?[\d.]+)", res.stderr)]
     ends = [float(x) for x in re.findall(r"silence_end:\s*([\d.]+)", res.stderr)]
-    quiet = [(a + b) / 2.0 for a, b in zip(starts, ends)]
+    quiet = [((a + b) / 2.0, b - a) for a, b in zip(starts, ends)]
     lead, tail, marks, frames = 0.15, 0.6, [0], []
     for k, cut in enumerate(_cartoon_cuts(lines, total, quiet)):
         marks.append(int(round((lead + cut + (tail if k == n - 1 else 0.0)) * 30)))
