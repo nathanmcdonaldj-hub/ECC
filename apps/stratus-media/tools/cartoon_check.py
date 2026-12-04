@@ -5,7 +5,8 @@ It loads the dashboard's own code without starting it (saving is switched off, s
 written) and checks the pieces a cartoon needs:
   1. the Higgsfield key is saved and Higgsfield's FREE price estimate answers for the picture and the move model
   2. the clipper's Google key is there, Google's FREE voice reads a 3-sentence script, and Google's free text
-     model writes down what was said, so it is known that only the script is spoken (2 voice + 2 or 3 text requests)
+     model writes down what was said, so it is known that only the script is spoken; then the Top 5 countdown's
+     host and sidekick lines in two voices, joined (4 voice + 3 or 4 text requests, all free)
   3. the Mac's video tool can zoom a still, hold a frame, find pauses and burn in big words
   4. one 2-second test shot with words on it is built from a style picture, and one frame is saved to look at
 
@@ -43,12 +44,16 @@ SCRIPT = ("This free tool turns one long video into short clips. First it listen
           "Then it picks the moments people will stop for.")
 
 
-def heard(srv, wav):
+ASK_WORDS = "Write down exactly the words spoken in this recording, word for word, and nothing else."
+ASK_VOICES = ("Write down exactly the words spoken in this recording, word for word, one line per turn. Start each line "
+              "with 'Voice 1:' or 'Voice 2:', and use a new number only when a clearly different-sounding voice speaks.")
+
+
+def heard(srv, wav, ask=ASK_WORDS):
     """What is said in a sound file, written down by Google's free text model (so nobody has to listen to it)."""
     with open(wav, "rb") as fh:
         blob = base64.b64encode(fh.read()).decode()
-    body = {"contents": [{"parts": [{"inline_data": {"mime_type": "audio/wav", "data": blob}},
-                                    {"text": "Write down exactly the words spoken in this recording, word for word, and nothing else."}]}]}
+    body = {"contents": [{"parts": [{"inline_data": {"mime_type": "audio/wav", "data": blob}}, {"text": ask}]}]}
     req = urllib.request.Request("{}/gemini-3.5-flash-lite:generateContent".format(srv.GEMINI_API), data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "x-goog-api-key": srv.gemini_key()}, method="POST")
     try:
@@ -111,17 +116,26 @@ def main():
                 print("  QUIET CUT OFF THE ENDS: {:.1f} s left | pauses inside (end time, length): {}".format(
                     srv.media_duration(ff, trim) or 0, ", ".join("{} s, {} s".format(a, b) for a, b in ends) or "none found"))
             time.sleep(6)
-        # the Top 5 countdown: host and sidekick in two voices; the speaker names must not be read out
-        duo = os.path.join(out, "voice-two-speakers.wav")
-        talk = "Host: Here are the top five free tools for Claude.\nSidekick: Free? Okay, show me.\nHost: Number one is a free model switcher."
+        # the Top 5 countdown: the host and the robot sidekick in two voices, each read in his own request and joined
+        # by the dashboard's own narrator step (2 free voice requests), then written down with who said what
+        duo, work = os.path.join(out, "voice-two-speakers.wav"), tempfile.mkdtemp(prefix="cartoon-duo-")
+        c = {"id": "check", "voice": "Charon", "scenes": [
+            {"say": "Here are the top five free tools for Claude.", "who": "host"},
+            {"say": "Free? Okay, show me.", "who": "sidekick"},
+            {"say": "Number one is a free model switcher.", "who": "host"}]}
         try:
-            srv.gemini_speak(talk, "Charon", duo, tries=("Charon",), pair=True)
-            print("VOICE TEST 3 | two speakers (Host=Charon, Sidekick={}): {:.1f} s".format(srv.sidekick_voice("Charon"),
-                                                                                           srv.media_duration(ff, duo) or 0))
+            srv._cartoon_voice(c, ff, work)
+            shutil.copy(os.path.join(work, "voice-raw.wav"), duo)
+            marks = c.get("voice_cuts") or []
+            print("VOICE TEST 3 | host (Charon) and sidekick ({}): {} | {:.2f} s | each line ends at: {}".format(
+                srv.sidekick_voice("Charon"), "TWO VOICES" if marks else "ONE VOICE (the second voice failed)",
+                srv.media_duration(ff, duo) or 0, ", ".join("{:.2f} s".format(x) for x in marks) or "-"))
             time.sleep(6)
-            print("  HEARD: {}".format(heard(srv, duo)))
-        except RuntimeError as exc:
-            print("VOICE TEST 3 | two speakers: refused ({}), the dashboard would use one voice for both".format(exc))
+            print("  HEARD: {}".format(" / ".join(heard(srv, duo, ASK_VOICES).splitlines())))
+        except srv.CartoonStop as exc:
+            print("VOICE TEST 3 | host and sidekick: no sound ({})".format(exc))
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
 
     if ff:
         work = tempfile.mkdtemp(prefix="cartoon-check-")

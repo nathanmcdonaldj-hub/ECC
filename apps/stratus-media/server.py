@@ -4188,7 +4188,7 @@ def sidekick_voice(host):
     return next(v for v in CARTOON_SIDEKICK_VOICE if v != host)
 
 
-def gemini_speak(text, voice, out_path, tries=None, pair=None):
+def gemini_speak(text, voice, out_path, tries=None):
     """Google's free AI voice reads `text` into a wav file. Raises RuntimeError with a short reason when it can't.
     Tried twice with his narrator, then once with Kore (`tries` names other voices to go through)."""
     key = gemini_key()
@@ -4198,13 +4198,9 @@ def gemini_speak(text, voice, out_path, tries=None, pair=None):
     for v in tries or (voice, voice, "Kore"):
         # Only the script is sent. An instruction in front of it ("read this in a brisk voice: ...") can be
         # read out loud by the voice model, so pace is set afterwards on the Mac instead.
-        speech = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}}
-        if pair:   # two speakers: each line starts "Host:" or "Sidekick:", and each name gets its own voice
-            speech = {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
-                {"speaker": "Host", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}},
-                {"speaker": "Sidekick", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": sidekick_voice(v)}}}]}}
         body = {"contents": [{"parts": [{"text": text}]}],
-                "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": speech}}
+                "generationConfig": {"responseModalities": ["AUDIO"],
+                                     "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}}}}
         req = urllib.request.Request("{}/{}:generateContent".format(GEMINI_API, CARTOON_TTS), data=json.dumps(body).encode("utf-8"),
                                      headers={"Content-Type": "application/json", "x-goog-api-key": key}, method="POST")
         try:
@@ -4212,7 +4208,7 @@ def gemini_speak(text, voice, out_path, tries=None, pair=None):
                 data = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             why = "http {}".format(exc.code)
-            if exc.code in (401, 403) or (pair and exc.code == 400):
+            if exc.code in (401, 403):
                 break
             time.sleep(3)
             continue
@@ -4241,23 +4237,76 @@ def gemini_speak(text, voice, out_path, tries=None, pair=None):
     raise RuntimeError(why)
 
 
-def _cartoon_cuts(lines, total, quiet):
+def _cartoon_pauses(stderr):
+    """[(middle of a pause, its length)] from ffmpeg's silencedetect output."""
+    starts = [float(x) for x in re.findall(r"silence_start:\s*(-?[\d.]+)", stderr)]
+    ends = [float(x) for x in re.findall(r"silence_end:\s*([\d.]+)", stderr)]
+    return [((a + b) / 2.0, b - a) for a, b in zip(starts, ends)]
+
+
+def _cartoon_cuts(lines, total, quiet, longest=False):
     """Where each line ends in the narration: by its share of the letters, moved to the nearest pause within a
     second. `quiet` is [(middle of a pause, its length)]; a sentence pause (a third of a second or more) wins
-    over a shorter comma pause."""
+    over a shorter comma pause. With `longest`, the longest sentence pause near the spot wins (each line was
+    read on its own line, so the pause after a line is the longest one)."""
     weights = [max(1, len(x)) for x in lines]
     cuts, run, last = [], 0, 0.0
     for k, w in enumerate(weights[:-1]):
         run += w
         cut = total * run / float(sum(weights))
         near = [(q, d) for q, d in quiet if abs(q - cut) <= 1.0 and q > last + 1.0 and q < total - 1.0 * (len(weights) - 1 - k)]
-        near = [q for q, d in near if d >= 0.33] or [q for q, d in near if abs(q - cut) <= 0.6]
+        big = [(q, d) for q, d in near if d >= 0.33]
+        if longest and big:
+            cut = max(big, key=lambda x: (x[1], -abs(x[0] - cut)))[0]
+            near = []
+        else:
+            near = [q for q, d in big] or [q for q, d in near if abs(q - cut) <= 0.6]
         if near:
             cut = min(near, key=lambda q: abs(q - cut))
         cut = min(max(cut, last + 1.0), total)
         cuts.append(cut)
         last = cut
     return cuts + [total]
+
+
+def _cartoon_duo(c, lines, parts, ff, raw):
+    """The host's lines in his narrator voice and the sidekick's lines in a second voice. Google's free voice
+    takes one speaker per request (two speakers in one request was refused on his Mac on 2026-12-03), so each
+    speaker's lines are read in ONE request (2 free requests in all), cut apart at the pause after each line,
+    and put back in shot order with a short breath where the speaker changes. Returns where each line ends in
+    `raw`, in seconds. Raises RuntimeError when it can't be made."""
+    who = ["sidekick" if sc.get("who") == "sidekick" else "host" for sc in c["scenes"]]
+    edge, spans = "silenceremove=start_periods=1:start_threshold=-45dB", {}
+    for role, voice in (("host", c["voice"]), ("sidekick", sidekick_voice(c["voice"]))):
+        mine = [x for x, w in zip(lines, who) if w == role]
+        if not mine:
+            continue
+        wav, trim = os.path.join(parts, "voice-{}.wav".format(role)), os.path.join(parts, "voice-{}-trim.wav".format(role))
+        gemini_speak("\n".join(mine), voice, wav, tries=None if role == "host" else (voice, voice))
+        subprocess.run([ff, "-y", "-loglevel", "error", "-i", wav, "-af", "{0},areverse,{0},areverse".format(edge), trim],
+                       capture_output=True, timeout=180)
+        total = media_duration(ff, trim)
+        if not total or total < 0.5:
+            raise RuntimeError("the {} voice came back empty".format(role))
+        res = subprocess.run([ff, "-hide_banner", "-i", trim, "-af", "silencedetect=noise=-34dB:d=0.2", "-f", "null", "-"],
+                             capture_output=True, text=True, timeout=180)
+        ends = [0.0] + _cartoon_cuts(mine, total, _cartoon_pauses(res.stderr), longest=True)
+        spans[role] = [(trim, a, b) for a, b in zip(ends, ends[1:])]
+    ins, graph, at, out = [], [], 0.0, []
+    for k, role in enumerate(who):
+        src, a, b = spans[role].pop(0)
+        gap = 0.35 if k + 1 < len(who) and who[k + 1] != role else 0.0
+        ins += ["-ss", "{:.3f}".format(a), "-t", "{:.3f}".format(b - a), "-i", src]
+        graph.append("[{0}:a]aresample=24000,aformat=sample_fmts=s16:channel_layouts=mono{1}[p{0}]".format(
+            k, ",apad=pad_dur={:.2f}".format(gap) if gap else ""))
+        at += b - a + gap
+        out.append(round(at, 3))
+    graph.append("".join("[p{}]".format(k) for k in range(len(who))) + "concat=n={}:v=0:a=1[a]".format(len(who)))
+    res = subprocess.run([ff, "-y", "-loglevel", "error"] + ins + ["-filter_complex", ";".join(graph), "-map", "[a]", raw],
+                         capture_output=True, text=True, timeout=180)
+    if res.returncode != 0 or not media_duration(ff, raw):
+        raise RuntimeError("the two voices couldn't be joined: " + (res.stderr or "").strip()[-80:])
+    return out
 
 
 def _cartoon_voice(c, ff, parts):
@@ -4268,6 +4317,7 @@ def _cartoon_voice(c, ff, parts):
     duo = c["voice"] != "mac" and any(sc.get("who") == "sidekick" for sc in c["scenes"])
     sig = "{}|{}|{}".format(c["voice"], duo, script)
     if c.get("voice_sig") != sig or not os.path.exists(raw):
+        cuts = None
         if c["voice"] == "mac":
             try:
                 say_voice(script, None, os.path.join(parts, "voice-raw.aiff"))
@@ -4277,13 +4327,11 @@ def _cartoon_voice(c, ff, parts):
                            capture_output=True, timeout=120)
         else:
             try:
-                if duo:   # host and sidekick in two voices; one voice for everything if that is refused
+                if duo:   # host and sidekick in two voices; one voice for everything if the second voice fails
                     try:
-                        talk = "\n".join("{}: {}".format("Sidekick" if sc.get("who") == "sidekick" else "Host", x)
-                                         for sc, x in zip(c["scenes"], lines))
-                        gemini_speak(talk, c["voice"], raw, tries=(c["voice"], c["voice"]), pair=True)
+                        cuts = _cartoon_duo(c, lines, parts, ff, raw)
                     except RuntimeError as exc:
-                        sys.stderr.write("[CartoonStudio] two voices refused ({}), using one voice\n".format(exc))
+                        sys.stderr.write("[CartoonStudio] second voice: {} - using one voice\n".format(exc))
                         gemini_speak(script, c["voice"], raw)
                 else:
                     gemini_speak(script, c["voice"], raw)
@@ -4292,7 +4340,7 @@ def _cartoon_voice(c, ff, parts):
                 raise CartoonStop("Google's AI voice isn't answering right now (it is free, and sometimes busy). Nothing was "
                                   "charged. Press Try again in a few minutes, or switch the narrator to Mac voice.")
         with LOCK:
-            c["voice_sig"] = sig
+            c["voice_sig"], c["voice_cuts"] = sig, cuts
             persist()
     n = len(lines)
     # the quiet before the first word and after the last one is cut off, so the words start with the video
@@ -4315,11 +4363,13 @@ def _cartoon_voice(c, ff, parts):
     total = media_duration(ff, voice)
     if res.returncode != 0 or not total:
         raise CartoonStop("The narrator's sound couldn't be prepared. Nothing was charged. Press Try again.")
-    starts = [float(x) for x in re.findall(r"silence_start:\s*(-?[\d.]+)", res.stderr)]
-    ends = [float(x) for x in re.findall(r"silence_end:\s*([\d.]+)", res.stderr)]
-    quiet = [((a + b) / 2.0, b - a) for a, b in zip(starts, ends)]
+    known = c.get("voice_cuts")   # two voices: where each line ends is known exactly, it was put together here
+    if known and len(known) == n:
+        ends = [min(total, x / tempo) for x in known[:-1]] + [total]
+    else:
+        ends = _cartoon_cuts(lines, total, _cartoon_pauses(res.stderr))
     lead, tail, marks, frames = 0.15, 0.6, [0], []
-    for k, cut in enumerate(_cartoon_cuts(lines, total, quiet)):
+    for k, cut in enumerate(ends):
         marks.append(int(round((lead + cut + (tail if k == n - 1 else 0.0)) * 30)))
         frames.append(max(30, marks[-1] - marks[-2]))
     return voice, frames
