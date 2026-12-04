@@ -3781,14 +3781,19 @@ def resume_creations():
 # "Send to my desk" press puts it at Your Desk. Pictures and movement are paid from his Higgsfield API balance
 # (the price shows before Make it). The narrator is Google's free AI voice (the clipper's key) or the Mac's voice.
 
-CARTOON_HOST = ("a friendly man with curly dark-brown hair, round glasses, a short beard, a navy suit, "
-                "a white shirt and a gold tie")
+# The real-money test of 2026-12-03 drew him pale and with a full beard in 3 of 5 styles when skin and beard were
+# not named, so both are spelled out.
+CARTOON_HOST = ("a friendly young Black man with warm brown skin, short curly dark-brown hair, round black glasses, "
+                "at most light stubble (never a full or bushy beard), a dark navy suit, a white shirt and a gold tie")
 CARTOON_STYLES = {
-    "pixel": ("Pixel Studio", "Detailed 16-bit pixel art with crisp square pixels, a neon-blue studio at night with gold accents"),
-    "clay": ("Claymation", "Stop-motion claymation, hand-sculpted clay figures with visible fingerprints on a warm miniature set"),
+    "pixel": ("Pixel Studio", "Crisp 16-bit pixel art where every edge is made of visible square pixels (not smooth painting), "
+                              "neon-blue light at night with gold accents"),
+    "clay": ("Claymation", "Stop-motion claymation: matte hand-sculpted clay figures with visible fingerprints and tool marks, "
+                           "on a warm miniature set in navy, wood and gold"),
     "vinyl": ("Vinyl Figure", "A glossy collectible vinyl toy figure with a big head and small body, clean studio product lighting"),
     "plush": ("Plush Toy", "A soft plush toy world with visible stitching and felt, in a cozy warm room"),
-    "8bit": ("8-bit Game", "Flat 8-bit NES-style video game graphics with big blocky pixels, in navy, gold and white"),
+    "8bit": ("8-bit Game", "Flat 8-bit NES-era video game graphics: very big blocky pixels, only navy, gold and white, "
+                           "no gradients, no shading, simple flat shapes on a plain navy background"),
 }
 CARTOON_TYPES = {
     "explainer": ("Explainer", "explains how something works, step by step, in plain words"),
@@ -3875,6 +3880,16 @@ def _forget(sc, what):
     """Drop a shot's picture ("still") or moving shot ("clip") so it is made again."""
     for k in ("", "_req", "_status", "_url", "_at", "_sent"):
         sc.pop(what + k, None)
+
+
+def cartoon_still_prompt(style, picture):
+    """The words sent with his style picture. The scene comes first, because the test of 2026-12-03 showed the
+    picture model copying the reference picture's room and pose when the style came first."""
+    return ("A NEW scene, drawn exactly as described: {} Wherever a person appears it is the same host: {}. "
+            "Take ONLY the art style, materials and colors from the reference picture, not its room, pose or layout. "
+            "Art style: {}. Vertical 9:16 picture, the main subject large and centered, the lower third kept simple. "
+            "No words, letters, numbers, logos or watermarks anywhere.".format(picture.rstrip(". ") + ".", CARTOON_HOST,
+                                                                               CARTOON_STYLES[style][1]))
 
 
 def _still_body(prompt, ref_url):
@@ -4474,9 +4489,7 @@ def _cartoon_run(c):
             if not ref:
                 raise CartoonStop("Couldn't send your style picture to Higgsfield. Nothing was charged. Press Try again.")
             _cartoon_jobs(c, "still", CARTOON_STILL, lambda i, sc: _still_body(
-                "{}. {} Wherever a person appears it is the same host: {}. Vertical 9:16 picture, the main subject large "
-                "and centered, the lower third kept simple. No words, letters, numbers, logos or watermarks anywhere."
-                .format(look, sc["picture"], CARTOON_HOST), ref), "jpg", "Picture")
+                cartoon_still_prompt(c["style"], sc["picture"]), ref), "jpg", "Picture")
         # 3) each still becomes a 5-second moving shot (skipped for "moving pictures")
         if c["motion"] == "animated" and any(not _kept(sc, "clip") for sc in c["scenes"]):
             _cartoon_stage(c, "Making {} shots move".format(n))

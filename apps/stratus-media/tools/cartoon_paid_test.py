@@ -11,7 +11,10 @@ Hard limits: at most 6 paid jobs are ever sent (5 pictures + 1 clip), a job that
 a picture that is already in OUT_FOLDER is not made again, so running this twice does not pay twice.
 Saving is switched off, so the dashboard's own state is never written. Keys are never printed.
 
-Usage: cartoon_paid_test.py OUT_FOLDER
+Round 2 (--pictures-only --round 2): only the 5 pictures again, after the prompt fix, so at most 5 paid jobs
+(about $0.47). It needs a NEW OUT_FOLDER, and its jobs carry new names so Higgsfield makes them fresh.
+
+Usage: cartoon_paid_test.py OUT_FOLDER [--pictures-only] [--round N]
 """
 import importlib.util
 import json
@@ -27,6 +30,9 @@ PICTURE = ("The host stands beside a whiteboard that shows three plain boxes joi
 MOVE = "The host taps the middle box, nods, and the three boxes light up one after another."
 SAY = "Here is how your Cartoon Studio turns one idea into a short video."
 PAID = {"sent": 0}
+ONLY = "--pictures-only" in sys.argv
+ROUND = sys.argv[sys.argv.index("--round") + 1] if "--round" in sys.argv else "1"
+LIMIT = 5 if ONLY else 6
 
 
 def load():
@@ -43,8 +49,8 @@ def load():
 
 def paid(srv, endpoint, body, idem):
     """Send one paid job. Never more than 6 in one run, and never the same job twice."""
-    if PAID["sent"] >= 6:
-        raise RuntimeError("limit of 6 paid jobs reached")
+    if PAID["sent"] >= LIMIT:
+        raise RuntimeError("limit of {} paid jobs reached".format(LIMIT))
     PAID["sent"] += 1
     return srv._hf_submit(endpoint, body, idem)
 
@@ -81,15 +87,16 @@ def wait(srv, jobs, what, secs=900):
 
 def main():
     out = os.path.abspath(sys.argv[1])
+    tag = "" if ROUND == "1" else "-r" + ROUND
     os.makedirs(out, exist_ok=True)
     srv = load()
     ff = srv.find_ffmpeg()
     if not srv.hf_key() or not ff:
         raise SystemExit("NOT DONE: the Higgsfield key or the video tool is missing. Nothing was spent.")
     still, move = srv.cartoon_prices()
-    print("PRICES (Higgsfield's free estimate): picture ${:.4f}, 5-second move ${:.4f} | this test: 5 pictures + 1 clip = ${:.2f}".format(
-        still, move, 5 * still + move))
-    if 5 * still + move > 1.00:
+    print("PRICES (Higgsfield's free estimate): picture ${:.4f}, 5-second move ${:.4f} | this test: {} = ${:.2f}".format(
+        still, move, "5 pictures" if ONLY else "5 pictures + 1 clip", 5 * still + (0 if ONLY else move)))
+    if 5 * still + (0 if ONLY else move) > 1.00:
         raise SystemExit("NOT DONE: the test would cost more than the $1 he approved. Nothing was spent.")
 
     # ---- 5 pictures, one per style, the same prompt the dashboard builds in _cartoon_run
@@ -108,11 +115,9 @@ def main():
         if not ref:
             print("PICTURE {}: the style picture could not be sent to Higgsfield, skipped (nothing charged)".format(style))
             continue
-        prompt = ("{}. {} Wherever a person appears it is the same host: {}. Vertical 9:16 picture, the main subject large "
-                  "and centered, the lower third kept simple. No words, letters, numbers, logos or watermarks anywhere."
-                  .format(srv.CARTOON_STYLES[style][1], PICTURE, srv.CARTOON_HOST))
+        prompt = srv.cartoon_still_prompt(style, PICTURE)    # exactly what the dashboard sends
         try:
-            r = paid(srv, srv.CARTOON_STILL, srv._still_body(prompt, ref), "cartoon-paidtest-20261203-still-" + style)
+            r = paid(srv, srv.CARTOON_STILL, srv._still_body(prompt, ref), "cartoon-paidtest-20261203{}-still-{}".format(tag, style))
         except srv.HFError as exc:
             print("PICTURE {}: Higgsfield refused the job (error {}): {}".format(style, exc.code, srv.hf_plain(exc)))
             continue
@@ -131,7 +136,9 @@ def main():
 
     # ---- 1 moving clip from the Pixel Studio picture
     clip = os.path.join(out, "pixel-clip.mp4")
-    if os.path.exists(clip) and os.path.getsize(clip) > 100000:
+    if ONLY:
+        print("CLIP: not made in this round (pictures only)")
+    elif os.path.exists(clip) and os.path.getsize(clip) > 100000:
         print("CLIP: already here, not made again")
     elif os.path.exists(os.path.join(out, "pixel.jpg")):
         src = urls.get("pixel") or srv.hf_upload_cover(os.path.join(out, "pixel.jpg"))
@@ -190,7 +197,7 @@ def main():
                 sheet, ", ".join(have), link or "upload failed"))
         else:
             print("SHEET: could not be built | {}".format((res.stderr or "").strip()[-200:]))
-    print("RESULT: test finished | paid jobs sent: {} of at most 6".format(PAID["sent"]))
+    print("RESULT: test finished | paid jobs sent: {} of at most {}".format(PAID["sent"], LIMIT))
 
 
 if __name__ == "__main__":
