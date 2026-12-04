@@ -111,6 +111,17 @@ def main():
                 print("  QUIET CUT OFF THE ENDS: {:.1f} s left | pauses inside (end time, length): {}".format(
                     srv.media_duration(ff, trim) or 0, ", ".join("{} s, {} s".format(a, b) for a, b in ends) or "none found"))
             time.sleep(6)
+        # the Top 5 countdown: host and sidekick in two voices; the speaker names must not be read out
+        duo = os.path.join(out, "voice-two-speakers.wav")
+        talk = "Host: Here are the top five free tools for Claude.\nSidekick: Free? Okay, show me.\nHost: Number one is a free model switcher."
+        try:
+            srv.gemini_speak(talk, "Charon", duo, tries=("Charon",), pair=True)
+            print("VOICE TEST 3 | two speakers (Host=Charon, Sidekick={}): {:.1f} s".format(srv.sidekick_voice("Charon"),
+                                                                                           srv.media_duration(ff, duo) or 0))
+            time.sleep(6)
+            print("  HEARD: {}".format(heard(srv, duo)))
+        except RuntimeError as exc:
+            print("VOICE TEST 3 | two speakers: refused ({}), the dashboard would use one voice for both".format(exc))
 
     if ff:
         work = tempfile.mkdtemp(prefix="cartoon-check-")

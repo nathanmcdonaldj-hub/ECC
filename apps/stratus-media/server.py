@@ -3795,12 +3795,21 @@ CARTOON_STYLES = {
     "8bit": ("8-bit Game", "Flat 8-bit NES-era video game graphics: very big blocky pixels, only navy, gold and white, "
                            "no gradients, no shading, simple flat shapes on a plain navy background"),
 }
+CARTOON_SIDEKICK = "a small round gold robot sidekick with big friendly eyes and short stubby arms"
 CARTOON_TYPES = {
     "explainer": ("Explainer", "explains how something works, step by step, in plain words"),
     "story": ("Story", "tells a short story with a beginning, a twist and an ending"),
     "tips": ("Quick tips", "gives quick numbered tips, one tip per shot"),
     "skit": ("Funny skit", "a funny skit with the punchline in the last shot"),
     "remake": ("Like my link", "a new video in the spirit of the reference link, with its own words and pictures"),
+    # his ask 2026-12-03 11:06 PM Phoenix, from a reel: a Top 5 list told by two cartoon mascots
+    "countdown": ("Top 5 countdown", "a numbered Top 5 countdown told by the host and his sidekick. Shot 1 is a bold "
+                  "hook, then the sidekick doubts it in a few words (like 'Free? Okay, show me.'). The host counts down "
+                  "five items, number one to number five, each item in one or two shots with one concrete fact; the "
+                  "sidekick reacts once or twice in between. Near the end comes a surprising twist ('here's the crazy "
+                  "part'), the sidekick says he needs all five, and the last shot is a comment-to-get call to action "
+                  "('Comment TOOLS and I'll send you all five'). Every shot that names an item gets a title like "
+                  "'#1 ITEM NAME'"),
 }
 CARTOON_LENGTHS = {15: 3, 30: 6, 45: 9, 55: 11}     # seconds -> 5-second shots (55 keeps it under a minute with the end tag)
 CARTOON_VOICES = ("Charon", "Puck", "Kore", "Aoede", "mac")
@@ -3823,7 +3832,10 @@ CARTOON_SYSTEM = (
     "diagrams made of plain shapes; NO words, letters, numbers, logos or watermarks in the picture; do not name the art "
     "style, it is added for you), \"motion\": one sentence saying what moves during the 5 seconds (small simple moves: "
     "pointing, nodding, an object sliding in, a light blinking, a slow camera push), \"say\": the narrator's line for "
-    "this shot, 11 to 14 words of plain spoken English ending with a full stop, no hashtags or emoji}, \"caption\": a "
+    "this shot, 11 to 14 words of plain spoken English ending with a full stop, no hashtags or emoji, \"who\": "
+    "\"host\" or \"sidekick\" (who says the line; the sidekick is " + CARTOON_SIDEKICK + ", used only when the type "
+    "of video asks for him, and his lines may be as short as 3 words), \"title\": 1 to 4 words shown big at the top "
+    "of the shot, or an empty string}, \"caption\": a "
     "post caption with a hook in the first line and a short call to action, \"hashtags\": 3-5 hashtags in one string}. "
     "Shot 1 is the hook: its first words must grab attention within 2 seconds. The last shot lands the point or the "
     "punchline. The lines must read as one script when spoken in order. Be truthful: when reference material is given, "
@@ -3885,10 +3897,11 @@ def _forget(sc, what):
 def cartoon_still_prompt(style, picture):
     """The words sent with his style picture. The scene comes first, because the test of 2026-12-03 showed the
     picture model copying the reference picture's room and pose when the style came first."""
-    return ("A NEW scene, drawn exactly as described: {} Wherever a person appears it is the same host: {}. "
+    pal = " The sidekick is always {}.".format(CARTOON_SIDEKICK) if "sidekick" in picture.lower() else ""
+    return ("A NEW scene, drawn exactly as described: {} Wherever a person appears it is the same host: {}.{} "
             "Take ONLY the art style, materials and colors from the reference picture, not its room, pose or layout. "
             "Art style: {}. Vertical 9:16 picture, the main subject large and centered, the lower third kept simple. "
-            "No words, letters, numbers, logos or watermarks anywhere.".format(picture.rstrip(". ") + ".", CARTOON_HOST,
+            "No words, letters, numbers, logos or watermarks anywhere.".format(picture.rstrip(". ") + ".", CARTOON_HOST, pal,
                                                                                CARTOON_STYLES[style][1]))
 
 
@@ -3977,8 +3990,10 @@ def _cartoon_parse(text, n):
     for sc in plan.get("scenes") or []:
         pic, say = str(sc.get("picture") or "").strip(), " ".join(str(sc.get("say") or "").split())
         if pic and say:
+            title = re.sub(r"[{}\\\r\n]", " ", str(sc.get("title") or "")).strip()
             scenes.append({"picture": pic[:900], "motion": str(sc.get("motion") or "A slow camera push in.").strip()[:400],
-                           "say": " ".join(say.split()[:18])})
+                           "say": " ".join(say.split()[:18]), "who": "sidekick" if sc.get("who") == "sidekick" else "host",
+                           "title": " ".join(title.split()[:5])[:32]})
     if len(scenes) < n or not str(plan.get("caption") or "").strip():
         raise ValueError("incomplete")
     return {"title": str(plan.get("title") or "New cartoon").strip()[:60], "caption": str(plan["caption"]).strip(),
@@ -3994,7 +4009,8 @@ def cartoon_public(c):
                                  "stage", "error", "created", "done_at", "ref_note", "seconds", "note")}
     out["style_name"], out["type_name"] = CARTOON_STYLES[c["style"]][0], CARTOON_TYPES[c["type"]][0]
     out["plan"] = {k: (c.get("plan") or {}).get(k) for k in ("title", "caption", "hashtags")}
-    out["scenes"] = [{"picture": sc["picture"], "motion": sc["motion"], "say": sc["say"],
+    out["scenes"] = [{"picture": sc["picture"], "motion": sc["motion"], "say": sc["say"], "who": sc.get("who") or "host",
+                      "title": sc.get("title") or "",
                       "kept": _kept(sc, "still") and (c["motion"] != "animated" or _kept(sc, "clip"))} for sc in c["scenes"]]
     out["usd"] = cartoon_cost(c) if c["status"] in ("plan", "failed") else c.get("usd")
     if c.get("file") and os.path.exists(c["file"]):
@@ -4065,6 +4081,9 @@ def r_cartoon_edit(d):
         c = _cartoon_find(d.get("id"))
         if not c or c["status"] not in ("plan", "failed"):
             return {"ok": False, "message": "That cartoon can't be changed now."}
+        if str(d.get("scene", "")).isdigit() and d.get("f") == "title" and 0 <= int(d["scene"]) < len(c["scenes"]):
+            # the words at the top of a shot are put on by the Mac, so changing them costs nothing
+            c["scenes"][int(d["scene"])]["title"] = " ".join(re.sub(r"[{}\\\r\n]", " ", str(d.get("value") or "")).split()[:5])[:32]
         if str(d.get("scene", "")).isdigit() and d.get("f") in ("picture", "motion", "say") and str(d.get("value") or "").strip():
             i = int(d["scene"])
             if 0 <= i < len(c["scenes"]):
@@ -4162,7 +4181,14 @@ class CartoonStop(Exception):
     """The make ended with a plain-words reason for him."""
 
 
-def gemini_speak(text, voice, out_path, tries=None):
+CARTOON_SIDEKICK_VOICE = ("Fenrir", "Puck")    # an excitable voice, different from the host's
+
+
+def sidekick_voice(host):
+    return next(v for v in CARTOON_SIDEKICK_VOICE if v != host)
+
+
+def gemini_speak(text, voice, out_path, tries=None, pair=None):
     """Google's free AI voice reads `text` into a wav file. Raises RuntimeError with a short reason when it can't.
     Tried twice with his narrator, then once with Kore (`tries` names other voices to go through)."""
     key = gemini_key()
@@ -4172,9 +4198,13 @@ def gemini_speak(text, voice, out_path, tries=None):
     for v in tries or (voice, voice, "Kore"):
         # Only the script is sent. An instruction in front of it ("read this in a brisk voice: ...") can be
         # read out loud by the voice model, so pace is set afterwards on the Mac instead.
+        speech = {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}}
+        if pair:   # two speakers: each line starts "Host:" or "Sidekick:", and each name gets its own voice
+            speech = {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
+                {"speaker": "Host", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}},
+                {"speaker": "Sidekick", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": sidekick_voice(v)}}}]}}
         body = {"contents": [{"parts": [{"text": text}]}],
-                "generationConfig": {"responseModalities": ["AUDIO"],
-                                     "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}}}}
+                "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": speech}}
         req = urllib.request.Request("{}/{}:generateContent".format(GEMINI_API, CARTOON_TTS), data=json.dumps(body).encode("utf-8"),
                                      headers={"Content-Type": "application/json", "x-goog-api-key": key}, method="POST")
         try:
@@ -4182,7 +4212,7 @@ def gemini_speak(text, voice, out_path, tries=None):
                 data = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             why = "http {}".format(exc.code)
-            if exc.code in (401, 403):
+            if exc.code in (401, 403) or (pair and exc.code == 400):
                 break
             time.sleep(3)
             continue
@@ -4235,7 +4265,8 @@ def _cartoon_voice(c, ff, parts):
     shot ends on. Returns (sound file, [frames per shot])."""
     lines = [sc["say"].strip() if sc["say"].strip()[-1:] in ".!?" else sc["say"].strip() + "." for sc in c["scenes"]]
     script, raw = " ".join(lines), os.path.join(parts, "voice-raw.wav")
-    sig = "{}|{}".format(c["voice"], script)
+    duo = c["voice"] != "mac" and any(sc.get("who") == "sidekick" for sc in c["scenes"])
+    sig = "{}|{}|{}".format(c["voice"], duo, script)
     if c.get("voice_sig") != sig or not os.path.exists(raw):
         if c["voice"] == "mac":
             try:
@@ -4246,7 +4277,16 @@ def _cartoon_voice(c, ff, parts):
                            capture_output=True, timeout=120)
         else:
             try:
-                gemini_speak(script, c["voice"], raw)
+                if duo:   # host and sidekick in two voices; one voice for everything if that is refused
+                    try:
+                        talk = "\n".join("{}: {}".format("Sidekick" if sc.get("who") == "sidekick" else "Host", x)
+                                         for sc, x in zip(c["scenes"], lines))
+                        gemini_speak(talk, c["voice"], raw, tries=(c["voice"], c["voice"]), pair=True)
+                    except RuntimeError as exc:
+                        sys.stderr.write("[CartoonStudio] two voices refused ({}), using one voice\n".format(exc))
+                        gemini_speak(script, c["voice"], raw)
+                else:
+                    gemini_speak(script, c["voice"], raw)
             except RuntimeError as exc:
                 sys.stderr.write("[CartoonStudio] narrator: {}\n".format(exc))
                 raise CartoonStop("Google's AI voice isn't answering right now (it is free, and sometimes busy). Nothing was "
@@ -4383,9 +4423,10 @@ def _ass_time(t):
     return "{}:{:02d}:{:05.2f}".format(int(t // 3600), int(t % 3600 // 60), t % 60)
 
 
-def cartoon_ass(line, secs, start=0.0, end_pad=0.0):
-    """Big burned-in words for one shot: two or three words at a time, timed by their share of the letters."""
-    words = re.sub(r"[{}\\\r\n]", " ", line).upper().split()
+def cartoon_ass(line, secs, start=0.0, end_pad=0.0, title="", words_on=True):
+    """Big burned-in words for one shot: two or three words at a time, timed by their share of the letters.
+    `title` (like "#1 FREELLMAPI") sits big and gold at the top for the whole shot."""
+    words = re.sub(r"[{}\\\r\n]", " ", line).upper().split() if words_on else []
     chunks, cur = [], []
     for w in words:
         if cur and (len(cur) >= 3 or len(" ".join(cur + [w])) > 14):
@@ -4402,7 +4443,12 @@ def cartoon_ass(line, secs, start=0.0, end_pad=0.0):
            "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
            "MarginR, MarginV, Encoding",
            "Style: Cap,Arial Black,88,&H00FFFFFF,&H000000FF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,9,3,2,60,60,560,1",
+           # gold words on a navy band, like the number cards in the countdown reel he sent
+           "Style: Top,Arial Black,100,&H004AB5E3,&H000000FF,&H203E1A0B,&H00000000,-1,0,0,0,100,100,0,0,3,22,0,8,60,60,170,1",
            "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
+    title = " ".join(re.sub(r"[{}\\\r\n]", " ", title or "").upper().split())
+    if title:
+        out.append("Dialogue: 1,{},{},Top,,0,0,0,,{}".format(_ass_time(0), _ass_time(secs + 1), title))
     at = start
     for ch in chunks:
         dur = span * len(ch) / letters
@@ -4427,10 +4473,11 @@ def _cartoon_part(ff, c, i, sc, frames, parts, subs):
         vf = ["scale=1620:2880:force_original_aspect_ratio=increase", "crop=1620:2880",
               "zoompan=z='{}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30".format(zoom)]
     vf.append("setsar=1")
-    if subs:
+    if (subs or sc.get("title")) and ffmpeg_has(ff, "ass"):
         name = "words{}.ass".format(i + 1)
         with open(os.path.join(parts, name), "w", encoding="utf-8") as fh:
-            fh.write(cartoon_ass(sc["say"], secs, 0.15 if i == 0 else 0.0, 0.6 if i == len(c["scenes"]) - 1 else 0.0))
+            fh.write(cartoon_ass(sc["say"], secs, 0.15 if i == 0 else 0.0, 0.6 if i == len(c["scenes"]) - 1 else 0.0,
+                                 title=sc.get("title") or "", words_on=subs))
         fonts = "/System/Library/Fonts/Supplemental"     # where the Mac keeps Arial Black
         vf.append("ass=" + name + (":fontsdir=" + fonts if os.path.exists(os.path.join(fonts, "Arial Black.ttf")) else ""))
     nice = ["nice", "-n", "15"] if shutil.which("nice") else []

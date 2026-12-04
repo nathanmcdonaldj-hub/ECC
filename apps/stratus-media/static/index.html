@@ -1052,7 +1052,7 @@ function renderCreate(force) {
 }
 /* ---------- Cartoon Studio tab (2026-12-03) ---------- */
 const T_STYLES = [["pixel", "Pixel Studio"], ["clay", "Claymation"], ["vinyl", "Vinyl Figure"], ["plush", "Plush Toy"], ["8bit", "8-bit Game"]];
-const T_TYPES = [["explainer", "🧠 Explainer"], ["story", "📖 Story"], ["tips", "✅ Quick tips"], ["skit", "😂 Funny skit"], ["remake", "🔗 Like my link"]];
+const T_TYPES = [["explainer", "🧠 Explainer"], ["countdown", "🔢 Top 5 countdown"], ["story", "📖 Story"], ["tips", "✅ Quick tips"], ["skit", "😂 Funny skit"], ["remake", "🔗 Like my link"]];
 const T_LENGTHS = [[15, 3], [30, 6], [45, 9], [55, 11]];
 const T_VOICES = [["Charon", "Deep man"], ["Puck", "Upbeat man"], ["Kore", "Clear woman"], ["Aoede", "Warm woman"], ["mac", "Mac voice"]];
 const T_EXAMPLES = [["Explain how an AI repo works", "Explain in plain words how this AI repo works: "], ["A penny doubled for 30 days", "Why a penny doubled for 30 days beats a million dollars today"], ["3 gym tips", "3 quick tips to stay consistent at the gym"]];
@@ -1069,6 +1069,7 @@ function cartoonForm() {
     <div class="tstyles">${T_STYLES.map(([k, n]) => `<button class="tstyle ${tStyle === k ? "on" : ""}" data-tstyle="${k}"><img src="/static/cartoon/${k}.jpg" alt="${n}" loading="lazy"><b>${n}</b></button>`).join("")}</div>
     <h3>2 · What type of video?</h3>
     <div class="chips">${T_TYPES.map(([k, n]) => `<button class="chip ${tType === k ? "on" : ""}" data-ttype="${k}">${n}</button>`).join("")}</div>
+    ${tType === "countdown" ? `<span class="muted" style="font-size:12px">Your host counts down 5 things and a little gold robot sidekick reacts in his own voice. Each number shows big at the top. Ends with “Comment … and I'll send you all five”. Best at 55 seconds.</span>` : ""}
     <h3>3 · Describe it in your own words</h3>
     <textarea id="tAsk" rows="4" placeholder="e.g. Create me a video that explains how a certain AI repo works"></textarea>
     <div class="chips">${T_EXAMPLES.map(([n, x]) => `<button class="chip" data-tex="${esc(x)}">${esc(n)}</button>`).join("")}</div>
@@ -1099,7 +1100,8 @@ function cartoonCard(c) {
     ${c.error ? `<span style="color:#ff8a8a;font-size:13px;font-weight:700">${esc(c.error)}</span>` : ""}
     ${c.note ? `<span class="muted" style="font-size:12px">${esc(c.note)}</span>` : ""}
     ${editable ? `<details class="pr" data-tplan="${c.id}"><summary>See or tweak the plan (${c.scenes.length} shots)</summary>${c.scenes.map((sc, i) => `<div class="tshot"><span class="muted" style="font-size:12px">Shot ${i + 1}${sc.kept ? " · ✅ already made, kept" : ""}</span>
-        <label class="f">Narrator says<input type="text" data-tedit="${c.id}" data-f="say" data-scene="${i}" value="${esc(sc.say)}"></label>
+        <label class="f">${sc.who === "sidekick" ? "🤖 Sidekick says" : "Narrator says"}<input type="text" data-tedit="${c.id}" data-f="say" data-scene="${i}" value="${esc(sc.say)}"></label>
+        ${sc.title || c.type === "countdown" ? `<label class="f">Big words at the top (free to change)<input type="text" data-tedit="${c.id}" data-f="title" data-scene="${i}" value="${esc(sc.title || "")}"></label>` : ""}
         <label class="f">Picture<textarea data-tedit="${c.id}" data-f="picture" data-scene="${i}" rows="3">${esc(sc.picture)}</textarea></label></div>`).join("")}</details>
       <label class="f">Caption<textarea data-tedit="${c.id}" data-f="caption" rows="3">${esc(p.caption)}</textarea></label>
       <div class="chips">${T_VOICES.map(([k, n]) => `<button class="chip ${c.voice === k ? "on" : ""}" data-tvoice="${k}" data-id="${c.id}">🎙 ${n}</button>`).join("")}</div>
@@ -1142,7 +1144,7 @@ document.addEventListener("focusout", e => {
     const c = (S.cartoons || []).find(x => x.id === d.tedit), v = e.target.value;
     const send = body => fetch("/api/cartoon-edit", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({id: d.tedit}, body))});
     if (!c) return;
-    if (d.scene !== undefined) { const sc = (c.scenes || [])[+d.scene]; if (sc && v.trim() && sc[d.f] !== v) { sc[d.f] = v; send({scene: d.scene, f: d.f, value: v}); } }
+    if (d.scene !== undefined) { const sc = (c.scenes || [])[+d.scene]; if (sc && (v.trim() || d.f === "title") && sc[d.f] !== v) { sc[d.f] = v; send({scene: d.scene, f: d.f, value: v}); } }
     else if (c.plan && c.plan[d.f] !== v) { c.plan[d.f] = v; send({[d.f]: v}); }
   }
   if (d.cedit) {
@@ -1363,7 +1365,7 @@ document.addEventListener("click", async e => {
   }
   if (d.cdel) return api("/api/create-delete", {id: d.cdel});
   if (d.tstyle) { tStyle = d.tstyle; return tRedraw(); }
-  if (d.ttype) { tType = d.ttype; return tRedraw(); }
+  if (d.ttype) { tType = d.ttype; if (tType === "countdown") tLen = 55; return tRedraw(); }
   if (d.tlen) { tLen = +d.tlen; return tRedraw(); }
   if (d.tmove) { tMove = d.tmove; return tRedraw(); }
   if (d.tvoice) { if (d.id) return api("/api/cartoon-edit", {id: d.id, voice: d.tvoice}); tVoice = d.tvoice; return tRedraw(); }

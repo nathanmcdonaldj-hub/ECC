@@ -43,6 +43,10 @@ and a button that sends it to Your Desk.
 - **Send to my desk** adds one card at Your Desk (source "Cartoon Studio", status ready, caption and
   hashtags filled in). Nothing posts without his approval there. Delete only takes a cartoon off the
   list; the video file stays in the folder.
+- **Top 5 countdown type (his ask 2026-12-03, from a reel):** the host counts down five items and a small gold
+  robot sidekick reacts in his own voice (Gemini two-speaker voice, Host = his narrator, Sidekick = Fenrir, or
+  Puck when the host is Fenrir; one voice for both if Google refuses). Each shot can carry 1 to 4 words in gold
+  on a navy band at the top ("#1 ITEM NAME"), put on by the Mac, so changing them costs nothing.
 - **Look-only check on the Mac:** `python3 -I ~/stratus-media/tools/cartoon_check.py OUT_FOLDER` (free
   price estimate, the four Google voices, the video tool's filters, one test shot with words on it).
 - Not proven with real money yet: how closely `soul/reference` keeps each of his 5 styles. His first
