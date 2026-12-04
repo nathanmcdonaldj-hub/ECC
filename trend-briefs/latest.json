@@ -1,63 +1,63 @@
 {
-  "report": 11,
-  "date": "2026-12-02",
-  "generated_at": "2026-12-03T02:52:36Z",
+  "report": 12,
+  "date": "2026-12-03",
+  "generated_at": "2026-12-04T02:51:51Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "Health claims on #1: keep tips general (sleep, sunscreen, water). No 'erase wrinkles' promises; apps flag those.",
-    "AI misspells words on sweaters: on #2 the sweater words are added in the editor and every letter gets checked.",
-    "Picks rotate: the last 3 picks were business, debates and fitness, so tonight's pick is anti-aging."
+    "AI warps paws, beards and hands: every frame of #1 gets checked before it reaches you.",
+    "Health claims on #3 stay general (protein, walking, water). No 'burn X calories' promises.",
+    "Picks rotate: the last 4 picks were business, debates, fitness and anti-aging, so tonight's pick is dogs + funny."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Anti-aging",
-      "title": "\"New Year's photos are 29 days away\"",
-      "length": "12-15 s",
-      "why": "Advice tied to an upcoming date, 9x usual views across 14 accounts (Volume, Health and wellness, Dec 1). A deadline makes people act and save.",
-      "hook": "On screen: \"Your New Year's photos are 29 days away. Start tonight.\"",
-      "caption": "29 days to your New Year's photos. Which one are you starting tonight? 👇 #antiaging #skincare #healthyhabits #newyear",
-      "sound": "Soft, hopeful library track. Safe everywhere.",
-      "post_time": "Thu Dec 3, 7-9 AM Phoenix. '29 days' only works on Dec 3; wellness viewers scroll in the morning.",
+      "niche": "Dogs + Funny",
+      "title": "\"Taking my dog to meet Santa\"",
+      "length": "10-12 s",
+      "why": "Cold-open-the-funniest-beat format, 15x usual views across 10 accounts (Volume, Family and pets, Dec 3). Santa photos are this weekend's big pet moment.",
+      "hook": "First frame: Santa knocked over, dog with the cookie. Text: \"It was going so well.\"",
+      "caption": "He was a good boy for 4 seconds 😂 Would your dog pass the Santa test? #dogsoftiktok #funnydogs #santapaws #christmasdog",
+      "sound": "Cheerful jingle-bells library track with a record scratch. Safe everywhere.",
+      "post_time": "Sun Dec 6, 10 AM-12 PM Phoenix. Santa photo weekend; families scroll together Sunday mornings.",
       "build_plan": [
-        "AI visuals: 4 calm shots, 3 s each: phone face-down at 10 PM, glass of water, sunscreen on a hand, pillowcase being changed.",
-        "Text label on each: \"7+ hrs sleep\", \"Water first\", \"SPF every day\", \"Fresh pillowcase weekly\".",
-        "AI voice on the last shot over fireworks: \"Future you says thanks.\""
+        "AI visuals: big happy dog on top of a laughing Santa on the floor, cookie in its mouth, 2 s.",
+        "Text \"Taking my dog to meet Santa:\" then the calm version: walking in, sitting nicely, Santa leaning in, 6 s.",
+        "Cut back to the chaos. AI voice: \"He's on the naughty list now.\""
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Funny",
-      "title": "AI ugly-sweater for every personality",
-      "length": "8-10 s",
-      "why": "'AI colored sweater photo', 185 creators in 7 days, Rising, 46x last week (Virlo, Dec 2).",
-      "hook": "On screen: \"Ugly sweaters for every person at the party:\"",
-      "caption": "Tag the one who'd wear #3 😂 Which sweater is yours? #uglysweater #christmashumor #funny #holidayparty",
-      "sound": "Goofy library jingle. Safe everywhere.",
-      "post_time": "Sat Dec 5, 10 AM-12 PM Phoenix. People plan weekend holiday parties and tag friends.",
+      "niche": "Business",
+      "title": "\"When a client says 'Can you do it cheaper?'\"",
+      "length": "12-15 s",
+      "why": "Word-for-word script format, 40x usual views across 7 accounts (Volume, Business and marketing, Dec 2). Highest multiplier in his niches tonight.",
+      "hook": "On screen: \"When a client asks 'Can you do it cheaper?', say this:\"",
+      "caption": "Never discount. Change the scope. Save this for your next client 💼 #smallbusiness #entrepreneur #salestips #businessowner",
+      "sound": "AI voice over a calm library beat. Safe everywhere.",
+      "post_time": "Mon Dec 7, 8-10 AM Phoenix. Owners plan their week Monday morning and save tips.",
       "build_plan": [
-        "AI visuals: 4 faceless characters (back or cropped) in bright ugly sweaters, 2 s each.",
-        "Editor adds sweater words: \"LEG DAY 🎄\", \"Q4 TARGETS\", \"ON MY WAY (I'm not)\", dog: \"I ATE THE HAM\".",
-        "End text: \"Which one are you? 😂\". No voice."
+        "AI visuals: faceless owner's hands on a desk, phone lights up with \"Can you do it cheaper?\", 3 s.",
+        "Script line by line: \"I can't lower the price, but I can change the scope. Which part matters most to you?\"",
+        "AI voice reads it, then text: \"Save this for the next one.\""
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Podcasts & Debates",
-      "title": "\"Is bringing your dog to a holiday party rude?\"",
-      "length": "20-25 s",
-      "why": "Contrarian-verdict format, 14x usual views across 8 accounts (Volume, Culture and creative, Dec 2). Safe argument with two clear sides.",
-      "hook": "Host 1: \"If my dog's not invited, I'm not coming.\"",
-      "caption": "Dog at the holiday party: yes or no? Pick a side 👇 #debate #podcast #dogsoftiktok #holidayparty #hottake",
-      "sound": "Two AI voices plus a low library beat. Safe everywhere.",
-      "post_time": "Sun Dec 6, 6-8 PM Phoenix. Sunday night is big for comment arguments, right before party week.",
+      "niche": "Fitness",
+      "title": "Holiday parties without losing your gains",
+      "length": "10-12 s",
+      "why": "Pinned-headline format, 13x usual views across 8 accounts (Volume, Productivity and self-improvement, Dec 2).",
+      "hook": "Pinned: \"How to survive holiday parties without losing your gains\"",
+      "caption": "Party season doesn't have to cost you. Which tip do you need? 👇 #fitness #gymlife #holidayfitness #healthyhabits",
+      "sound": "Upbeat party library track. Safe everywhere.",
+      "post_time": "Fri Dec 4, 12-1 PM Phoenix. Lunch-break scroll right before weekend parties.",
       "build_plan": [
-        "AI visuals: the same two original hosts as the penny debate, at mics, holiday party photo between them.",
-        "AI voices trade 4 lines. Host 2: \"Karen's allergic and your dog ate the ham.\"",
-        "Text: \"WHO'S RIGHT? 🐶 or 🎄 in the comments.\""
+        "AI visuals: 4 faceless party shots, 2 s each: protein-first plate, walk after dinner, water beside a drink, gym bag by the door.",
+        "Labels: \"Protein first\", \"Walk after\", \"Water between\", \"Keep 3 workouts\".",
+        "AI voice at the end: \"Enjoy the party. Keep the gains.\""
       ]
     }
   ]
