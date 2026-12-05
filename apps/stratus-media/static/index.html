@@ -601,10 +601,14 @@ function render() {
   if (floorHTML !== lastFloor) { $("#floor").innerHTML = floorHTML; lastFloor = floorHTML; }
 }
 
+let PAGE = "";
 async function refresh() {
   if (demo) return;
   try {
     const r = await fetch("/api/state"); const ns = await r.json(); if (demo) return; S = ns;
+    // A new page was installed on the Mac: load it, but never while he has a panel open or is typing.
+    if (S.page) { if (!PAGE) PAGE = S.page; else if (S.page !== PAGE && !$("#sheetRoot .sheet") && !$("#confirmModal")
+        && !(document.activeElement && document.activeElement.matches("input, textarea, select"))) return location.reload(); }
   } catch (e) {
     $("#errs").innerHTML = `<div class="err"><span class="ic">!</span><div class="body"><b>Dashboard: can't reach the dashboard service</b><span class="what">What went wrong: the small helper program on your Mac stopped answering.</span><br><span class="fix">What to do: restart your Mac, or ask Claude in your project chat.</span></div></div>`;
     return;
@@ -629,12 +633,25 @@ function renderSheet(id, soft) {
     ? `<div class="shead"><span class="face gear" aria-hidden="true">⚙</span><div class="who"><h2>Settings</h2></div><button class="btn x" data-close>Close</button></div>`
     : `<div class="shead">${faceImg(id)}<div class="who"><h2>${esc(w.name)}</h2><span class="stat" style="color:${c}"><i class="dot" style="background:${c}"></i>${label}</span></div><button class="btn x" data-close>Close</button></div>
        <div class="scene" style="${crewBg(id, "scene")}" role="img" aria-label="${esc(w.name)} at work"></div>
+       ${id === "desk" ? deskAutoBox() : ""}
        ${w.doing ? `<div class="sdoing">${esc(w.doing)}</div>` : ""}`;
   $("#sheetRoot").innerHTML = `<div class="scrim" data-scrim><div class="sheet" role="dialog" aria-label="${esc(w.name)}">${head}${html}</div></div>`;
   $("#sheetRoot .sheet").scrollTop = scrollTop;
   (AFTER[id] || (() => {}))();
 }
 
+// Auto-approve (his ask 2026-12-05): at the top of the Your Desk panel, above "N clip(s) need Approve or Skip"
+function deskAutoBox() {
+  const A = S.auto_approve || {on: false, when: "times", left: 0};
+  return `<div class="box autobox ${A.on ? "on" : ""}">
+      <button class="hidesw ${A.on ? "on" : ""}" data-autosw="1" role="switch" aria-checked="${A.on}"><span class="knob"></span><span><b>🤖 Auto-approve ${A.on ? "is ON" : "is OFF"}</b><small>${A.on
+        ? `Since ${esc(A.since)}: every new clip with its caption written is approved by itself and posts to the places on its card (Instagram, YouTube, TikTok). You get a Mac notification each time.`
+        : "Nothing posts until you press Approve. Turn this on and new clips approve themselves."}</small></span></button>
+      <div class="seg" role="radiogroup" aria-label="When auto-approved clips post">${[["now", "🚀 Post right away"], ["times", "🕒 Post at each clip's set time"]].map(([k, l]) =>
+        `<button class="chip ${A.when === k ? "on" : ""}" data-autowhen="${k}" role="radio" aria-checked="${A.when === k}">${l}</button>`).join("")}</div>
+      ${A.on && A.left ? `<span class="muted" style="font-size:12px">${A.left} clip${A.left === 1 ? " was" : "s were"} already here when you turned it on, so ${A.left === 1 ? "it waits" : "they wait"} for you. A clip you send “Back to desk” waits for you too.</span>` : ""}
+    </div>`;
+}
 const platformChips = (sel, key) => ["instagram","youtube","tiktok"].map(p =>
   `<button class="chip ${sel.includes(p) ? "on" : ""}" data-plat="${p}" data-key="${esc(key)}">${{instagram:"Instagram",youtube:"YouTube",tiktok: S.tiktok_auto ? "TikTok" : "TikTok (you post)"}[p]}</button>`).join("");
 function voiceSelect(cur) {
@@ -668,21 +685,12 @@ const SHEETS = {
     <div><button class="btn go" id="capGo">Write captions now</button></div></div>`,
   desk: () => {
     const list = S.clips_waiting;
-    const A = S.auto_approve || {on: false, when: "times", left: 0};
-    const autoBox = `<div class="box autobox ${A.on ? "on" : ""}">
-      <button class="hidesw ${A.on ? "on" : ""}" data-autosw="1" role="switch" aria-checked="${A.on}"><span class="knob"></span><span><b>🤖 Auto-approve ${A.on ? "is ON" : "is OFF"}</b><small>${A.on
-        ? `Since ${esc(A.since)}: every new clip with its caption written is approved by itself and posts to the places on its card (Instagram, YouTube, TikTok). You get a Mac notification each time.`
-        : "Nothing posts until you press Approve. Turn this on and new clips approve themselves."}</small></span></button>
-      <div class="seg" role="radiogroup" aria-label="When auto-approved clips post">${[["now", "🚀 Post right away"], ["times", "🕒 Post at each clip's set time"]].map(([k, l]) =>
-        `<button class="chip ${A.when === k ? "on" : ""}" data-autowhen="${k}" role="radio" aria-checked="${A.when === k}">${l}</button>`).join("")}</div>
-      ${A.on && A.left ? `<span class="muted" style="font-size:12px">${A.left} clip${A.left === 1 ? " was" : "s were"} already here when you turned it on, so ${A.left === 1 ? "it waits" : "they wait"} for you. A clip you send “Back to desk” waits for you too.</span>` : ""}
-    </div>`;
     const sched = S.clips_scheduled || [];
     const approved = sched.length ? `<h3>✅ Approved · waiting in Courier (${sched.length})</h3>
       <table><tr><th>Clip</th><th>Posts</th><th></th></tr>${sched.map(c => `<tr><td>${esc((c.caption || "Clip " + c.num).split("\n")[0].slice(0, 50))}</td><td><b>${esc(c.time_nice)}</b><br><span class="muted" style="font-size:11px">${(c.platforms || []).map(p => PLAT[p] || p).join(", ")}</span></td>
         <td class="row">${c.posting ? `<span class="muted">⏳ Posting…</span>` : `<button class="btn sm go" data-postnow="${esc(c.id)}">🚀 Post now</button>`}<button class="btn sm" data-unsched="${esc(c.id)}">Back to desk</button></td></tr>`).join("")}</table>` : "";
-    if (!list.length) return autoBox + `<p class="muted">Nothing waiting on you. New clips show up here each morning.</p>` + approved;
-    return autoBox + (list.some(c => c.status === "new") ? `<div class="box"><span>Some clips have no captions yet.</span><div><button class="btn go" id="capGo">Write captions now</button></div></div>` : "") +
+    if (!list.length) return `<p class="muted">Nothing waiting on you. New clips show up here each morning.</p>` + approved;
+    return (list.some(c => c.status === "new") ? `<div class="box"><span>Some clips have no captions yet.</span><div><button class="btn go" id="capGo">Write captions now</button></div></div>` : "") +
       list.map(c => `<div class="clipcard" data-clip="${esc(c.id)}">
         <video src="${c.music_url || c.video_url}" ${c.thumb_url ? `poster="${c.thumb_url}"` : ""} controls preload="none" playsinline></video>
         <div class="fields">

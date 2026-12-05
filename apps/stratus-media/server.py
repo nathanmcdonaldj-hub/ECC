@@ -1976,6 +1976,7 @@ def build_state(for_model=False):
         "cartoon_setup": cartoon_setup(),
         "connections": conn_public(),
         "auto_approve": {k: v for k, v in auto_public().items() if k != "left_ids"},
+        "page": page_stamp(),
         "warmup": warmup_public(STATE.get("warmup")),
         "hunter": hunter_public(),
         "trends": trends_public(),
@@ -2221,6 +2222,15 @@ def conn_public():
             "problem": c.get("problem"), "problem_at": nice_time(c.get("problem_at")) if c.get("problem") else "",
             "running": _CONN["running"], "has_key": bool(secrets().get("upload_post_key")),
             "reconnect_url": CONFIG.get("upload_post_reconnect_url") or "https://app.upload-post.com/"}
+
+
+def page_stamp():
+    """Changes when a new page is installed, so an open dashboard window reloads itself (2026-12-05: he had the
+    old page open after an install and couldn't find the new Auto-approve switch)."""
+    try:
+        return str(int(os.path.getmtime(os.path.join(STATIC_DIR, "index.html"))))
+    except OSError:
+        return ""
 
 
 def r_check_connections(d):
@@ -2976,7 +2986,7 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return host.split(":")[0] in ("127.0.0.1", "localhost")
 
-    def send_file(self, path, ctype=None):
+    def send_file(self, path, ctype=None, fresh=False):
         try:
             size = os.path.getsize(path)
         except OSError:
@@ -2998,6 +3008,8 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send_response(200)
         self.send_header("Content-Type", ctype)
+        if fresh:   # the page itself: always the one installed now, never an old copy kept by the browser
+            self.send_header("Cache-Control", "no-cache")
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Length", str(end - start + 1))
         self.end_headers()
@@ -3022,7 +3034,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(url.query)
         if url.path in ("/", "/index.html"):
-            return self.send_file(os.path.join(STATIC_DIR, "index.html"), "text/html; charset=utf-8")
+            return self.send_file(os.path.join(STATIC_DIR, "index.html"), "text/html; charset=utf-8", fresh=True)
         if url.path.startswith("/static/employees/"):
             name = os.path.basename(url.path)
             return self.send_file(os.path.join(STATIC_DIR, "employees", name))
