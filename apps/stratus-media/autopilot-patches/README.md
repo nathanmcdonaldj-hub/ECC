@@ -63,7 +63,8 @@ listed in the installed template's `reactors.json`). The pick is saved in
 - The template lives in `~/stratus-media/tools/reactor/`: `reactor2.py`, `reactors.json`
   (`[{"id", "name", "thumb"}]`) and `assets/`. It is built by the reactor thread and copied there;
   the cartoon v1 (`reactor.py`) was rejected and removed.
-- For a picked video, clips are capped at 57 s so the ~1.5 s intro keeps them under 60 s.
+- Since 2026-12-05 the reactor no longer shortens clips: they are 61 to 90 s like every clip, and the ~1.5 s
+  intro comes on top. Each clip with the reactor is noted in `clips.json` (`"reactor"`) for TikTok's AI label.
 - Each finished clip (captions already burned in) is run through
   `reactor2.py --character <id> --clip in.mp4 --out out.mp4` before it lands in Clips Ready: the
   reactor says "Check this out" in his own voice (baked into the intro), then sits in a lower-left
@@ -84,8 +85,8 @@ The words are burned in by OpenShorts (`"captions": true`), at a fixed height (`
 still **not** edited. Instead, a character in `reactors.json` can carry:
 
 - `"caption_bottom"`: the row (of a 1920-tall frame) the words must end at, for example `1280`
-- `"room"`: seconds the template adds to a clip in total (intro + outro); clips are capped at
-  `59 - room` (2 s when not stated)
+- `"room"`: seconds the template adds to a clip in total (intro + outro); no longer used to shorten
+  clips since 2026-12-05
 - `"caption_scale"` (optional, 0.6 to 1.0): the words are drawn that much smaller (bottom style's
   font size, outline and shadow, plus inline `\fs` tags; `\fscx`/`\fscy` pop percentages are left
   alone) and still end at `caption_bottom`. Missing or out of range: OpenShorts' size. It only

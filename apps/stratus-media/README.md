@@ -24,7 +24,7 @@ and a button that sends it to Your Desk.
 
 - **The form:** style (the 5 pictures in `static/cartoon/`), type of video, the idea, an optional link
   (YouTube or Instagram is read with yt-dlp; a GitHub repo named in the link or the idea has its README
-  read), length (15, 30, 45 or 55 seconds as 5-second shots), Animated or Moving pictures, narrator, and
+  read), length (15, 30, 45, 65 or 90 seconds as 5-second shots; 65 is the default, see "Over 1 minute" below), Animated or Moving pictures, narrator, and
   words on screen. **Plan it** asks Claude for a title, one picture + move + narrator line per shot, a
   caption and hashtags. Nothing is spent on Higgsfield until **Make it**, and the button carries the price.
 - **Making it** (`_cartoon_run` in `server.py`), in this order so a problem early costs nothing:
@@ -64,8 +64,8 @@ ENDING of a moment that runs past the length limit, and nothing made a clip end 
   point begins and the line that settles it.
 - When that differs from the clip by more than about a second, the point is cut out of the full video
   on the Mac and sent through OpenShorts again as one clip that fills it (the same path as "Clip only
-  one part"). When the limit (59 s, less with a reactor) is too short, the ENDING is kept and the
-  start moves later.
+  one part"). When the limit (90 s) is too short, the ENDING is kept and the start moves later. A
+  point shorter than 64 s is widened around it, whole transcript lines before and after in turn.
 - Any failure keeps the clip OpenShorts made, so a run never ends with fewer clips. Each re-cut adds a
   few minutes. Log lines start with `POINT:`.
 - Not used for game-play runs, "Hide the streamer" runs, or a part he picked himself.
@@ -79,7 +79,8 @@ The Inbox Clerk has optional Start and End boxes (minutes and seconds). Empty bo
   (`{"links": {url: [start, end]}, "files": {name: [start, end]}}`, whole seconds, `end` null = to the end).
 - `autopilot-patches/process_video.py` cuts that part out on the Mac (its own ffmpeg) before OpenShorts
   sees the video, so every clip comes from inside it:
-  - a part that fits in one clip (59 s, less with a reactor) becomes exactly one clip that fills it;
+  - a part shorter than 64 s is first widened evenly around it to 64 s (clips are 61 s or more);
+  - a part that fits in one clip (90 s) becomes exactly one clip that fills it;
   - a part up to 2 minutes becomes one clip, the best stretch inside it;
   - a longer part is clipped the usual way (up to 3 clips, the usual checks).
 - OpenShorts cannot be handed exact clip times. The one clip is asked for through its length rule
@@ -159,6 +160,30 @@ time" (a set time that already passed posts now). Clips already waiting when it 
 he sends "Back to desk", wait for him. Each auto-approval sends a Mac notification. Saved in state as
 `auto_approve` (`on`, `when`, `left`); route `/api/auto-approve`. NOTE for other threads: while it is ON,
 a desk hand-off (set-caption) or Cartoon Studio "Send to my desk" posts without another OK.
+
+## Over 1 minute: 61-second clips and cartoons, TikTok's AI label (2026-12-05)
+
+His ask: clips at least 61 s long, Cartoon Studio 61 to 90 s by default (TikTok's Creator Rewards pay
+only for videos over 1 minute), and every AI-made video posted to TikTok labeled AI-generated.
+
+- **Clipper** (`autopilot-patches/process_video.py`, `CLIP_MIN` 61, `CLIP_ASK_MIN` 63, `CLIP_MAX` 90,
+  `WIDEN_TO` 64): OpenShorts is asked for 63 to 90 s clips, reactor runs included (the old 54 s reactor
+  limit is gone; his intro comes on top). OpenShorts only follows lengths through its AI prompt, so a
+  kept clip that still comes back under 61 s is widened to 64 s around its moment (whole transcript
+  lines before and after in turn, plain seconds when nobody talks) and cut again like a whole point
+  (`widen_short`, log lines `LENGTH:`). A widened clip that would repeat another kept clip is dropped.
+  Big moments and the whole point work as before. Not re-cut: "Hide the streamer" runs (a re-cut would
+  use the video before the streamer was hidden) and his own parts (the part is widened before cutting).
+- **Cartoon Studio:** lengths 15, 30, 45, 65 and 90 s (💰 marks the ones over 1 minute), 65 by default
+  and for the Top 5 countdown. 55 s plans made before still work. A 65 or 90 s narrator may fill its
+  whole length (up to 55 s it must still end before 56 s); a read that ends short gets an even pause
+  after every line so the video is at least 61.5 s. The price is on the form and on Make it, as before.
+- **TikTok AI label:** `_post_clip` sends Upload-Post's `is_aigc=true` with every TikTok post of an
+  AI-made clip (TikTok shows "Creator labeled as AI-generated"; docs.upload-post.com/guides/ai-content-labeling).
+  AI-made (`clip_ai`): source Cartoon Studio or UGC (also the Create tab), "Stratus House ..." files and
+  clips with the reactor (the clipper notes `"reactor"` per clip in `clips.json`). Each desk card has a
+  "🤖 AI-made · TikTok label" chip he can switch; his choice is saved as `ai` (also accepted by
+  `/api/set-caption`). YouTube and Instagram labels are not sent.
 
 ## What it needs
 

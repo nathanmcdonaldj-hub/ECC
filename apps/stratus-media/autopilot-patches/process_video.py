@@ -2,7 +2,7 @@
 
 Usage: python3 -I process_video.py <video_path_or_url> [--dry-run] [--quiet]
 
-- Settings: 9:16, burned captions, auto hook, clips under 60 s.
+- Settings: 9:16, burned captions, auto hook, clips 61 to 90 s (TikTok pays only for videos over 1 minute).
 - Saves the top 3 clips (by predicted_score) + a 1 s thumbnail each into
   ~/Movies/Clips Ready/<video name>/ with a clips.md summary.
 - NEVER posts or schedules anything: it only calls upload, process and status.
@@ -17,6 +17,16 @@ OUT_ROOT = os.path.join(HOME, "Movies", "Clips Ready")
 DOCKER = "/Applications/Docker.app/Contents/Resources/bin/docker"
 BACKEND = "openshorts-backend"
 TOP_N = 3
+# --- clips over one minute (his ask 2026-12-05) -------------------------------
+# TikTok's Creator Rewards pay only for videos over 1 minute, so every clip is at least CLIP_MIN seconds.
+# This replaced "under 60 s" and the 54 s limit of reactor clips. OpenShorts only follows lengths through
+# its AI prompt, so it is asked for CLIP_ASK_MIN to CLIP_MAX seconds, and a kept clip that still comes back
+# shorter than CLIP_MIN is widened to WIDEN_TO seconds around its moment and cut again (see widen_short).
+# Big moments and the whole point work as before; a point that is too short is widened the same way.
+CLIP_MIN = 61
+CLIP_ASK_MIN = 63
+CLIP_MAX = 90
+WIDEN_TO = 64
 # Only these endpoints are ever called. Nothing social/publish/schedule.
 ALLOWED = ("/api/uploads", "/api/process", "/api/status/", "/health/ready")
 
@@ -79,7 +89,7 @@ BIG_MIN_SCORE = 7
 BIG_HINT = ("Pick only the BIG moments: a gotcha or mic-drop point where one person makes the other look foolish, "
             "someone caught contradicting themselves, a heated back-and-forth, a big laugh, or a shocking reveal. "
             "Skip small talk, intros, ads and calm explaining.")
-BIG_PROMPT = ("You get the audio of one short clip (under 60 s) and {n} frames from it. Reply with JSON only: "
+BIG_PROMPT = ("You get the audio of one short clip (one to one and a half minutes) and {n} frames from it. Reply with JSON only: "
               "{{\"conversation\": true if it is mainly people talking (podcast, debate, interview, panel, "
               "conversation, call-in show), \"big\": true only if it is a BIG moment: a gotcha or mic-drop point that "
               "makes the other person look foolish, someone caught contradicting themselves, a heated back-and-forth, "
@@ -102,7 +112,6 @@ OPENSHORTS_HINT_FIELD = None
 # ends with fewer clips than before.
 POINT_BEFORE, POINT_AFTER = 75, 90    # seconds of transcript read before and after a clip
 POINT_SHIFT = 1.2                     # a start or end that would move less than this is left alone
-POINT_MIN = 12                        # a point is never made shorter than this many seconds
 POINT_SLACK = 1.0                     # the re-cut clip may be this much shorter than the point, no more
 POINT_PROMPT = (
     "Below are numbered lines from the transcript of a debate, podcast or interview. Each line is: "
@@ -135,7 +144,7 @@ REACTOR_DIR = os.path.join(HOME, "stratus-media", "tools", "reactor")
 # the clip's audio, falls back to a calm idle); reactor2 = calm idle only. His voice is baked into the intro.
 REACTOR_TOOLS = ("reactor3.py", "reactor2.py")
 REACTOR_MANIFEST = os.path.join(REACTOR_DIR, "reactors.json")  # [{"id", "name", ...}]: the characters he approved
-REACTOR_ROOM = 2   # seconds kept free for the ~1.5 s intro, so intro + clip stays under 60 s
+REACTOR_ROOM = 2   # seconds the ~1.5 s intro takes (since 2026-12-05 it no longer shortens the clip: clips are 61 s or more)
 
 # --- Stratus House "Words above the reactor" (added 2026-11-27) --------------
 # A template whose box sits at the bottom of the frame says so per character in reactors.json:
@@ -335,6 +344,28 @@ def media_seconds(path):
     probe = subprocess.run([HOST_FFMPEG, "-hide_banner", "-i", path], capture_output=True, text=True).stderr
     m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", probe)
     return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else None
+
+
+def widen_part(src, trim, label=""):
+    """His own part times, widened evenly around the part when it is shorter than WIDEN_TO seconds,
+    so its clip is at least CLIP_MIN seconds. Returns (start, end)."""
+    start, end = trim
+    total = media_seconds(src)
+    stop = end if end is not None else total
+    if stop is None or stop - start >= WIDEN_TO:
+        return trim
+    if total is not None and total < WIDEN_TO:
+        log(f"PART: the whole video is only {total:.0f} s, so its clip can't reach {CLIP_MIN} s: {label}")
+        return (0, None)
+    pad = (WIDEN_TO - (stop - start)) / 2
+    s, e = start - pad, stop + pad
+    if s < 0:
+        s, e = 0.0, e - s
+    if total is not None and e > total:
+        s, e = max(0.0, s - (e - total)), total
+    log(f"PART: his part {fmt_t(start)} to {fmt_t(stop)} is {stop - start:.0f} s, widened around it to "
+        f"{fmt_t(s)} to {fmt_t(e)} so the clip is at least {CLIP_MIN} s: {label}")
+    return (round(s, 2), round(e, 2))
 
 
 def cut_part(src, work, start, end):
@@ -653,13 +684,28 @@ def reactor_render(character, src, dest, label, keep_until=None):
     return True
 
 
+def mark_reactor(folder, n, character):
+    """Note in clips.json that clip n has the reactor, so the dashboard marks it AI-made for TikTok's label."""
+    path = os.path.join(folder, "clips.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            d = json.load(fh)
+        d["clips"][n - 1]["reactor"] = character
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(d, fh, indent=1, ensure_ascii=False)
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
+        log(f"REACTOR: could not note the reactor on clip {n} in clips.json ({e})")
+
+
 def add_reactor(folder, character, label):
     """Put the reactor on every finished clip in a Clips Ready folder (used after the hide steps)."""
     done = 0
     for f in sorted(os.listdir(folder)):
         if re.fullmatch(r"clip\d+\.mp4", f):
             path = os.path.join(folder, f)
-            done += 1 if reactor_render(character, path, path, label) else 0
+            if reactor_render(character, path, path, label):
+                done += 1
+                mark_reactor(folder, int(f[4:-4]), character)
     log(f"REACTOR: {character} added to {done} clip(s): {label}")
     return done
 
@@ -984,8 +1030,13 @@ def point_bounds(segs, start, end, cap, key):
             first += 1
         log(f"POINT: the whole point is {whole:.0f} s ({fmt_t(s)} to {fmt_t(e)}), too long for one clip: "
             f"kept the ending, starts at {fmt_t(segs[first]['start'])}")
-    while first > idx[0] and e - segs[first]["start"] < POINT_MIN and e - segs[first - 1]["start"] <= room:
-        first -= 1                        # too short to be a clip: let it start earlier
+    if e - segs[first]["start"] < WIDEN_TO:
+        # too short for a clip of 61 s or more: take in whole lines before and after it, in turn
+        short = e - segs[first]["start"]
+        first, last = widen_lines(segs, first, last, WIDEN_TO, idx[0], idx[-1])
+        e = segs[last]["end"]
+        log(f"POINT: the point is {short:.0f} s, widened around it to {fmt_t(segs[first]['start'])}-{fmt_t(e)} "
+            f"({e - segs[first]['start']:.0f} s) so the clip is at least {CLIP_MIN} s")
     s = segs[first]["start"]
     if e - s > room or e - s < 5:
         log(f"POINT: answer not usable ({fmt_t(s)} to {fmt_t(e)} is {e - s:.1f} s)")
@@ -1020,6 +1071,94 @@ def recut(api, source_file, start, end, cap):
     rel_s, rel_e = float(c.get("start") or 0), float(c.get("end") or 0)
     c["_job"], c["start"], c["end"] = jid, start + rel_s, start + rel_e
     return c, seconds - rel_e
+
+
+def widen_lines(segs, first, last, want, lo, hi):
+    """Transcript lines first..last, with whole lines added before and after in turn (the side that has
+    grown less goes next) until they span `want` seconds or lines lo..hi run out. Returns (first, last)."""
+    s0, e0 = segs[first]["start"], segs[last]["end"]
+    while segs[last]["end"] - segs[first]["start"] < want:
+        can_b, can_a = first > lo, last < hi
+        if not (can_b or can_a):
+            break
+        if can_b and (not can_a or s0 - segs[first]["start"] <= segs[last]["end"] - e0):
+            first -= 1
+        else:
+            last += 1
+    return first, last
+
+
+def widen_times(segs, start, end, want, total):
+    """A stretch of at least `want` seconds around start..end of the full video, as even as the video allows.
+    Snapped to whole transcript lines when there are any. Returns (start, end)."""
+    total = total or end
+    inside = [k for k, x in enumerate(segs) if x["end"] > start + 0.2 and x["start"] < end - 0.2]
+    if inside:
+        first, last = widen_lines(segs, inside[0], inside[-1], want, 0, len(segs) - 1)
+        start, end = min(start, segs[first]["start"]), max(end, segs[last]["end"])
+    if end - start < want:      # no more lines (music, game sound): widen by plain seconds
+        pad = (want - (end - start)) / 2
+        start, end = start - pad, end + pad
+        if start < 0:
+            start, end = 0.0, end - start
+        if end > total:
+            start, end = max(0.0, start - (end - total)), total
+    return max(0.0, start - 0.25), min(total, end + 0.4)    # a little air, like a whole point
+
+
+def widen_short(api, order, clips, job_id, source):
+    """Every kept clip shorter than CLIP_MIN is widened to WIDEN_TO seconds around its moment and cut again
+    (the same path as the whole point). Changes clips in place; returns the order without clips that would
+    now repeat another one. If a re-cut fails, the clip OpenShorts made is kept and the log says so."""
+    def secs(c):
+        return float(c.get("end") or 0) - float(c.get("start") or 0)
+    if not any(secs(clips[i]) < CLIP_MIN for i in order):
+        return order
+    src = job_source(job_id, source)
+    if not src:
+        log(f"LENGTH: no full video for this job, clips under {CLIP_MIN} s left as OpenShorts cut them")
+        return order
+    segs, total = job_transcript(job_id), media_seconds(src)
+    keep = []
+    for i in order:
+        c = clips[i]
+        s0, e0 = float(c.get("start") or 0), float(c.get("end") or 0)
+        if e0 - s0 >= CLIP_MIN:
+            keep.append(i)
+            continue
+        try:
+            s, e = widen_times(segs, s0, e0, WIDEN_TO, total)
+            if e - s < CLIP_MIN:
+                log(f"LENGTH: candidate {i} -> left at {e0 - s0:.1f} s (the whole video is only {total or 0:.0f} s)")
+                keep.append(i)
+                continue
+            twin = next((j for j in keep if min(e, float(clips[j].get("end") or 0))
+                         - max(s, float(clips[j].get("start") or 0)) > (e - s) / 2), None)
+            if twin is not None:
+                log(f"LENGTH: candidate {i} -> dropped: widened to {fmt_t(s)}-{fmt_t(e)} it would repeat candidate {twin}")
+                continue
+            log(f"LENGTH: candidate {i} -> {fmt_t(s0)}-{fmt_t(e0)} is {e0 - s0:.1f} s, widened around it to "
+                f"{fmt_t(s)}-{fmt_t(e)} ({e - s:.1f} s)")
+            progress("point")
+            new, _lost = recut(api, src, s, e, CLIP_MAX)
+            got = secs(new)
+            covers = min(new["end"], e0) - max(new["start"], s0) >= 0.8 * (e0 - s0)
+            if not covers or got <= e0 - s0:
+                log(f"LENGTH: candidate {i} -> the re-cut came back {got:.1f} s and misses the moment, kept the clip OpenShorts made")
+                keep.append(i)
+                continue
+            for k in ("big_moment", "predicted_score", "whole_point"):
+                if c.get(k) is not None:
+                    new[k] = c[k]
+            new["widened"] = {"was": [s0, e0]}
+            clips[i] = new
+            keep.append(i)
+            log(f"LENGTH: candidate {i} -> re-cut done, {fmt_t(new['start'])} to {fmt_t(new['end'])} ({got:.1f} s)"
+                + ("" if got >= CLIP_MIN else f", still under {CLIP_MIN} s"))
+        except Exception as ex:
+            log(f"LENGTH: candidate {i} -> could not re-cut, kept the clip OpenShorts made ({str(ex)[:200]})")
+            keep.append(i)
+    return keep
 
 
 def whole_points(api, order, clips, job_id, source, key, cap):
@@ -1071,7 +1210,7 @@ def show_points(folder, key):
     print(f"job {d['job_id']}: {len(segs)} transcript lines, full video: {job_source(d['job_id'], d.get('source') or '')}")
     for n, c in enumerate(d.get("clips") or [], 1):
         s0, e0 = float(c.get("start") or 0), float(c.get("end") or 0)
-        for cap in (59, 54):
+        for cap in (CLIP_MAX,):
             found = point_bounds(segs, s0, e0, cap, key) if segs else None
             print(f"\nclip {n}, limit {cap} s: was {fmt_t(s0)}-{fmt_t(e0)} ({e0 - s0:.1f} s)")
             if not found:
@@ -1166,9 +1305,11 @@ def thumbnail(clip_host_path, job_id, clip_file, dest):
     shutil.move(os.path.join(REPO, "output", job_id, os.path.basename(tmp)), dest)
 
 
-def collect(api, status, source, display=None, game_key=None, big_key=None, reactor=None, part=None, cap=59):
+def collect(api, status, source, display=None, game_key=None, big_key=None, reactor=None, part=None, cap=CLIP_MAX,
+            widen=True):
     """part: (start in the full video, seconds of the cut part, True when it must be one clip that fills it).
-    cap: the longest a clip may be in this run, in seconds."""
+    cap: the longest a clip may be in this run, in seconds. widen: clips under CLIP_MIN are widened and cut
+    again (off for "Hide the streamer": a re-cut would use the video before the streamer was hidden)."""
     job_id = status["job_id"]
     clips = (status.get("result") or {}).get("clips") or []
     if not clips:
@@ -1200,6 +1341,10 @@ def collect(api, status, source, display=None, game_key=None, big_key=None, reac
     order = order[:TOP_N]
     if big_key and not part and any(clips[i].get("big_moment") for i in order):
         whole_points(api, order, clips, job_id, source, big_key, cap)   # conversations: each clip holds the whole point
+    if widen and not part:
+        order = widen_short(api, order, clips, job_id, source)        # every clip at least CLIP_MIN seconds
+    if not order:
+        raise RuntimeError("no clip left after widening the short ones")
     offset = part[0] if part else 0.0
     if part and part[2]:
         # his own part: keep the one clip that covers the most of it, and note how much that is
@@ -1238,6 +1383,7 @@ def collect(api, status, source, display=None, game_key=None, big_key=None, reac
             finally:
                 drop_raised(cjob, n)
         if added:
+            c["reactor"] = reactor      # the dashboard marks this clip AI-made for TikTok's label
             log(f"REACTOR: {reactor} added to clip {n}: {os.path.basename(name)}")
         else:
             shutil.copy2(src, dest)
@@ -1282,15 +1428,13 @@ def main():
         notify("Dry run OK: Clip Inbox autopilot is working. Message Claude.")
         return
     progress("start", video=video, is_url=is_url, started=time.time())
-    body = {"acknowledged": True, "output_format": "vertical", "captions": True,
-            "auto_hook": True, "clip_max_seconds": 59, "target_clips": TOP_N}
+    body = {"acknowledged": True, "output_format": "vertical", "captions": True, "auto_hook": True,
+            "clip_min_seconds": CLIP_ASK_MIN, "clip_max_seconds": CLIP_MAX, "target_clips": TOP_N}
     hide = hide_flagged(video, is_url)
     game = hide_flagged(video, is_url, GAME_FILE)
     reactor = reactor_pick(video, is_url)
     trim = trim_pick(video, is_url)
-    if reactor:
-        body["clip_max_seconds"] = 59 - reactor_room(reactor)
-    cap = body["clip_max_seconds"]     # the longest a clip may be in this run
+    cap = body["clip_max_seconds"]     # the longest a clip may be in this run (a reactor's intro comes on top)
     if game:
         body["target_clips"] = GAME_CANDIDATES   # more candidates, keep the best 3 that show the game
     elif not hide:
@@ -1319,6 +1463,7 @@ def main():
                 sys.exit(EXIT_RETRY)         # never clip it unhidden: left in the queue
             if trim:
                 progress("trim")
+                trim = widen_part(src, trim, label)
                 src, seconds = cut_part(src, work, trim[0], trim[1])
                 part = (trim[0], seconds, seconds <= body["clip_max_seconds"] + 0.5)
                 how = "one clip that fills it" if part[2] else \
@@ -1394,7 +1539,7 @@ def run_job(api, body, video, quiet, display, key, hide, game, own, reactor, par
         progress("done")
         return
     try:
-        folder = wait_and_collect(api, jid, video, quiet, display, game_key=gk, part=part)
+        folder = wait_and_collect(api, jid, video, quiet, display, game_key=gk, part=part, widen=False)
         progress("voice")
         hide_voice(folder, label)
         if reactor:   # after the voice step, or his "Check this out" would be stripped too
@@ -1441,9 +1586,10 @@ def wait_job(api, jid, limit=4 * 3600):
     return st
 
 
-def wait_and_collect(api, jid, video, quiet, display=None, game_key=None, big_key=None, reactor=None, part=None, cap=59):
+def wait_and_collect(api, jid, video, quiet, display=None, game_key=None, big_key=None, reactor=None, part=None,
+                     cap=CLIP_MAX, widen=True):
     st = wait_job(api, jid)
-    folder = collect(api, st, video, display, game_key, big_key, reactor, part, cap)
+    folder = collect(api, st, video, display, game_key, big_key, reactor, part, cap, widen)
     log(f"saved clips to {folder}")
     print(f"SAVED {folder}", flush=True)
     if not quiet:

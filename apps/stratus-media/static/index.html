@@ -698,7 +698,7 @@ const SHEETS = {
           <label class="f">Caption (hook + call to action)<textarea data-f="caption">${esc(c.caption)}</textarea></label>
           <label class="f">Hashtags<input type="text" data-f="hashtags" value="${esc(c.hashtags)}"></label>
           ${c.yt_title ? `<div class="muted" style="font-size:12px">YouTube title: <b>${esc(c.yt_title)}</b></div>` : ""}
-          <div class="chips">${platformChips(c.platforms, c.id)}</div>
+          <div class="chips">${platformChips(c.platforms, c.id)}<button class="chip ${c.ai ? "on" : ""}" data-aimade="1" title="On: TikTok shows “Creator labeled as AI-generated” on this video">🤖 AI-made · TikTok label</button></div>
           <label class="f">When<input type="datetime-local" data-f="time" value="${esc(c.time || "")}"></label>
           ${c.why ? `<div class="why">Why this time: ${esc(c.why)}</div>` : ""}
           <label class="f">Light background music ${S.music_ready ? "" : "<span style='color:var(--bad)'>(mixer not installed)</span>"}${musicSelect(c.music || "none", c.id)}</label>
@@ -888,7 +888,7 @@ function toggleMic() {
 const DEMO_STEPS = [
   ["inbox", "Picks up every video you drop in or link you paste, and lines it up for the next clipping run.",
    "New video in: <b>“Sample: 12-minute business talk”</b> (link pasted 9:41 PM)", "Got 1 new video"],
-  ["clipper", "Works whenever clipping is OPEN. You close it while you trade. Finds the best moments and cuts them into vertical clips under 60 seconds.",
+  ["clipper", "Works whenever clipping is OPEN. You close it while you trade. Finds the best moments and cuts them into vertical clips of 61 to 90 seconds, so TikTok can pay for them (it pays only for videos over 1 minute).",
    "Made <b>3 clips</b>: 0:42–1:31 (49s) · 4:10–4:58 (48s) · 8:02–8:55 (53s)", "Cutting clip 3 of 3"],
   ["captions", "Writes a hook, a caption and 3–5 hashtags for each clip, with no typos.",
    "<b>“Nobody tells you this about your first $10k…”</b> #business #success #mindset", "Writing captions"],
@@ -1112,13 +1112,13 @@ function renderCreate(force) {
 /* ---------- Cartoon Studio tab (2026-12-03) ---------- */
 const T_STYLES = [["pixel", "Pixel Studio"], ["clay", "Claymation"], ["vinyl", "Vinyl Figure"], ["plush", "Plush Toy"], ["8bit", "8-bit Game"]];
 const T_TYPES = [["explainer", "🧠 Explainer"], ["countdown", "🔢 Top 5 countdown"], ["story", "📖 Story"], ["tips", "✅ Quick tips"], ["skit", "😂 Funny skit"], ["remake", "🔗 Like my link"]];
-const T_LENGTHS = [[15, 3], [30, 6], [45, 9], [55, 11]];
+const T_LENGTHS = [[15, 3], [30, 6], [45, 9], [65, 13], [90, 18]];   // 65 and 90 run over 1 minute: TikTok pays only for those
 const T_VOICES = [["Charon", "Deep man"], ["Puck", "Upbeat man"], ["Kore", "Clear woman"], ["Aoede", "Warm woman"], ["mac", "Mac voice"]];
 const T_EXAMPLES = [["Explain how an AI repo works", "Explain in plain words how this AI repo works: "], ["A penny doubled for 30 days", "Why a penny doubled for 30 days beats a million dollars today"], ["3 gym tips", "3 quick tips to stay consistent at the gym"]];
 const T_STATUS = {plan: "Plan ready · not made yet", making: "Making it…", done: "Done · watch it here", failed: "Didn't finish"};
-let tStyle = "pixel", tType = "explainer", tLen = 15, tMove = "animated", tVoice = "Charon", tSubs = true;
+let tStyle = "pixel", tType = "explainer", tLen = 65, tMove = "animated", tVoice = "Charon", tSubs = true;
 function cartoonPrice() {
-  const p = S.cartoon_setup || {still: 0.094, move: 0.2625}, n = (T_LENGTHS.find(x => x[0] === tLen) || [15, 3])[1];
+  const p = S.cartoon_setup || {still: 0.094, move: 0.2625}, n = (T_LENGTHS.find(x => x[0] === tLen) || [65, 13])[1];
   return (n * (p.still + (tMove === "animated" ? p.move : 0))).toFixed(2);
 }
 function cartoonForm() {
@@ -1128,7 +1128,7 @@ function cartoonForm() {
     <div class="tstyles">${T_STYLES.map(([k, n]) => `<button class="tstyle ${tStyle === k ? "on" : ""}" data-tstyle="${k}"><img src="/static/cartoon/${k}.jpg" alt="${n}" loading="lazy"><b>${n}</b></button>`).join("")}</div>
     <h3>2 · What type of video?</h3>
     <div class="chips">${T_TYPES.map(([k, n]) => `<button class="chip ${tType === k ? "on" : ""}" data-ttype="${k}">${n}</button>`).join("")}</div>
-    ${tType === "countdown" ? `<span class="muted" style="font-size:12px">Your host counts down 5 things and a little gold robot sidekick reacts in his own voice. Each number shows big at the top. Ends with “Comment … and I'll send you all five”. Best at 55 seconds.</span>` : ""}
+    ${tType === "countdown" ? `<span class="muted" style="font-size:12px">Your host counts down 5 things and a little gold robot sidekick reacts in his own voice. Each number shows big at the top. Ends with “Comment … and I'll send you all five”. Best at 65 seconds.</span>` : ""}
     <h3>3 · Describe it in your own words</h3>
     <textarea id="tAsk" rows="4" placeholder="e.g. Create me a video that explains how a certain AI repo works"></textarea>
     <div class="chips">${T_EXAMPLES.map(([n, x]) => `<button class="chip" data-tex="${esc(x)}">${esc(n)}</button>`).join("")}</div>
@@ -1136,7 +1136,8 @@ function cartoonForm() {
     <input type="text" id="tLink" placeholder="Paste a YouTube or Instagram link" autocomplete="off">
     <span class="muted" style="font-size:12px">Your manager reads the link for ideas before writing the plan. A GitHub link works too.</span>
     <h3>5 · Length, movement and narrator</h3>
-    <div class="chips">${T_LENGTHS.map(([s]) => `<button class="chip ${tLen === s ? "on" : ""}" data-tlen="${s}">${s} sec</button>`).join("")}</div>
+    <div class="chips">${T_LENGTHS.map(([s]) => `<button class="chip ${tLen === s ? "on" : ""}" data-tlen="${s}">${s} sec${s > 60 ? " 💰" : ""}</button>`).join("")}</div>
+    <span class="muted" style="font-size:12px">💰 = over 1 minute, so TikTok can pay for it (TikTok pays only for videos over 1 minute).</span>
     <div class="chips"><button class="chip ${tMove === "animated" ? "on" : ""}" data-tmove="animated">🎞 Animated</button><button class="chip ${tMove === "stills" ? "on" : ""}" data-tmove="stills">🖼 Moving pictures (cheaper)</button></div>
     <div class="chips">${T_VOICES.map(([k, n]) => `<button class="chip ${tVoice === k ? "on" : ""}" data-tvoice="${k}">🎙 ${n}</button>`).join("")}</div>
     <label class="row" style="font-size:13px;gap:8px"><input type="checkbox" id="tSubs" ${tSubs ? "checked" : ""}> Big words on screen (subtitles)</label>
@@ -1424,7 +1425,7 @@ document.addEventListener("click", async e => {
   }
   if (d.cdel) return api("/api/create-delete", {id: d.cdel});
   if (d.tstyle) { tStyle = d.tstyle; return tRedraw(); }
-  if (d.ttype) { tType = d.ttype; if (tType === "countdown") tLen = 55; return tRedraw(); }
+  if (d.ttype) { tType = d.ttype; if (tType === "countdown") tLen = 65; return tRedraw(); }
   if (d.tlen) { tLen = +d.tlen; return tRedraw(); }
   if (d.tmove) { tMove = d.tmove; return tRedraw(); }
   if (d.tvoice) { if (d.id) return api("/api/cartoon-edit", {id: d.id, voice: d.tvoice}); tVoice = d.tvoice; return tRedraw(); }
@@ -1485,7 +1486,7 @@ document.addEventListener("click", async e => {
   }
   if (d.retry) return api("/api/retry", {error_id: d.retry});
   if (t.id === "capGo") { t.disabled = true; t.textContent = "Writing…"; return api("/api/captions"); }
-  if (d.plat) { t.classList.toggle("on"); return; }
+  if (d.plat || d.aimade) { t.classList.toggle("on"); return; }
   if (d.style) { t.parentElement.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === t)); return; }
   const card = t.closest("[data-clip]");
   const read = () => ({
@@ -1493,6 +1494,7 @@ document.addEventListener("click", async e => {
     caption: $("[data-f=caption]", card).value, hashtags: $("[data-f=hashtags]", card).value,
     time: $("[data-f=time]", card).value,
     platforms: [...card.querySelectorAll(".chip.on[data-plat]")].map(c => c.dataset.plat),
+    ai: !!card.querySelector(".chip.on[data-aimade]"),
     music: $("[data-music]", card).value,
     voice_text: $("[data-f=voice_text]", card).value,
     voice: ($("[data-f=voice]", card) || {}).value,

@@ -461,7 +461,10 @@ def part_note(trim):
     """One plain sentence for the "added" message about the part he picked."""
     if not trim:
         return ""
-    if trim[1] is not None and trim[1] - trim[0] <= 59:
+    if trim[1] is not None and trim[1] - trim[0] < 61:
+        return (" Only the part from {} will be clipped. It is under 61 seconds, so the clip takes in a few seconds "
+                "around it to run over 1 minute.".format(trim_words(trim)))
+    if trim[1] is not None and trim[1] - trim[0] <= 90:
         return " Only the part from {} will be clipped.".format(trim_words(trim))
     return " Only the part from {} will be used. It is longer than one clip, so the clipper picks the best of it.".format(trim_words(trim))
 
@@ -566,6 +569,33 @@ def parse_clips_md(path):
     return out
 
 
+def reactor_clips(vdir):
+    """Numbers of the clips in a Clips Ready folder that have the AI reactor on them (the clipper notes it in clips.json)."""
+    try:
+        with open(os.path.join(vdir, "clips.json"), encoding="utf-8") as fh:
+            clips = json.load(fh).get("clips") or []
+        return {n for n, c in enumerate(clips, 1) if isinstance(c, dict) and c.get("reactor")}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return set()
+
+
+# --- TikTok's "AI-generated" label (his ask 2026-12-05) --------------------------------------
+# Every AI-made video that posts to TikTok carries TikTok's "Creator labeled as AI-generated" tag:
+# Upload-Post's TikTok field is_aigc (docs.upload-post.com/guides/ai-content-labeling). AI-made =
+# Cartoon Studio, the Create tab and UGC videos (source "UGC"), our finished AI shorts handed to the desk
+# ("Stratus House ..." files) and clips with the AI reactor on them. Plain clips of real people are not.
+# The card's "AI-made" chip shows it and he can switch it either way; his choice wins.
+AI_SOURCES = ("Cartoon Studio", "UGC")
+
+
+def clip_ai(rec):
+    if isinstance(rec.get("ai"), bool):
+        return rec["ai"]
+    if rec.get("source") in AI_SOURCES or rec.get("reactor"):
+        return True
+    return os.path.basename(rec.get("file") or "").lower().startswith("stratus house")
+
+
 def scan_clips():
     """Find new clips in Clips Ready and add them to the queue."""
     root = CONFIG["clips_ready"]
@@ -581,6 +611,7 @@ def scan_clips():
             continue
         files = os.listdir(vdir)
         notes = parse_clips_md(os.path.join(vdir, "clips.md"))
+        with_reactor = reactor_clips(vdir)
         images = [f for f in files if f.lower().endswith(IMAGE_EXT)]
         for f in sorted(files):
             if not f.lower().endswith(VIDEO_EXT) or ".music" in f or f.startswith("."):
@@ -598,6 +629,7 @@ def scan_clips():
                 "num": num,
                 "notes": notes.get(num) or notes.get(0, ""),
                 "mtime": os.path.getmtime(os.path.join(vdir, f)),
+                "reactor": num in with_reactor,
             }
             hunted = hunted_cache.setdefault(vdir, hunter_source(vdir))
             if hunted:
@@ -622,7 +654,7 @@ def scan_clips():
                 # same name, but a freshly re-made file: treat it as a new clip
                 rec.update({"status": "new", "caption": "", "hashtags": "", "why": "", "added": now_iso()})
                 rec.pop("skipped_at", None)
-            rec.update({k: info[k] for k in ("id", "source", "file", "thumb", "num", "notes", "mtime")})
+            rec.update({k: info[k] for k in ("id", "source", "file", "thumb", "num", "notes", "mtime", "reactor")})
             if info.get("hunter"):
                 rec["hunter"], rec["creator"] = True, info.get("creator")
             rec["missing"] = False
@@ -640,6 +672,7 @@ def clip_public(rec):
         "time", "why", "music", "voice_text", "voice", "voice_when", "notes", "posted_at", "results", "missing",
         "tiktok_done", "redo", "metrics", "metrics_at", "outside", "yt_title")}
     out["posting"] = rec["id"] in _POSTING
+    out["ai"] = clip_ai(rec)
     out["video_url"] = "/media?f=" + urllib.parse.quote(rec["id"])
     out["thumb_url"] = ("/media?thumb=1&f=" + urllib.parse.quote(rec["id"])) if rec.get("thumb") else None
     out["time_nice"] = nice_time(rec.get("time"))
@@ -1073,6 +1106,8 @@ def _post_clip(rec, only=None):
     fields.append(("instagram_title", full_caption(rec)))
     if "tiktok" in platforms:
         fields.append(("tiktok_title", full_caption(rec)[:2200]))
+        if clip_ai(rec):
+            fields.append(("is_aigc", "true"))      # TikTok shows "Creator labeled as AI-generated"
     if CONFIG.get("dry_run_posting"):
         result = {"dry_run": True, "fields": [f[0] for f in fields]}
     else:
@@ -3172,6 +3207,9 @@ def r_link(d):
 
 def r_approve(d):
     with LOCK:
+        rec = STATE["clips"].get(d.get("id"))
+        if rec and isinstance(d.get("ai"), bool):    # his "AI-made" chip on the card
+            rec["ai"] = d["ai"]
         ok, msg = apply_schedule(d.get("id"), d.get("time"), d.get("platforms") or [],
                                  d.get("caption"), d.get("hashtags"), d.get("music"),
                                  d.get("voice_text"), d.get("voice"), d.get("voice_when"))
@@ -3321,6 +3359,8 @@ def r_set_caption(d):
         if "music" in d:  # "none" for finished videos that already have their own sound
             rec["music"] = d.get("music") or "none"
             rec.pop("music_file", None)
+        if isinstance(d.get("ai"), bool):   # AI-made: TikTok gets its "AI-generated" label
+            rec["ai"] = d["ai"]
         rec["platforms"] = only or list(dict.fromkeys((rec.get("platforms") or []) + list(auto_platforms())))
         if not rec.get("time"):
             rec["time"] = suggest_time(0)
@@ -4063,7 +4103,11 @@ CARTOON_TYPES = {
                   "('Comment TOOLS and I'll send you all five'). Every shot that names an item gets a title like "
                   "'#1 ITEM NAME'"),
 }
-CARTOON_LENGTHS = {15: 3, 30: 6, 45: 9, 55: 11}     # seconds -> 5-second shots (55 keeps it under a minute with the end tag)
+# seconds -> 5-second shots. 65 is the default and 65/90 run over 1 minute, because TikTok pays only for videos over
+# 1 minute (his ask 2026-12-05). 55 is no longer offered; it stays only so plans made before still work.
+CARTOON_LENGTHS = {15: 3, 30: 6, 45: 9, 55: 11, 65: 13, 90: 18}
+CARTOON_DEFAULT_LENGTH = 65
+CARTOON_LONG = 61.5                                  # a 65 or 90 s cartoon is never shorter than this
 CARTOON_VOICES = ("Charon", "Puck", "Kore", "Aoede", "mac")
 CARTOON_STILL = "higgsfield-ai/soul/reference"
 CARTOON_MOVE = "kling-video/v2.5-turbo/pro/image-to-video"
@@ -4291,11 +4335,11 @@ def r_cartoon_plan(d):
     if len(ask) < 4 and not link:
         return {"ok": False, "message": "Type a few words about the video you want."}
     try:
-        length = int(d.get("length") or 15)
+        length = int(d.get("length") or CARTOON_DEFAULT_LENGTH)
     except (TypeError, ValueError):
-        length = 15
+        length = CARTOON_DEFAULT_LENGTH
     if length not in CARTOON_LENGTHS:
-        length = 15
+        length = CARTOON_DEFAULT_LENGTH
     n = CARTOON_LENGTHS[length]
     ref, note = cartoon_reference(link, ask)
     if not ref and len(ask) < 4:
@@ -4604,9 +4648,12 @@ def _cartoon_voice(c, ff, parts):
         trim, have = raw, media_duration(ff, raw)
     if not have:
         raise CartoonStop("The narrator's sound file came back empty. Nothing was charged. Press Try again.")
-    # 5 seconds a shot is the plan; a slow read is sped up (never past 1.5x) and must end before 56 s
-    tempo = min(1.5, max(1.0, have / (n * 5.0 - 0.4), have / 56.0))
-    if have / tempo > 56.5:
+    # 5 seconds a shot is the plan; a slow read is sped up (never past 1.5x). Up to 55 s it must end before 56 s;
+    # a 65 or 90 s cartoon may fill its whole length.
+    fit = n * 5.0 - 0.4
+    most = 56.0 if fit < 60 else fit
+    tempo = min(1.5, max(1.0, have / fit, have / most))
+    if have / tempo > most + 0.5:
         raise CartoonStop("The narrator's read came out too long for a short ({:.0f} seconds). Nothing was charged. "
                           "Shorten the narrator lines in the plan, or plan a shorter video.".format(have / tempo))
     voice = os.path.join(parts, "voice.wav")
@@ -4621,10 +4668,35 @@ def _cartoon_voice(c, ff, parts):
     else:
         ends = _cartoon_cuts(lines, total, _cartoon_pauses(res.stderr))
     lead, tail, marks, frames = 0.15, 0.6, [0], []
+    pause = 0.0
+    if (c.get("length") or 0) > 60 and lead + total + tail < CARTOON_LONG:
+        # a 65 or 90 s cartoon must run over 1 minute: a short read gets an even pause after every line
+        pause = (CARTOON_LONG - (lead + total + tail)) / n
+        voice, ends = _cartoon_pauses_add(ff, voice, ends, pause, parts)
+        total = ends[-1]
+    c["voice_pause"] = round(pause, 3)
     for k, cut in enumerate(ends):
         marks.append(int(round((lead + cut + (tail if k == n - 1 else 0.0)) * 30)))
         frames.append(max(30, marks[-1] - marks[-2]))
     return voice, frames
+
+
+def _cartoon_pauses_add(ff, voice, ends, pause, parts):
+    """The narration with `pause` seconds of quiet after every line (lines end at `ends`). Returns (file, new ends)."""
+    out, n = os.path.join(parts, "voice-long.wav"), len(ends)
+    starts = [0.0] + list(ends[:-1])
+    chain = ";".join("[0:a]atrim=start={:.3f}:end={:.3f},asetpts=PTS-STARTPTS,apad=pad_dur={:.3f}[a{}]".format(
+        a, b, pause, k) for k, (a, b) in enumerate(zip(starts, ends)))
+    chain += ";" + "".join("[a{}]".format(k) for k in range(n)) + "concat=n={}:v=0:a=1[out]".format(n)
+    res = subprocess.run([ff, "-y", "-loglevel", "error", "-i", voice, "-filter_complex", chain, "-map", "[out]",
+                          "-ar", "48000", "-ac", "1", out], capture_output=True, text=True, timeout=180)
+    got = media_duration(ff, out) if res.returncode == 0 and os.path.exists(out) else None
+    if not got:
+        sys.stderr.write("[CartoonStudio] pauses: {}\n".format((res.stderr or "").strip()[-200:]))
+        raise CartoonStop("The narrator's sound couldn't be stretched past 1 minute. Nothing was charged. Press Try again.")
+    new = [b + pause * (k + 1) for k, b in enumerate(ends)]
+    new[-1] = got
+    return out, new
 
 
 def _hf_submit(endpoint, body, idem):
@@ -4778,7 +4850,8 @@ def _cartoon_part(ff, c, i, sc, frames, parts, subs):
     if (subs or sc.get("title")) and ffmpeg_has(ff, "ass"):
         name = "words{}.ass".format(i + 1)
         with open(os.path.join(parts, name), "w", encoding="utf-8") as fh:
-            fh.write(cartoon_ass(sc["say"], secs, 0.15 if i == 0 else 0.0, 0.6 if i == len(c["scenes"]) - 1 else 0.0,
+            fh.write(cartoon_ass(sc["say"], secs, 0.15 if i == 0 else 0.0,
+                                 (0.6 if i == len(c["scenes"]) - 1 else 0.0) + float(c.get("voice_pause") or 0),
                                  title=sc.get("title") or "", words_on=subs))
         fonts = "/System/Library/Fonts/Supplemental"     # where the Mac keeps Arial Black
         vf.append("ass=" + name + (":fontsdir=" + fonts if os.path.exists(os.path.join(fonts, "Arial Black.ttf")) else ""))
