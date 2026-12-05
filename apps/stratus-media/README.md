@@ -138,6 +138,28 @@ trouble, unreadable answer) move to past alerts by themselves. Alerts that need 
 request not accepted) stay until he presses "Got it". Look-only check on the Mac:
 `/usr/bin/python3 -I tools/caption_check.py` (add `--try` to send one test caption request; it writes nothing).
 
+## Connection watcher (2026-12-05)
+
+Upload-Post emailed him that Instagram couldn't be renewed, and he rarely reads email. Every 5 minutes
+(`connection_check_minutes`) the dashboard asks Upload-Post `GET /api/uploadposts/users` (one request) and
+looks at profile `MAIN`'s `social_accounts` for each place it posts to (Instagram, YouTube, TikTok).
+An account object = connected; `reauth_required: true` = login expired; empty string, null or missing =
+not connected. A dropped account raises one red Courier alert with a "Reconnect" button (opens
+`upload_post_reconnect_url`) and a Mac notification; it clears by itself on the first good check. If he
+presses "Got it" while it is still broken, it comes back after 3 hours. No answer from Upload-Post is shown
+only after 3 checks in a row; a refused key or missing profile is shown at once. A strip under the alerts
+shows the three accounts (green / red), when it last checked, and "Check now" (`/api/check-connections`).
+
+## Auto-approve on Your Desk (2026-12-05)
+
+A switch at the top of Your Desk, OFF by default. While it is ON, each clip that reaches the desk with its
+caption written (status `ready`) is approved by itself, exactly like pressing Approve: same caption,
+platforms and music from its card. The second switch picks "Post right away" or "Post at each clip's set
+time" (a set time that already passed posts now). Clips already waiting when it is turned on, and any clip
+he sends "Back to desk", wait for him. Each auto-approval sends a Mac notification. Saved in state as
+`auto_approve` (`on`, `when`, `left`); route `/api/auto-approve`. NOTE for other threads: while it is ON,
+a desk hand-off (set-caption) or Cartoon Studio "Send to my desk" posts without another OK.
+
 ## What it needs
 
 - macOS with Apple's Python 3.9+ (`/usr/bin/python3`). No other packages.

@@ -129,6 +129,14 @@ details.pr summary{cursor:pointer;font-size:12px;color:var(--mute);font-weight:8
 .hidesw input:checked+.knob::after{transform:translateX(18px)}
 .hidesw input:focus-visible+.knob{outline:2px solid var(--gold2);outline-offset:2px}
 .hidesw small{display:block;color:var(--mute);font-size:12px;font-weight:600}
+/* Auto-approve on Your Desk (his ask 2026-12-05): the same switch look, as a button */
+button.hidesw{width:100%;text-align:left;color:inherit;font:inherit}
+button.hidesw.on .knob{background:var(--ok)}
+button.hidesw.on .knob::after{transform:translateX(18px)}
+.autobox{border:1px solid var(--line)}
+.autobox.on,.sheet .autobox.on{border:2px solid var(--ok);background:rgba(59,228,119,.08)}
+.autobox .seg{display:flex;gap:6px;flex-wrap:wrap}
+.autobox .seg .chip{font-size:13px;padding:7px 13px}
 .hflow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;font-weight:800;color:var(--mute)}
 .hflow span{background:var(--navy);border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--ink)}
 .hitem{background:var(--card);border-radius:16px;padding:10px;display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:start}
@@ -320,6 +328,18 @@ body.demo .st.spot{z-index:5;background:transparent;box-shadow:inset 0 0 0 3px v
 .clipbar .names span.on{color:var(--gold);font-weight:800}
 .btn.stop{background:var(--bad);color:#2a0606;white-space:nowrap}
 #clipBar:empty{display:none}
+/* Connection watcher (his ask 2026-12-05): Instagram / YouTube / TikTok checked every few minutes */
+.conns{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;font-size:13px}
+.conns:empty{display:none}
+.conns .k{font-weight:800;color:var(--mute);text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+.conns .cn{display:inline-flex;align-items:center;gap:6px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--navy);white-space:nowrap}
+.conns .cn i{width:9px;height:9px;border-radius:50%;background:var(--sleep);flex:none}
+.conns .cn.ok i{background:var(--ok)}
+.conns .cn.reconnect,.conns .cn.off{background:var(--bad);color:#2a0606}
+.conns .cn.reconnect i,.conns .cn.off i{background:#2a0606}
+.conns small{color:var(--mute);margin-left:auto}
+.conns.bad{border:2px solid var(--bad);background:rgba(255,107,107,.14);font-size:15px;padding:10px 14px}
+.conns .btn{text-decoration:none}
 </style>
 </head>
 <body>
@@ -335,6 +355,7 @@ body.demo .st.spot{z-index:5;background:transparent;box-shadow:inset 0 0 0 3px v
     </span>
   </div>
   <div class="errs" id="errs"></div>
+  <div class="conns" id="conns"></div>
   <div id="clipBar"></div>
   <div class="kpis" id="kpis"></div>
   <nav class="tabs" role="tablist">
@@ -495,6 +516,25 @@ function confirmModal(title, text, yes, fn) {
   document.body.appendChild(m);
 }
 let lastClipBar = "";
+let lastConns = "";
+const CONN_SAY = {ok: "", reconnect: " · login expired", off: " · not connected", unknown: " · not checked yet"};
+function reconnectLink(names) {
+  const c = (S && S.connections) || {};
+  return `<a class="btn go sm" href="${esc(c.reconnect_url || "https://app.upload-post.com/")}" target="_blank" rel="noopener">🔗 Reconnect ${esc(names)}</a>`;
+}
+function renderConns() {
+  const el = $("#conns"); if (!el) return;
+  const c = S && S.connections;
+  if (!c || !c.has_key || !c.platforms.length) { if (lastConns) { el.innerHTML = ""; el.className = "conns"; lastConns = ""; } return; }
+  const bad = c.platforms.filter(p => p.state === "reconnect" || p.state === "off");
+  const when = c.running ? "Checking now…" : c.checked ? `Checked ${esc(c.checked)} · every ${c.every} min` : "First check in a moment";
+  const h = `<span class="k">Connections</span>` + c.platforms.map(p =>
+      `<span class="cn ${esc(p.state)}" title="${esc(p.account ? p.name + ": " + p.account : p.name)}"><i></i>${esc(p.name)}${CONN_SAY[p.state] || ""}</span>`).join("") +
+    `<small>${when}${c.problem ? ` · couldn't check ${esc(c.problem_at)}: ${esc(c.problem)}` : ""}</small>` +
+    (bad.length ? reconnectLink(bad.map(p => p.name).join(" & ")) : "") +
+    `<button class="btn sm" data-conncheck="1"${c.running ? " disabled" : ""}>↻ Check now</button>`;
+  if (h !== lastConns) { el.innerHTML = h; el.className = "conns" + (bad.length ? " bad" : ""); lastConns = h; }
+}
 function renderClipBar() {
   const h = clipBarHTML(), el = $("#clipBar");
   if (el && h !== lastClipBar) { el.innerHTML = h; lastClipBar = h; }
@@ -509,6 +549,7 @@ function render() {
   renderAwake();
   renderGate();
   renderClipBar();
+  renderConns();
   renderLive(false);
   renderCreate(false);
   renderHunter(false);
@@ -523,6 +564,7 @@ function render() {
       <div class="acts">
         ${e.action === "settings" ? `<button class="btn go sm" data-act="settings">Open Settings</button>` : ""}
         ${(e.action || "").startsWith("retry:") ? `<button class="btn go sm" data-retry="${e.id}">Retry</button>` : ""}
+        ${(e.action || "").startsWith("reconnect:") ? reconnectLink(({instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok"})[e.action.slice(10)] || "") : ""}
         <button class="btn sm" data-dismiss="${e.id}">Got it</button></div></div>`).join("");
   const st = S.stats;
   $("#kpis").innerHTML = `
@@ -626,12 +668,21 @@ const SHEETS = {
     <div><button class="btn go" id="capGo">Write captions now</button></div></div>`,
   desk: () => {
     const list = S.clips_waiting;
+    const A = S.auto_approve || {on: false, when: "times", left: 0};
+    const autoBox = `<div class="box autobox ${A.on ? "on" : ""}">
+      <button class="hidesw ${A.on ? "on" : ""}" data-autosw="1" role="switch" aria-checked="${A.on}"><span class="knob"></span><span><b>🤖 Auto-approve ${A.on ? "is ON" : "is OFF"}</b><small>${A.on
+        ? `Since ${esc(A.since)}: every new clip with its caption written is approved by itself and posts to the places on its card (Instagram, YouTube, TikTok). You get a Mac notification each time.`
+        : "Nothing posts until you press Approve. Turn this on and new clips approve themselves."}</small></span></button>
+      <div class="seg" role="radiogroup" aria-label="When auto-approved clips post">${[["now", "🚀 Post right away"], ["times", "🕒 Post at each clip's set time"]].map(([k, l]) =>
+        `<button class="chip ${A.when === k ? "on" : ""}" data-autowhen="${k}" role="radio" aria-checked="${A.when === k}">${l}</button>`).join("")}</div>
+      ${A.on && A.left ? `<span class="muted" style="font-size:12px">${A.left} clip${A.left === 1 ? " was" : "s were"} already here when you turned it on, so ${A.left === 1 ? "it waits" : "they wait"} for you. A clip you send “Back to desk” waits for you too.</span>` : ""}
+    </div>`;
     const sched = S.clips_scheduled || [];
     const approved = sched.length ? `<h3>✅ Approved · waiting in Courier (${sched.length})</h3>
       <table><tr><th>Clip</th><th>Posts</th><th></th></tr>${sched.map(c => `<tr><td>${esc((c.caption || "Clip " + c.num).split("\n")[0].slice(0, 50))}</td><td><b>${esc(c.time_nice)}</b><br><span class="muted" style="font-size:11px">${(c.platforms || []).map(p => PLAT[p] || p).join(", ")}</span></td>
         <td class="row">${c.posting ? `<span class="muted">⏳ Posting…</span>` : `<button class="btn sm go" data-postnow="${esc(c.id)}">🚀 Post now</button>`}<button class="btn sm" data-unsched="${esc(c.id)}">Back to desk</button></td></tr>`).join("")}</table>` : "";
-    if (!list.length) return `<p class="muted">Nothing waiting on you. New clips show up here each morning.</p>` + approved;
-    return (list.some(c => c.status === "new") ? `<div class="box"><span>Some clips have no captions yet.</span><div><button class="btn go" id="capGo">Write captions now</button></div></div>` : "") +
+    if (!list.length) return autoBox + `<p class="muted">Nothing waiting on you. New clips show up here each morning.</p>` + approved;
+    return autoBox + (list.some(c => c.status === "new") ? `<div class="box"><span>Some clips have no captions yet.</span><div><button class="btn go" id="capGo">Write captions now</button></div></div>` : "") +
       list.map(c => `<div class="clipcard" data-clip="${esc(c.id)}">
         <video src="${c.music_url || c.video_url}" ${c.thumb_url ? `poster="${c.thumb_url}"` : ""} controls preload="none" playsinline></video>
         <div class="fields">
@@ -1405,6 +1456,25 @@ document.addEventListener("click", async e => {
   if (d.act === "settings" || t.id === "settingsBtn") return openSheet("settings");
   if (t.id === "talkBtn") return openSheet("manager");
   if (d.dismiss) return api("/api/dismiss-error", {id: d.dismiss});
+  if (d.autosw) {
+    if (demo) return toast("Demo: on your real dashboard this turns Auto-approve on or off.");
+    const A = S.auto_approve || {};
+    if (A.on) return api("/api/auto-approve", {on: false});
+    return confirmModal("Turn on Auto-approve?",
+      `New clips will post to Instagram, YouTube and TikTok without you pressing Approve, ${A.when === "now" ? "right away" : "each at its set time"}. Clips already on your desk still wait for you. You can turn it off any time.`,
+      "Yes, turn it on", () => api("/api/auto-approve", {on: true}));
+  }
+  if (d.autowhen) {
+    if (demo) return toast("Demo: on your real dashboard this picks when auto-approved clips post.");
+    return api("/api/auto-approve", {when: d.autowhen});
+  }
+  if (d.conncheck) {
+    if (demo) return toast("Demo: on your real dashboard this asks Upload-Post right now.");
+    t.disabled = true; t.textContent = "Checking…";
+    const j = await api("/api/check-connections");
+    const bad = ((j.connections || {}).platforms || []).filter(p => p.state !== "ok");
+    return toast(bad.length ? bad.map(p => p.name + CONN_SAY[p.state]).join(", ") : "All connected ✓");
+  }
   if (d.retry) return api("/api/retry", {error_id: d.retry});
   if (t.id === "capGo") { t.disabled = true; t.textContent = "Writing…"; return api("/api/captions"); }
   if (d.plat) { t.classList.toggle("on"); return; }

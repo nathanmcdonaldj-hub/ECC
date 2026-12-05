@@ -71,6 +71,10 @@ DEFAULT_CONFIG = {
     "models": ["claude-opus-5-5", "claude-sonnet-5-5"],
     "dry_run_posting": False,
     "stay_awake": True,   # his ask 2026-11-25: keep the Mac from idle-sleeping so posting/clipping keep running
+    # Connection watcher (his ask 2026-12-05): ask Upload-Post this often whether Instagram, YouTube and TikTok
+    # are still connected; one small request each time. The Reconnect button opens this page.
+    "connection_check_minutes": 5,
+    "upload_post_reconnect_url": "https://app.upload-post.com/",
 }
 
 DATA_DIR = os.environ.get(
@@ -1879,6 +1883,7 @@ def build_state(for_model=False):
         sales = sales_summary()
         used = posts_this_month()
         sec = secrets()
+        auto = auto_public()
 
     err_workers = {e["worker"] for e in errors}
 
@@ -1911,7 +1916,8 @@ def build_state(for_model=False):
                "{} clip(s) need captions".format(sum(1 for c in waiting if c["status"] == "new"))
                if any(c["status"] == "new" for c in waiting) else "All captions written"),
         worker("desk", "Your Desk", st("Your Desk", "you" if waiting else "idle"),
-               "{} clip(s) need Approve or Skip".format(len(waiting)) if waiting else "Nothing waiting on you",
+               ("Auto-approve ON · posts {} · ".format("right away" if auto["when"] == "now" else "at set times") if auto["on"] else "")
+               + ("{} clip(s) need Approve or Skip".format(len(waiting)) if waiting else "Nothing waiting on you"),
                len(waiting)),
         # The TikTok Runner was folded into the Courier on 2026-11-26 (TikTok posts by itself now).
         worker("courier", "Courier", st("Courier", "ok" if (scheduled or tiktok) else "idle"),
@@ -1968,6 +1974,8 @@ def build_state(for_model=False):
         "creations": [create_public(c) for c in STATE.get("creations", [])[-20:]][::-1],
         "cartoons": [cartoon_public(c) for c in STATE.get("cartoons", [])[-20:]][::-1],
         "cartoon_setup": cartoon_setup(),
+        "connections": conn_public(),
+        "auto_approve": {k: v for k, v in auto_public().items() if k != "left_ids"},
         "warmup": warmup_public(STATE.get("warmup")),
         "hunter": hunter_public(),
         "trends": trends_public(),
@@ -1994,6 +2002,231 @@ def build_state(for_model=False):
     return out
 
 
+# ---------------------------------------------------------------- Auto-approve (his ask 2026-12-05)
+# A switch on Your Desk. While it is ON, every clip that reaches the desk with its caption written (from the
+# Clipper, Clip Hunter videos, desk hand-offs, Cartoon Studio...) is approved by itself, exactly as if he had
+# pressed Approve: same caption, platforms and music on its card. A second switch picks "post right away" or
+# "post at the clip's set time". It starts OFF. Clips already waiting when he turns it on stay for him, and a
+# clip he sends "Back to desk" is never approved again by the switch.
+
+def auto_public():
+    a = STATE.get("auto_approve") or {}
+    left = [i for i in (a.get("left") or []) if (STATE["clips"].get(i) or {}).get("status") in ("new", "ready")]
+    return {"on": bool(a.get("on")), "when": "now" if a.get("when") == "now" else "times",
+            "since": nice_time(a.get("since")) if a.get("on") else "", "left": len(left), "left_ids": left}
+
+
+def r_auto_approve(d):
+    with LOCK:
+        a = STATE.setdefault("auto_approve", {"on": False, "when": "times", "left": []})
+        if d.get("when") in ("now", "times"):
+            a["when"] = d["when"]
+        if "on" in d:
+            on = bool(d.get("on"))
+            if on and not a.get("on"):
+                a["since"] = now_iso()
+                a["left"] = [r["id"] for r in STATE["clips"].values() if r.get("status") in ("new", "ready")]
+            if not on:
+                a["left"] = []
+            a["on"] = on
+        persist()
+        a = auto_public()
+    if not a["on"]:
+        return {"ok": True, "message": "Auto-approve is OFF. Nothing posts until you press Approve."}
+    return {"ok": True, "message": "Auto-approve is ON. New clips post {} by themselves.".format(
+        "right away" if a["when"] == "now" else "at their set times")}
+
+
+def auto_approve_ready():
+    """Approve every clip that is waiting with its caption written, while the switch is ON."""
+    done = []
+    with LOCK:
+        a = STATE.get("auto_approve") or {}
+        if not a.get("on"):
+            return 0
+        left = set(auto_public()["left_ids"])
+        a["left"] = sorted(left)
+        stamp = now().strftime("%Y-%m-%dT%H:%M")
+        for rec in list(STATE["clips"].values()):
+            if rec.get("status") != "ready" or rec.get("missing") or rec["id"] in left or rec["id"] in _POSTING:
+                continue
+            if not [p for p in rec.get("platforms") or [] if p in ("instagram", "youtube", "tiktok")]:
+                continue
+            when = stamp
+            if a.get("when") != "now" and re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d$", rec.get("time") or "") and rec["time"] > stamp:
+                when = rec["time"]          # its set time; a time that already passed posts now
+            ok, _ = apply_schedule(rec["id"], when, rec["platforms"], None, None, None)
+            if ok:
+                rec["auto_approved"] = True
+                done.append(rec)
+        if done:
+            persist()
+    if done:
+        first = done[0]
+        notify_mac("Stratus House · Your Desk",
+                   "Auto-approved {}: {} on {}.".format(
+                       "{} clips".format(len(done)) if len(done) > 1 else "clip {} from {}".format(first.get("num"), first.get("source")),
+                       "posting now" if first["time"] <= now().strftime("%Y-%m-%dT%H:%M") else "posts " + nice_time(first["time"]),
+                       ", ".join({"youtube": "YouTube", "tiktok": "TikTok"}.get(p, p.title()) for p in first["platforms"])))
+    return len(done)
+
+
+# ---------------------------------------------------------------- Connection watcher (his ask 2026-12-05)
+# Upload-Post emailed him that Instagram couldn't be renewed, and he rarely reads email. So the dashboard asks
+# Upload-Post every few minutes whether each account it posts to (Instagram, YouTube, TikTok) is still
+# connected, and the moment one isn't it puts up a red alert with a Reconnect button and a Mac notification.
+# The alert clears by itself on the first check after he reconnects. One small request per check.
+
+UP_API = os.environ.get("STRATUS_UP_API", "https://api.upload-post.com")
+CONN_NAMES = {"instagram": "Instagram", "youtube": "YouTube", "tiktok": "TikTok"}
+CONN_REMIND_HOURS = 3    # after he presses "Got it", remind him again this often while it is still not fixed
+_CONN = {"running": False, "fails": 0, "last": 0.0}
+
+
+def conn_platforms():
+    return [p for p in ("instagram", "youtube", "tiktok") if p in auto_platforms()]
+
+
+def _conn_state(acct):
+    """"ok", "reconnect" (Upload-Post says the login expired) or "off" (no account connected)."""
+    if not isinstance(acct, dict) or not any(acct.get(k) for k in ("username", "handle", "display_name")):
+        return "off"
+    if acct.get("reauth_required") is True or str(acct.get("reauth_required")).lower() == "true":
+        return "reconnect"
+    return "ok"
+
+
+def check_connections():
+    """Ask Upload-Post once which of his accounts are connected. Returns what the dashboard shows."""
+    with LOCK:
+        if _CONN["running"]:
+            return conn_public()
+        _CONN["running"], _CONN["last"] = True, time.time()
+    try:
+        _check_connections()
+    except Exception:  # noqa: BLE001 - a check must never stop the dashboard
+        sys.stderr.write("[Connections] check failed\n" + traceback.format_exc())
+    finally:
+        with LOCK:
+            _CONN["running"] = False
+    return conn_public()
+
+
+def _check_connections():
+    key = secrets().get("upload_post_key")
+    if not key:
+        return    # no key saved: the Courier asks for it when a post is due
+    req = urllib.request.Request(UP_API + "/api/uploadposts/users", headers={"Authorization": "Apikey " + key})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8") or "{}")
+    except urllib.error.HTTPError as exc:
+        return _conn_failed(exc.code)
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return _conn_failed("net")
+    want = str(CONFIG["upload_post_profile"]).lower()
+    prof = next((x for x in (data.get("profiles") or []) if isinstance(x, dict)
+                 and str(x.get("username", "")).lower() == want), None)
+    if prof is None:
+        return _conn_failed("noprofile")
+    accts = prof.get("social_accounts") or {}
+    rows = {}
+    for p in conn_platforms():
+        acct = accts.get(p) if isinstance(accts, dict) else None
+        name = ""
+        if isinstance(acct, dict):
+            name = str(acct.get("handle") or acct.get("display_name") or acct.get("username") or "")[:40]
+        rows[p] = {"state": _conn_state(acct), "account": name}
+    with LOCK:
+        old = STATE.get("connections") or {}
+        before = old.get("platforms") or {}
+        STATE["connections"] = {"checked_at": now_iso(), "platforms": rows, "problem": None,
+                                "alerted": dict(old.get("alerted") or {})}
+        _CONN["fails"] = 0
+        persist()
+    resolve_errors("conn:check")
+    for p, row in rows.items():
+        if row["state"] == "ok":
+            resolve_errors("conn:" + p)
+            with LOCK:
+                STATE["connections"]["alerted"].pop(p, None)
+            if (before.get(p) or {}).get("state") in ("reconnect", "off"):
+                notify_mac("Stratus House · Courier", "{} is connected again. Posting to it is back on.".format(CONN_NAMES[p]))
+        else:
+            _conn_alert(p, row["state"])
+    persist()
+
+
+def _conn_alert(p, state):
+    name, key = CONN_NAMES[p], "conn:" + p
+    with LOCK:
+        on_screen = any(e.get("key") == key and not e.get("resolved") for e in STATE["errors"])
+        last = (STATE.get("connections") or {}).get("alerted", {}).get(p) or ""
+    if on_screen:
+        return    # already showing; it is not counted again every few minutes
+    if last and last > (now() - timedelta(hours=CONN_REMIND_HOURS)).strftime("%Y-%m-%dT%H:%M:%S"):
+        return    # he pressed "Got it": remind him again in a few hours if it still isn't fixed
+    when = nice_time(now_iso())
+    if state == "reconnect":
+        title = "{} needs reconnecting".format(name)
+        what = ("Upload-Post says the {} login expired ({}), so your posts to {} will fail until it is reconnected."
+                .format(name, when, name))
+    else:
+        title = "{} isn't connected".format(name)
+        what = ("Upload-Post shows no {} account on your profile {} ({}), so your posts to {} will fail."
+                .format(name, CONFIG["upload_post_profile"], when, name))
+    fix = ("Press Reconnect {}, sign in to Upload-Post, open Manage Users, and reconnect {} on your profile {}. "
+           "This alert clears by itself within {} minutes after.".format(name, name, CONFIG["upload_post_profile"],
+                                                                         CONFIG.get("connection_check_minutes", 5)))
+    raise_error("Courier", title, what, fix, action="reconnect:" + p, key=key)
+    with LOCK:
+        STATE.setdefault("connections", {}).setdefault("alerted", {})[p] = now_iso()
+        persist()
+
+
+def _conn_failed(code):
+    """A check that got no clear answer. Only a refused key or a missing profile is shown at once; no answer
+    at all (Wi-Fi, Upload-Post busy) is shown after 3 checks in a row, about 15 minutes."""
+    with LOCK:
+        _CONN["fails"] += 1
+        fails = _CONN["fails"]
+        conn = STATE.setdefault("connections", {})
+        conn["problem"] = {401: "Upload-Post refused the key", 403: "Upload-Post refused the key",
+                           "noprofile": "no profile named {} on Upload-Post".format(CONFIG["upload_post_profile"])
+                           }.get(code, "Upload-Post didn't answer")
+        conn["problem_at"] = now_iso()
+        persist()
+    if code in (401, 403):
+        raise_error("Courier", "Can't check your connections: Upload-Post refused the key",
+                    "Upload-Post answered error {} when I asked which accounts are connected.".format(code),
+                    "Open Settings and paste a fresh Upload-Post key.", action="settings", key="conn:check")
+    elif code == "noprofile":
+        raise_error("Courier", "Can't find your Upload-Post profile",
+                    "Upload-Post has no profile named {}, so I can't see your connections.".format(CONFIG["upload_post_profile"]),
+                    "Ask Claude in your project chat to check the profile name.", key="conn:check")
+    elif fails >= 3:
+        raise_error("Courier", "Can't check your connections",
+                    "Upload-Post hasn't answered for about {} minutes ({}).".format(
+                        fails * CONFIG.get("connection_check_minutes", 5), "error {}".format(code) if code != "net" else "no answer"),
+                    "Check your Wi-Fi. If the internet is fine, nothing to do: I keep trying every {} minutes and this clears by itself."
+                    .format(CONFIG.get("connection_check_minutes", 5)), key="conn:check")
+
+
+def conn_public():
+    c = STATE.get("connections") or {}
+    rows = c.get("platforms") or {}
+    return {"checked": nice_time(c.get("checked_at")), "every": CONFIG.get("connection_check_minutes", 5),
+            "platforms": [{"id": p, "name": CONN_NAMES[p], "state": (rows.get(p) or {}).get("state", "unknown"),
+                           "account": (rows.get(p) or {}).get("account", "")} for p in conn_platforms()],
+            "problem": c.get("problem"), "problem_at": nice_time(c.get("problem_at")) if c.get("problem") else "",
+            "running": _CONN["running"], "has_key": bool(secrets().get("upload_post_key")),
+            "reconnect_url": CONFIG.get("upload_post_reconnect_url") or "https://app.upload-post.com/"}
+
+
+def r_check_connections(d):
+    return {"ok": True, "connections": check_connections()}
+
+
 # ---------------------------------------------------------------- background loop
 
 def background_loop():
@@ -2001,6 +2234,9 @@ def background_loop():
     last_captions_try = ""
     while True:
         try:
+            if not _CONN["running"] and time.time() - _CONN["last"] >= CONFIG.get("connection_check_minutes", 5) * 60 - 5:
+                _CONN["last"] = time.time()
+                threading.Thread(target=check_connections, daemon=True).start()
             scan_clips()
             check_autopilot_log()
             run_clipper_gate()
@@ -2013,6 +2249,7 @@ def background_loop():
                 write_captions()
             elif not has_new:
                 clear_passed_caption_alerts()
+            auto_approve_ready()
             # Post anything due.
             due = []
             with LOCK:
@@ -2943,6 +3180,9 @@ def r_unschedule(d):
         rec = STATE["clips"].get(d.get("id"))
         if rec and rec.get("status") == "scheduled":
             rec["status"] = "ready"
+            a = STATE.get("auto_approve") or {}
+            if a.get("on") and rec["id"] not in (a.get("left") or []):
+                a.setdefault("left", []).append(rec["id"])   # he took it back by hand: Auto-approve leaves it alone
             persist()
     return {"ok": True}
 
@@ -5681,6 +5921,8 @@ ROUTES = {
     "/api/model": r_model,
     "/api/confirm": r_confirm,
     "/api/dismiss-error": r_dismiss_error,
+    "/api/check-connections": r_check_connections,
+    "/api/auto-approve": r_auto_approve,
     "/api/retry": r_retry,
     "/api/settings": r_settings,
     "/api/test-claude": r_test_claude,
