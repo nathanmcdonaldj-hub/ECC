@@ -1,63 +1,63 @@
 {
-  "report": 12,
-  "date": "2026-12-03",
-  "generated_at": "2026-12-04T02:51:51Z",
+  "report": 13,
+  "date": "2026-12-04",
+  "generated_at": "2026-12-05T02:51:55Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "AI warps paws, beards and hands: every frame of #1 gets checked before it reaches you.",
-    "Health claims on #3 stay general (protein, walking, water). No 'burn X calories' promises.",
-    "Picks rotate: the last 4 picks were business, debates, fitness and anti-aging, so tonight's pick is dogs + funny."
+    "No news idea tonight: the news search only returned last year's stories, so nothing fresh could be confirmed from a real source.",
+    "Show both sides on #1 and #2: if one host looks dumb, comments become a pile-on and the apps cut reach.",
+    "Picks rotate: the last 5 picks were business, debates, fitness, anti-aging and dogs, so tonight's pick is the new controversial niche."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Dogs + Funny",
-      "title": "\"Taking my dog to meet Santa\"",
-      "length": "10-12 s",
-      "why": "Cold-open-the-funniest-beat format, 15x usual views across 10 accounts (Volume, Family and pets, Dec 3). Santa photos are this weekend's big pet moment.",
-      "hook": "First frame: Santa knocked over, dog with the cookie. Text: \"It was going so well.\"",
-      "caption": "He was a good boy for 4 seconds 😂 Would your dog pass the Santa test? #dogsoftiktok #funnydogs #santapaws #christmasdog",
-      "sound": "Cheerful jingle-bells library track with a record scratch. Safe everywhere.",
-      "post_time": "Sun Dec 6, 10 AM-12 PM Phoenix. Santa photo weekend; families scroll together Sunday mornings.",
+      "niche": "Controversial (feminism)",
+      "title": "\"Who pays on the first date?\"",
+      "length": "25-30 s",
+      "why": "Speak-to-both-sides format, 27x usual views across 10 accounts (Volume, Relationships and dating, Dec 4). The 'who pays' debate keeps flaring up on TikTok.",
+      "hook": "Host 1: \"If he asked you out and you split the bill, he failed.\"",
+      "caption": "First date, check comes. Who pays? Pick one 👇 #datingdebate #whopays #podcast #debate #relationships",
+      "sound": "Two AI voices plus a low library beat. Safe everywhere.",
+      "post_time": "Sat Dec 5, 6-8 PM Phoenix. Saturday is date night.",
       "build_plan": [
-        "AI visuals: big happy dog on top of a laughing Santa on the floor, cookie in its mouth, 2 s.",
-        "Text \"Taking my dog to meet Santa:\" then the calm version: walking in, sitting nicely, Santa leaning in, 6 s.",
-        "Cut back to the chaos. AI voice: \"He's on the naughty list now.\""
+        "AI visuals: the same two original hosts from the penny debate, restaurant check on the table between them.",
+        "AI voices trade 4 lines. Host 2: \"So equality is great until the check comes?\"",
+        "Text: \"WHO PAYS? 💸 HIM · 50/50 · WHOEVER ASKED.\""
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Business",
-      "title": "\"When a client says 'Can you do it cheaper?'\"",
-      "length": "12-15 s",
-      "why": "Word-for-word script format, 40x usual views across 7 accounts (Volume, Business and marketing, Dec 2). Highest multiplier in his niches tonight.",
-      "hook": "On screen: \"When a client asks 'Can you do it cheaper?', say this:\"",
-      "caption": "Never discount. Change the scope. Save this for your next client 💼 #smallbusiness #entrepreneur #salestips #businessowner",
-      "sound": "AI voice over a calm library beat. Safe everywhere.",
-      "post_time": "Mon Dec 7, 8-10 AM Phoenix. Owners plan their week Monday morning and save tips.",
+      "niche": "Controversial (religion)",
+      "title": "\"Santa: harmless magic or lying to your kids?\"",
+      "length": "20-25 s",
+      "why": "Challenge-a-phrase format, 9x usual views across 10 accounts (Volume, Faith and spirituality, Dec 3). Santa vs the meaning of Christmas comes back every December.",
+      "hook": "Host 1: \"Everybody says Santa is harmless. Is it?\"",
+      "caption": "Do you do Santa with your kids? Why or why not? 👇 #christmas #faith #parenting #debate #santa",
+      "sound": "AI voices over a soft instrumental carol from the library. Safe everywhere.",
+      "post_time": "Sun Dec 6, 1-3 PM Phoenix. Families home after church, decorating weekend.",
       "build_plan": [
-        "AI visuals: faceless owner's hands on a desk, phone lights up with \"Can you do it cheaper?\", 3 s.",
-        "Script line by line: \"I can't lower the price, but I can change the scope. Which part matters most to you?\"",
-        "AI voice reads it, then text: \"Save this for the next one.\""
+        "AI visuals: the two hosts, split background: cozy Santa scene vs candlelit nativity.",
+        "AI voices trade 4 lines. Host 2: \"My kids still got magic. They just knew whose birthday it was.\"",
+        "Text: \"WHO'S RIGHT? 🎅 or ⭐ in the comments.\""
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Fitness",
-      "title": "Holiday parties without losing your gains",
-      "length": "10-12 s",
-      "why": "Pinned-headline format, 13x usual views across 8 accounts (Volume, Productivity and self-improvement, Dec 2).",
-      "hook": "Pinned: \"How to survive holiday parties without losing your gains\"",
-      "caption": "Party season doesn't have to cost you. Which tip do you need? 👇 #fitness #gymlife #holidayfitness #healthyhabits",
-      "sound": "Upbeat party library track. Safe everywhere.",
-      "post_time": "Fri Dec 4, 12-1 PM Phoenix. Lunch-break scroll right before weekend parties.",
+      "niche": "Success / Money",
+      "title": "\"7 things nobody told you about your first $10K\"",
+      "length": "6-8 s",
+      "why": "Too-dense-to-read-once format, 24x usual views across 8 accounts (Volume, Money, Dec 3). Rewatches push it.",
+      "hook": "On screen: \"7 things nobody told you about your first $10K. Can you read them all?\"",
+      "caption": "Read it twice. Which one hit hardest? 👇 #money #savingmoney #success #financialfreedom",
+      "sound": "Calm lo-fi library track. Safe everywhere.",
+      "post_time": "Mon Dec 7, 7-9 AM Phoenix. People start the week thinking about their budget.",
       "build_plan": [
-        "AI visuals: 4 faceless party shots, 2 s each: protein-first plate, walk after dinner, water beside a drink, gym bag by the door.",
-        "Labels: \"Protein first\", \"Walk after\", \"Water between\", \"Keep 3 workouts\".",
-        "AI voice at the end: \"Enjoy the party. Keep the gains.\""
+        "AI visuals: slow push-in on cash on a navy desk with a gold lamp, 6 s.",
+        "Text stack of 7 general truths (first $1K is hardest, spending not income...). No investment promises.",
+        "No voice. End text: \"Which one hit? 👇\""
       ]
     }
   ]
