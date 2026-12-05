@@ -651,6 +651,8 @@ def scan_clips():
                        "time": suggest_time(sum(1 for r in STATE["clips"].values() if r.get("status") in ("new", "ready"))),
                        "why": "", "music": "none" if finished else "auto", "added": now_iso()}
                 STATE["clips"][cid] = rec
+            elif rec.get("status") in ("new", "ready") and info["mtime"] > (rec.get("mtime") or 0) + 5:
+                rec.pop("music_file", None)   # the clip was re-made in place (e.g. re-cut to 61 s): mix it again
             elif rec.get("status") == "skipped" and info["mtime"] > (rec.get("mtime") or 0) + 5:
                 # same name, but a freshly re-made file: treat it as a new clip
                 rec.update({"status": "new", "caption": "", "hashtags": "", "why": "", "added": now_iso()})
