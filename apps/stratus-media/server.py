@@ -4360,7 +4360,7 @@ def r_cartoon_plan(d):
     except (ValueError, KeyError, TypeError, AttributeError):
         return {"ok": False, "message": "The plan came back garbled. Press Plan it again."}
     c = {"id": uuid.uuid4().hex[:8], "style": style, "type": kind, "ask": ask, "link": link, "length": length,
-         "motion": "stills" if d.get("motion") == "stills" else "animated",
+         "motion": "animated" if d.get("motion") == "animated" else "stills",   # Moving pictures unless asked (his call 2026-12-05)
          "voice": d.get("voice") if d.get("voice") in CARTOON_VOICES else "Charon",
          "subs": d.get("subs", True) is not False, "plan": plan, "scenes": scenes, "status": "plan",
          "created": now_iso(), "ref_note": note or None}

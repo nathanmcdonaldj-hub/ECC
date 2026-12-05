@@ -178,6 +178,7 @@ only for videos over 1 minute), and every AI-made video posted to TikTok labeled
   and for the Top 5 countdown. 55 s plans made before still work. A 65 or 90 s narrator may fill its
   whole length (up to 55 s it must still end before 56 s); a read that ends short gets an even pause
   after every line so the video is at least 61.5 s. The price is on the form and on Make it, as before.
+  Moving pictures is the default (his call 2026-12-05: "we will do moving pictures for now"); Animated is one tap away.
 - **TikTok AI label:** `_post_clip` sends Upload-Post's `is_aigc=true` with every TikTok post of an
   AI-made clip (TikTok shows "Creator labeled as AI-generated"; docs.upload-post.com/guides/ai-content-labeling).
   AI-made (`clip_ai`): source Cartoon Studio or UGC (also the Create tab), "Stratus House ..." files and

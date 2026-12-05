@@ -1116,7 +1116,7 @@ const T_LENGTHS = [[15, 3], [30, 6], [45, 9], [65, 13], [90, 18]];   // 65 and 9
 const T_VOICES = [["Charon", "Deep man"], ["Puck", "Upbeat man"], ["Kore", "Clear woman"], ["Aoede", "Warm woman"], ["mac", "Mac voice"]];
 const T_EXAMPLES = [["Explain how an AI repo works", "Explain in plain words how this AI repo works: "], ["A penny doubled for 30 days", "Why a penny doubled for 30 days beats a million dollars today"], ["3 gym tips", "3 quick tips to stay consistent at the gym"]];
 const T_STATUS = {plan: "Plan ready · not made yet", making: "Making it…", done: "Done · watch it here", failed: "Didn't finish"};
-let tStyle = "pixel", tType = "explainer", tLen = 65, tMove = "animated", tVoice = "Charon", tSubs = true;
+let tStyle = "pixel", tType = "explainer", tLen = 65, tMove = "stills", tVoice = "Charon", tSubs = true;
 function cartoonPrice() {
   const p = S.cartoon_setup || {still: 0.094, move: 0.2625}, n = (T_LENGTHS.find(x => x[0] === tLen) || [65, 13])[1];
   return (n * (p.still + (tMove === "animated" ? p.move : 0))).toFixed(2);
