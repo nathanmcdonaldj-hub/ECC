@@ -645,14 +645,14 @@ function deskAutoBox() {
   const A = S.auto_approve || {on: false, when: "times", left: 0};
   return `<div class="box autobox ${A.on ? "on" : ""}">
       <button class="hidesw ${A.on ? "on" : ""}" data-autosw="1" role="switch" aria-checked="${A.on}"><span class="knob"></span><span><b>🤖 Auto-approve ${A.on ? "is ON" : "is OFF"}</b><small>${A.on
-        ? `Since ${esc(A.since)}: every new clip with its caption written is approved by itself and posts to the places on its card (Instagram, YouTube, TikTok). You get a Mac notification each time.`
+        ? `Since ${esc(A.since)}: every new clip with its caption written is approved by itself and posts to the places on its card (${S.settings.instagram_off ? "YouTube, TikTok" : "Instagram, YouTube, TikTok"}). You get a Mac notification each time.`
         : "Nothing posts until you press Approve. Turn this on and new clips approve themselves."}</small></span></button>
       <div class="seg" role="radiogroup" aria-label="When auto-approved clips post">${[["now", "🚀 Post right away"], ["times", "🕒 Post at each clip's set time"]].map(([k, l]) =>
         `<button class="chip ${A.when === k ? "on" : ""}" data-autowhen="${k}" role="radio" aria-checked="${A.when === k}">${l}</button>`).join("")}</div>
       ${A.on && A.left ? `<span class="muted" style="font-size:12px">${A.left} clip${A.left === 1 ? " was" : "s were"} already here when you turned it on, so ${A.left === 1 ? "it waits" : "they wait"} for you. A clip you send “Back to desk” waits for you too.</span>` : ""}
     </div>`;
 }
-const platformChips = (sel, key) => ["instagram","youtube","tiktok"].map(p =>
+const platformChips = (sel, key) => ["instagram","youtube","tiktok"].filter(p => p !== "instagram" || !S.settings.instagram_off).map(p =>
   `<button class="chip ${sel.includes(p) ? "on" : ""}" data-plat="${p}" data-key="${esc(key)}">${{instagram:"Instagram",youtube:"YouTube",tiktok: S.tiktok_auto ? "TikTok" : "TikTok (you post)"}[p]}</button>`).join("");
 function voiceSelect(cur) {
   const vs = (S.voices || []).map(v => typeof v === "string" ? {id: v, label: v, group: "Mac voices"} : v);
@@ -793,6 +793,7 @@ const SHEETS = {
       <div class="row"><button class="btn sm" id="addMusic">Add a song</button></div>
       ${S.music.map(m => `<div class="row"><span style="flex:1">${esc(m)}</span><audio src="/music?f=${encodeURIComponent(m)}" controls preload="none" style="height:30px"></audio></div>`).join("")}</div>
     <div class="box"><b>☕ Keep my Mac awake</b><span class="muted">${S.settings.stay_awake ? "On: your Mac won't fall asleep while the dashboard runs, so posting and clipping keep going. The screen can still turn off. Closing the lid still puts it to sleep." : "Off: your Mac may sleep when idle, and posting/clipping pause until it wakes."}</span><div class="row"><button class="btn sm ${S.settings.stay_awake ? "" : "go"}" id="awakeBtn2">${S.settings.stay_awake ? "Turn off" : "Turn on"}</button></div></div>
+    <div class="box"><b>📷 Post to Instagram</b><span class="muted">${S.settings.instagram_off ? "Off: nothing posts to Instagram, cards show only YouTube and TikTok, and the connection check skips it. Turn it back on once you have a working Instagram account connected in Upload-Post." : "On: clips can post to Instagram."}</span><div class="row"><button class="btn sm ${S.settings.instagram_off ? "go" : ""}" id="igBtn">${S.settings.instagram_off ? "Turn Instagram back on" : "Turn Instagram off"}</button></div></div>
     <div class="box"><b>Posting profile</b><span class="muted">Upload-Post profile: ${esc(S.settings.profile)} (Instagram + YouTube)${S.settings.dry_run ? " · TEST MODE: nothing really posts" : ""}</span></div>
     ${S.past_errors.length ? `<h3>Fixed problems</h3><table>${S.past_errors.map(e => `<tr><td>${esc(e.time.replace("T"," ").slice(0,16))}</td><td>${esc(e.worker)}: ${esc(e.title)}</td></tr>`).join("")}</table>` : ""}`
 };
@@ -1448,6 +1449,7 @@ document.addEventListener("click", async e => {
   if (d.tplay) { const c = (S.cartoons || []).find(x => x.id === d.tplay); if (c) t.outerHTML = `<div class="thumb"><video src="${c.video_url}" controls autoplay playsinline></video></div>`; return; }
   if (d.cplay) { const c = (S.creations || []).find(x => x.id === d.cplay); if (c) t.outerHTML = `<div class="thumb"><video src="${c.video_url}" controls autoplay playsinline></video></div>`; return; }
   if (t.id === "awakeBtn2") return api("/api/stay-awake", {on: !S.settings.stay_awake});
+  if (t.id === "igBtn") return api("/api/instagram", {on: !!S.settings.instagram_off});
   if (t.id === "awakeBtn") return api("/api/stay-awake", {on: !S.settings.stay_awake});
   if (t.id === "demoBtn") { if (tab !== "floor") setTab("floor"); return demoStart(); }
   if (demo) {

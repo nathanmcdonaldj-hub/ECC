@@ -51,6 +51,7 @@ DEFAULT_CONFIG = {
     "upload_post_profile": "MAIN",
     "upload_post_monthly_limit": 10,   # 0 = unlimited (Upload-Post Basic)
     "tiktok_auto": False,              # True = Upload-Post posts to TikTok too (Basic plan)
+    "instagram_off": False,            # True = nothing posts to Instagram (Settings switch; his account was disabled 2026-12-05)
     "end_tag": True,                   # his OK 2026-11-24: 2 s liquid-gold SH tag on the end of every clip
     "reactor": False,                  # reactor picker in the Inbox Clerk; on once the character + his voice are approved
     # Shortest part he can ask for with the Inbox Clerk's start and end times. OpenShorts refuses a video under
@@ -1190,8 +1191,55 @@ def explain_post_http_error(name, code, detail):
 
 
 def auto_platforms():
-    """Platforms Upload-Post posts for him. TikTok joins once he's on the Basic plan."""
-    return ("instagram", "youtube", "tiktok") if CONFIG.get("tiktok_auto") else ("instagram", "youtube")
+    """Platforms Upload-Post posts for him. TikTok joins once he's on the Basic plan. Instagram leaves while it is off."""
+    base = ("instagram", "youtube", "tiktok") if CONFIG.get("tiktok_auto") else ("instagram", "youtube")
+    return tuple(p for p in base if p in all_platforms())
+
+
+# --- Instagram off (2026-12-05): Instagram disabled @stratushouse, so he asked to take it out of posting.
+# Settings has a switch to bring it back. While it is off, no card, approval, Caption Writer pick or
+# hand-off can carry Instagram, the cards waiting lose it, and the connection watcher stops checking it.
+def all_platforms():
+    return tuple(p for p in ("instagram", "youtube", "tiktok") if not (p == "instagram" and CONFIG.get("instagram_off")))
+
+
+def drop_instagram():
+    """While Instagram is off: take it off every card that hasn't posted yet. A card that was going ONLY to
+    Instagram goes back to Your Desk with no places picked, so it never counts as posted without posting."""
+    if not CONFIG.get("instagram_off"):
+        return 0
+    n = 0
+    with LOCK:
+        for rec in STATE["clips"].values():
+            if rec.get("status") in ("new", "ready", "scheduled") and "instagram" in (rec.get("platforms") or []):
+                rec["platforms"] = [p for p in rec["platforms"] if p != "instagram"]
+                if not rec["platforms"] and rec.get("status") == "scheduled" and rec["id"] not in _POSTING:
+                    rec["status"] = "ready"
+                n += 1
+        conn = STATE.get("connections") or {}
+        if "instagram" in (conn.get("platforms") or {}):
+            conn["platforms"].pop("instagram", None)
+            (conn.get("alerted") or {}).pop("instagram", None)
+            n += 1
+        if n:
+            persist()
+    resolve_errors("conn:instagram")
+    return n
+
+
+def r_instagram(d):
+    """Settings switch: post to Instagram or not."""
+    on = bool(d.get("on"))
+    CONFIG["instagram_off"] = not on
+    cfg = load_json(CONFIG_FILE, {})
+    cfg["instagram_off"] = not on
+    save_json(CONFIG_FILE, cfg)
+    if not on:
+        n = drop_instagram()
+        return {"ok": True, "message": "Instagram is off. Nothing posts there{}.".format(
+            ", and the clips waiting were taken off it" if n else "")}
+    _CONN["last"] = 0.0          # check the connections again on the next round
+    return {"ok": True, "message": "Instagram is back on for new clips. Clips already waiting keep their places; tap Instagram on a card to add it."}
 
 
 def posts_this_month():
@@ -1804,7 +1852,7 @@ def write_captions(force_ids=None):
                 continue
             rec["caption"] = it.get("caption", "").strip()
             rec["hashtags"] = it.get("hashtags", "").strip()
-            pl = [p for p in it.get("platforms", []) if p in ("instagram", "youtube", "tiktok")]
+            pl = [p for p in it.get("platforms", []) if p in all_platforms()]
             rec["platforms"] = list(dict.fromkeys(pl + list(auto_platforms())))
             t = it.get("time") or ""
             rec["time"] = t if re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d$", t) else suggest_time(i)
@@ -1870,8 +1918,11 @@ def apply_schedule(clip_id, time_s, platforms, caption, hashtags, music, voice_t
         return False, "Clip not found."
     if not re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d$", time_s or ""):
         return False, "Pick a date and time."
+    keep = [p for p in platforms if p in all_platforms()]
+    if not keep and "instagram" in platforms and CONFIG.get("instagram_off"):
+        return False, "Instagram is turned off in Settings. Pick YouTube or TikTok."
     rec["time"] = time_s
-    rec["platforms"] = [p for p in platforms if p in ("instagram", "youtube", "tiktok")]
+    rec["platforms"] = keep
     if caption is not None:
         rec["caption"] = caption
     if hashtags is not None:
@@ -2032,6 +2083,7 @@ def build_state(for_model=False):
             "dry_run": CONFIG.get("dry_run_posting", False),
             "stay_awake": bool(CONFIG.get("stay_awake", True)),
             "awake_active": awake_active(),
+            "instagram_off": bool(CONFIG.get("instagram_off")),
         },
         "past_errors": [e for e in STATE["errors"] if e.get("resolved")][:20],
     })
@@ -2283,6 +2335,7 @@ def background_loop():
                 _CONN["last"] = time.time()
                 threading.Thread(target=check_connections, daemon=True).start()
             scan_clips()
+            drop_instagram()
             check_autopilot_log()
             run_clipper_gate()
             # Captions: once new clips appear after the night run (or any time a key exists).
@@ -3343,9 +3396,9 @@ def r_set_caption(d):
     only = None
     if d.get("platforms") is not None:
         asked = d.get("platforms") if isinstance(d.get("platforms"), list) else []
-        only = [p for p in dict.fromkeys(asked) if p in ("instagram", "youtube", "tiktok")]
+        only = [p for p in dict.fromkeys(asked) if p in all_platforms()]
         if not only:
-            return {"ok": False, "message": "Platforms must be a list with instagram, youtube or tiktok."}
+            return {"ok": False, "message": "Platforms must be a list with " + ", ".join(all_platforms()) + "."}
     with LOCK:
         rec = STATE["clips"].get(d.get("id"))
         if not rec:
@@ -3605,7 +3658,7 @@ def add_ugc_video(path, q):
             "notes": "UGC video for " + (brief["book"] if brief else "a coloring book"),
             "mtime": time.time(), "status": "ready" if brief else "new",
             "caption": brief["caption"] if brief else "", "hashtags": brief["hashtags"] if brief else "",
-            "platforms": ["instagram", "youtube", "tiktok"], "time": suggest_time(0),
+            "platforms": list(all_platforms()), "time": suggest_time(0),
             "why": "Evenings get the most shopping traffic.", "music": "auto", "added": now_iso(),
         }
         if brief:
@@ -4047,7 +4100,7 @@ def _create_finish(c):
             "notes": ("Promo for " + c["book"]) if c.get("book") else ("Original: " + c["plan"]["title"]),
             "mtime": time.time(), "status": "ready",
             "caption": c["plan"]["caption"], "hashtags": c["plan"]["hashtags"],
-            "platforms": ["instagram", "youtube", "tiktok"], "time": suggest_time(0),
+            "platforms": list(all_platforms()), "time": suggest_time(0),
             "why": "Evenings get the most traffic.", "music": "auto", "added": now_iso(),
         }
         c.update(status="done", file=dest, clip_id=cid, done_at=now_iso(), stage=None)
@@ -6010,6 +6063,7 @@ ROUTES = {
     "/api/auto-approve": r_auto_approve,
     "/api/retry": r_retry,
     "/api/settings": r_settings,
+    "/api/instagram": r_instagram,
     "/api/test-claude": r_test_claude,
     "/api/book": r_book,
     "/api/ugc-brief": r_ugc_brief,

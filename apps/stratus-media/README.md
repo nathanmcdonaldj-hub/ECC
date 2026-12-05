@@ -186,6 +186,17 @@ only for videos over 1 minute), and every AI-made video posted to TikTok labeled
   "🤖 AI-made · TikTok label" chip he can switch; his choice is saved as `ai` (also accepted by
   `/api/set-caption`). YouTube and Instagram labels are not sent.
 
+## Instagram off (2026-12-05)
+
+Instagram disabled @stratushouse, so he asked to take Instagram out of posting. Config `instagram_off`
+(Settings > "📷 Post to Instagram" switches it, route `/api/instagram` {on}). While it is off:
+`all_platforms()` / `auto_platforms()` leave Instagram out, so new cards, the Caption Writer's picks,
+approvals, Auto-approve, `/api/set-caption` hand-offs and made videos can only carry YouTube and TikTok;
+`drop_instagram()` (every background round) takes it off cards that haven't posted, and a card that was
+going ONLY to Instagram goes back to Your Desk with no places picked; the connection watcher skips it and
+its alert is closed. Turning it back on gives new cards Instagram again; cards already waiting keep
+their places.
+
 ## What it needs
 
 - macOS with Apple's Python 3.9+ (`/usr/bin/python3`). No other packages.
