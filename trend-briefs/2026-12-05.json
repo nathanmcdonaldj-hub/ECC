@@ -1,0 +1,64 @@
+{
+  "report": 14,
+  "date": "2026-12-05",
+  "generated_at": "2026-12-06T02:51:50Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "No news idea: tonight's biggest story is a war claim (Iran says 5 tankers exploded near Hormuz) reported by only one live blog so far. Too risky until confirmed.",
+    "Keep #3 fair: both sides get a real point. If it turns into 'men are lazy' or 'women nag', the apps cut reach.",
+    "Picks rotate: the last 5 picks were debates, fitness, anti-aging, dogs and controversial, so tonight's pick is funny."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Funny + Business",
+      "title": "\"Every business owner in December when…\"",
+      "length": "7-9 s",
+      "why": "'Every [role] when…' format, 14x usual views across 13 accounts (Volume, Culture and creative, Dec 5), up from 10x on Dec 2.",
+      "hook": "On screen: \"Every business owner in December when family says 'you must be rich now':\"",
+      "caption": "Tag the owner who felt this 😂 #smallbusiness #entrepreneur #businessowner #relatable",
+      "sound": "Cheerful holiday library track, then a record scratch. Safe everywhere.",
+      "post_time": "Tue Dec 8, 12-1 PM Phoenix. Owners scroll at lunch; holiday parties start this week.",
+      "build_plan": [
+        "AI visuals: faceless person at a festive dinner table forcing a smile, 3 s.",
+        "Cut under the table: phone shows payroll and a low bank balance, 3 s.",
+        "AI voice whispers: \"Yeah… rich.\" Text: \"🫠\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Anti-aging",
+      "title": "\"5 things I quit after 40 (list in caption)\"",
+      "length": "6-8 s",
+      "why": "Hook-on-screen, list-in-caption format, 13x usual views across 10 accounts (Volume, Health and wellness, Dec 4).",
+      "hook": "On screen: \"5 things I quit after 40 that made me look younger (list in caption)\"",
+      "caption": "1. Sleeping in makeup 2. No sunscreen in winter 3. Scrolling in bed 4. Coffee after noon 5. Forgetting water. Which one are you guilty of? 👇 #antiaging #over40 #skincare #healthyaging",
+      "sound": "Soft acoustic library track. Safe everywhere.",
+      "post_time": "Wed Dec 9, 7-9 AM Phoenix. Morning wellness scroll, lists get saved.",
+      "build_plan": [
+        "AI visuals: faceless woman in her 40s sipping tea by a sunny window, from behind, 6 s.",
+        "Only the hook text on screen, big and centered.",
+        "No voice; the caption carries the 5 general habits, no promises."
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Controversial (feminism)",
+      "title": "\"Unpopular opinion: 50/50 chores doesn't work\"",
+      "length": "20-25 s",
+      "why": "Contrarian-verdict format, 15x usual views across 8 accounts (Volume, Culture and creative, Dec 5). Holiday hosting reignites the chore fight.",
+      "hook": "Host 1: \"Unpopular opinion: splitting chores 50/50 ruins relationships.\"",
+      "caption": "50/50 or split by strengths? Pick a side 👇 #relationships #debate #podcast #marriage #hottake",
+      "sound": "Two AI voices plus a low library beat. Safe everywhere.",
+      "post_time": "Sun Dec 6, 6-8 PM Phoenix. Couples home together Sunday night.",
+      "build_plan": [
+        "AI visuals: the same two original hosts at mics, messy holiday kitchen behind them.",
+        "AI voices trade 4 lines. Host 2: \"Funny how the 'strengths' never include dishes.\"",
+        "Text: \"WHO'S RIGHT? ⚖️ 50/50 or 🧩 STRENGTHS.\""
+      ]
+    }
+  ]
+}
