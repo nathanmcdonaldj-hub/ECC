@@ -1,0 +1,65 @@
+{
+  "report": 15,
+  "special": "Avengers: Doomsday",
+  "date": "2026-12-05",
+  "generated_at": "2026-12-06T05:47:56Z",
+  "brief_url": "https://claude.ai/artifact/WdZmNaNUpJwJuCvAsgxD3Y",
+  "concerns": [
+    "Special report: Avengers: Doomsday opens Fri Dec 18, 2026 (12 days).",
+    "Original look only: made-up characters, suits and voices. No voice that sounds like Robert Downey Jr. or any cast member; apps remove fake celebrity voices.",
+    "#avengersdoomsday will be flooded Dec 17-19, so post #1 early. Stay spoiler-free: spoiler posts after Dec 18 get reported and buried."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Funny",
+      "title": "\"___ will return\": the Stratus House chair reveal",
+      "length": "10-12 s",
+      "why": "'X will return in Avengers: Doomsday' meme, from the cast-reveal livestream that drew 36M+ views on X in a day; it comes back with every trailer.",
+      "hook": "On screen: a single director's chair under a spotlight. \"Coming back for Doomsday…\"",
+      "caption": "Some things are coming back for Doomsday. Some are not 😂 Which chair is yours? #avengersdoomsday #marvel #funny #relatable",
+      "sound": "Dramatic epic trailer track from the app's library. Safe everywhere.",
+      "post_time": "Mon Dec 7, 6-8 PM Phoenix. Before the hashtag gets flooded.",
+      "build_plan": [
+        "AI visuals: 4 director's chairs in a dark warehouse, slow push-in on each, 2.5 s per chair.",
+        "Chair-back names added in the editor: \"Your gym motivation: will return in January\", \"Your ex's apology: will NOT return\", dog's chair: \"Your sandwich: will NOT return\".",
+        "Deep AI trailer voice reads each. Last chair: \"Stratus House will return… every day. Follow.\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Podcasts & Debates",
+      "title": "\"Hero to villain: genius or cash grab?\"",
+      "length": "20-25 s",
+      "why": "Robert Downey Jr., Iron Man for 11 years, now plays Doctor Doom. Final trailer hit 563M views in 24 h on Nov 23, a Disney record.",
+      "hook": "Host 1: \"Iron Man playing the villain is the best move Marvel ever made.\"",
+      "caption": "Hero to villain: genius or cash grab? Pick a side before Friday 👇 #avengersdoomsday #marvel #debate #podcast #hottake",
+      "sound": "Two AI voices plus a low library beat. Safe everywhere.",
+      "post_time": "Thu Dec 17, 6-8 PM Phoenix. Early-showing night, fans most fired up.",
+      "build_plan": [
+        "AI visuals: your two original hosts at mics, green-and-gold \"DOOMSDAY DEBATE\" sign behind them.",
+        "AI voices trade 4 lines. Host 2: \"563 million views says it's working. Doesn't mean it's good.\"",
+        "Text: \"GENIUS 🧠 or CASH GRAB 💰? Comment.\""
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Business",
+      "title": "\"How to get 563 million views: Marvel's lesson\"",
+      "length": "15-20 s",
+      "why": "Most-viewed Disney trailer ever: 563M in 24 h, beating the earlier Doomsday trailer (503M) and Deadpool & Wolverine (365M).",
+      "hook": "On screen: \"563 million views in 24 hours. Here's the business lesson.\"",
+      "caption": "Marvel didn't invent something new. They brought back what fans loved. Save this 💼 #smallbusiness #marketing #avengersdoomsday #entrepreneur",
+      "sound": "AI voice over an epic library track. Safe everywhere.",
+      "post_time": "Fri Dec 18, 11 AM-1 PM Phoenix. Opening day, lunch scroll.",
+      "build_plan": [
+        "AI visuals: a view counter racing to 563,000,000 over a dark theater screen, 3 s.",
+        "3 gold-on-navy cards: \"Bring back your best seller\", \"Give it a new twist\", \"Tease it before you launch\".",
+        "AI voice: \"Your customers already told you what they want.\""
+      ]
+    }
+  ]
+}
