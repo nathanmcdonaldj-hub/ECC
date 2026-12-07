@@ -1,64 +1,63 @@
 {
-  "report": 15,
-  "special": "Avengers: Doomsday",
-  "date": "2026-12-05",
-  "generated_at": "2026-12-06T05:47:56Z",
-  "brief_url": "https://claude.ai/artifact/WdZmNaNUpJwJuCvAsgxD3Y",
+  "report": 16,
+  "date": "2026-12-06",
+  "generated_at": "2026-12-07T02:51:55Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "Special report: Avengers: Doomsday opens Fri Dec 18, 2026 (12 days).",
-    "Original look only: made-up characters, suits and voices. No voice that sounds like Robert Downey Jr. or any cast member; apps remove fake celebrity voices.",
-    "#avengersdoomsday will be flooded Dec 17-19, so post #1 early. Stay spoiler-free: spoiler posts after Dec 18 get reported and buried."
+    "Science claims on #1 stay simple and general. No made-up study numbers.",
+    "No news idea: tonight's search only found headline roundups, nothing single to confirm and build on.",
+    "Picks rotate: the last 5 picks were fitness, anti-aging, dogs, controversial and funny, so tonight's pick is success."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Funny",
-      "title": "\"___ will return\": the Stratus House chair reveal",
-      "length": "10-12 s",
-      "why": "'X will return in Avengers: Doomsday' meme, from the cast-reveal livestream that drew 36M+ views on X in a day; it comes back with every trailer.",
-      "hook": "On screen: a single director's chair under a spotlight. \"Coming back for Doomsday…\"",
-      "caption": "Some things are coming back for Doomsday. Some are not 😂 Which chair is yours? #avengersdoomsday #marvel #funny #relatable",
-      "sound": "Dramatic epic trailer track from the app's library. Safe everywhere.",
-      "post_time": "Mon Dec 7, 6-8 PM Phoenix. Before the hashtag gets flooded.",
+      "niche": "Success",
+      "title": "\"How to stop procrastinating (psychology)\"",
+      "length": "15-20 s",
+      "why": "Name-the-scientific-field format, 33x usual views across 6 accounts (Volume, Productivity and self-improvement, Dec 6).",
+      "hook": "On screen: \"How to stop procrastinating (psychology)\"",
+      "caption": "Try it right now: 2 minutes, that's it. Did you keep going? 👇 #productivity #success #mindset #discipline",
+      "sound": "Calm, focused lo-fi library track. Safe everywhere.",
+      "post_time": "Mon Dec 7, 6-8 AM Phoenix. Monday morning reset.",
       "build_plan": [
-        "AI visuals: 4 director's chairs in a dark warehouse, slow push-in on each, 2.5 s per chair.",
-        "Chair-back names added in the editor: \"Your gym motivation: will return in January\", \"Your ex's apology: will NOT return\", dog's chair: \"Your sandwich: will NOT return\".",
-        "Deep AI trailer voice reads each. Last chair: \"Stratus House will return… every day. Follow.\""
+        "AI visuals: faceless person on a couch staring at a laptop, a 2:00 timer appears and they start typing, 6 s.",
+        "Text: \"Rule: only 2 minutes.\" / \"Starting is the hard part.\" / \"You won't stop at 2.\"",
+        "AI voice: \"Set the timer. Right now.\""
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Podcasts & Debates",
-      "title": "\"Hero to villain: genius or cash grab?\"",
-      "length": "20-25 s",
-      "why": "Robert Downey Jr., Iron Man for 11 years, now plays Doctor Doom. Final trailer hit 563M views in 24 h on Nov 23, a Disney record.",
-      "hook": "Host 1: \"Iron Man playing the villain is the best move Marvel ever made.\"",
-      "caption": "Hero to villain: genius or cash grab? Pick a side before Friday 👇 #avengersdoomsday #marvel #debate #podcast #hottake",
-      "sound": "Two AI voices plus a low library beat. Safe everywhere.",
-      "post_time": "Thu Dec 17, 6-8 PM Phoenix. Early-showing night, fans most fired up.",
+      "niche": "Dogs",
+      "title": "\"This saved my Christmas tree from my dog\"",
+      "length": "8-10 s",
+      "why": "Wordless-hack-demo format, 35x usual views across 12 accounts (Volume, Family and pets, Dec 5). Biggest multiplier tonight.",
+      "hook": "On screen: \"This saved my Christmas tree from my dog:\"",
+      "caption": "Bottom third of the tree = nothing breakable. Tag a dog parent who needs this 🎄 #dogsoftiktok #doghacks #christmastree #dogmom",
+      "sound": "Soft holiday library track. Safe everywhere.",
+      "post_time": "Wed Dec 9, 5-7 PM Phoenix. Trees are up; dog parents scroll after work.",
       "build_plan": [
-        "AI visuals: your two original hosts at mics, green-and-gold \"DOOMSDAY DEBATE\" sign behind them.",
-        "AI voices trade 4 lines. Host 2: \"563 million views says it's working. Doesn't mean it's good.\"",
-        "Text: \"GENIUS 🧠 or CASH GRAB 💰? Comment.\""
+        "AI visuals: curious dog nose-to-nose with a tree, hands hang felt and wooden ornaments only on low branches, 5 s.",
+        "Dog sniffs a felt ornament, loses interest, flops on its bed, 3 s.",
+        "End text: \"Bottom third = soft ornaments only 🐾\". No voice."
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Business",
-      "title": "\"How to get 563 million views: Marvel's lesson\"",
-      "length": "15-20 s",
-      "why": "Most-viewed Disney trailer ever: 563M in 24 h, beating the earlier Doomsday trailer (503M) and Deadpool & Wolverine (365M).",
-      "hook": "On screen: \"563 million views in 24 hours. Here's the business lesson.\"",
-      "caption": "Marvel didn't invent something new. They brought back what fans loved. Save this 💼 #smallbusiness #marketing #avengersdoomsday #entrepreneur",
-      "sound": "AI voice over an epic library track. Safe everywhere.",
-      "post_time": "Fri Dec 18, 11 AM-1 PM Phoenix. Opening day, lunch scroll.",
+      "niche": "Controversial (religion)",
+      "title": "\"Working Sundays: hustle or a sin?\"",
+      "length": "20-25 s",
+      "why": "Coin-a-named-concept format, 8x usual views across 12 accounts (Volume, Business and marketing, Dec 5). Faith vs hustle splits people.",
+      "hook": "Host 1: \"If you work Sundays, you're not hustling. You're burning out.\"",
+      "caption": "Do you work on Sundays? Rest or grind, pick one 👇 #faith #hustle #debate #podcast #entrepreneur",
+      "sound": "Two AI voices plus a low library beat. Safe everywhere.",
+      "post_time": "Sun Dec 13, 3-5 PM Phoenix. Asked on the day people live it.",
       "build_plan": [
-        "AI visuals: a view counter racing to 563,000,000 over a dark theater screen, 3 s.",
-        "3 gold-on-navy cards: \"Bring back your best seller\", \"Give it a new twist\", \"Tease it before you launch\".",
-        "AI voice: \"Your customers already told you what they want.\""
+        "AI visuals: your two original hosts at mics, split background: quiet church vs busy office at night.",
+        "AI voices trade 4 lines. Host 2: \"Rest is for people who already made it.\"",
+        "Text: \"WHO'S RIGHT? 🙏 REST or 💼 GRIND.\""
       ]
     }
   ]
