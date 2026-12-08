@@ -1,63 +1,63 @@
 {
-  "report": 16,
-  "date": "2026-12-06",
-  "generated_at": "2026-12-07T02:51:55Z",
+  "report": 17,
+  "date": "2026-12-07",
+  "generated_at": "2026-12-08T02:51:59Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "Science claims on #1 stay simple and general. No made-up study numbers.",
-    "No news idea: tonight's search only found headline roundups, nothing single to confirm and build on.",
-    "Picks rotate: the last 5 picks were fitness, anti-aging, dogs, controversial and funny, so tonight's pick is success."
+    "Keep #2 fair: speak to both partners. 'Men are lazy' or 'women are needy' gets reported and cut.",
+    "Health claims on #3 stay general. No 'reverse aging' promises.",
+    "Big trends are cooling: 'My moon, my man' is down 44% this week. Go with formats, not old sounds."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Success",
-      "title": "\"How to stop procrastinating (psychology)\"",
-      "length": "15-20 s",
-      "why": "Name-the-scientific-field format, 33x usual views across 6 accounts (Volume, Productivity and self-improvement, Dec 6).",
-      "hook": "On screen: \"How to stop procrastinating (psychology)\"",
-      "caption": "Try it right now: 2 minutes, that's it. Did you keep going? 👇 #productivity #success #mindset #discipline",
-      "sound": "Calm, focused lo-fi library track. Safe everywhere.",
-      "post_time": "Mon Dec 7, 6-8 AM Phoenix. Monday morning reset.",
+      "niche": "Fitness",
+      "title": "\"Gym vs home: same 20 minutes, side by side\"",
+      "length": "10-12 s",
+      "why": "Two-versions-side-by-side format, 17x usual views across 8 accounts (Volume, Fitness, Dec 6).",
+      "hook": "On screen: \"GYM vs HOME. Same 20 minutes.\"",
+      "caption": "Gym or home: which actually gets it done in December? 👇 #fitness #homeworkout #gymlife #noexcuses",
+      "sound": "Upbeat library beat. Safe everywhere.",
+      "post_time": "Tue Dec 8, 5-7 AM Phoenix. People deciding whether to drive to the gym.",
       "build_plan": [
-        "AI visuals: faceless person on a couch staring at a laptop, a 2:00 timer appears and they start typing, 6 s.",
-        "Text: \"Rule: only 2 minutes.\" / \"Starting is the hard part.\" / \"You won't stop at 2.\"",
-        "AI voice: \"Set the timer. Right now.\""
+        "AI visuals: split screen, two faceless athletes labeled GYM and HOME, timer on both, 8 s.",
+        "Gym side: traffic, full parking lot, line at the squat rack. Home side: 4 moves back to back.",
+        "Text at 20:00: \"Home: done ✅ Gym: still parking 🚗\". AI voice: \"No excuses in December.\""
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Dogs",
-      "title": "\"This saved my Christmas tree from my dog\"",
-      "length": "8-10 s",
-      "why": "Wordless-hack-demo format, 35x usual views across 12 accounts (Volume, Family and pets, Dec 5). Biggest multiplier tonight.",
-      "hook": "On screen: \"This saved my Christmas tree from my dog:\"",
-      "caption": "Bottom third of the tree = nothing breakable. Tag a dog parent who needs this 🎄 #dogsoftiktok #doghacks #christmastree #dogmom",
-      "sound": "Soft holiday library track. Safe everywhere.",
-      "post_time": "Wed Dec 9, 5-7 PM Phoenix. Trees are up; dog parents scroll after work.",
+      "niche": "Controversial (feminism)",
+      "title": "\"If your partner never plans the date…\"",
+      "length": "15-20 s",
+      "why": "Speak-to-both-sides format, 46x usual views across 9 accounts (Volume, Relationships and dating, Dec 7). Biggest number tonight.",
+      "hook": "Host 1: \"If your partner never plans the date, send them this.\"",
+      "caption": "Who should plan date night? Send this to your partner 👀 #relationships #datenight #debate #podcast #couples",
+      "sound": "Two AI voices plus a low library beat. Safe everywhere.",
+      "post_time": "Fri Dec 11, 5-7 PM Phoenix. Couples plan the weekend.",
       "build_plan": [
-        "AI visuals: curious dog nose-to-nose with a tree, hands hang felt and wooden ornaments only on low branches, 5 s.",
-        "Dog sniffs a felt ornament, loses interest, flops on its bed, 3 s.",
-        "End text: \"Bottom third = soft ornaments only 🐾\". No voice."
+        "AI visuals: your two original hosts at mics, calendar with an empty Saturday behind them.",
+        "AI voices trade 4 lines. Host 2: \"Tradition is cute. Equal effort is cuter.\"",
+        "Text: \"WHO PLANS? 👨 HIM · 👩 HER · 🤝 TAKE TURNS\""
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Controversial (religion)",
-      "title": "\"Working Sundays: hustle or a sin?\"",
-      "length": "20-25 s",
-      "why": "Coin-a-named-concept format, 8x usual views across 12 accounts (Volume, Business and marketing, Dec 5). Faith vs hustle splits people.",
-      "hook": "Host 1: \"If you work Sundays, you're not hustling. You're burning out.\"",
-      "caption": "Do you work on Sundays? Rest or grind, pick one 👇 #faith #hustle #debate #podcast #entrepreneur",
-      "sound": "Two AI voices plus a low library beat. Safe everywhere.",
-      "post_time": "Sun Dec 13, 3-5 PM Phoenix. Asked on the day people live it.",
+      "niche": "Anti-aging",
+      "title": "\"Want to look younger in 2027? Start in your 40s\"",
+      "length": "12-15 s",
+      "why": "Exact-age-or-year hook format, 23x usual views across 8 accounts (Volume, Health and wellness, Dec 7).",
+      "hook": "On screen: \"In your 40s and want to look younger in 2027? Start these 3 now.\"",
+      "caption": "In your 40s? Start these 3 before 2027 👇 Which one do you skip? #antiaging #over40 #skincare #healthyhabits",
+      "sound": "Soft, hopeful library track. Safe everywhere.",
+      "post_time": "Thu Dec 10, 7-9 AM Phoenix. Morning wellness scroll.",
       "build_plan": [
-        "AI visuals: your two original hosts at mics, split background: quiet church vs busy office at night.",
-        "AI voices trade 4 lines. Host 2: \"Rest is for people who already made it.\"",
-        "Text: \"WHO'S RIGHT? 🙏 REST or 💼 GRIND.\""
+        "AI visuals: faceless person in their 40s at a sunlit bathroom mirror, from behind, 3 s.",
+        "3 cards: \"Sunscreen every morning\", \"Lights out by 10:30\", \"Water before coffee\".",
+        "AI voice: \"2027 you is watching.\""
       ]
     }
   ]
