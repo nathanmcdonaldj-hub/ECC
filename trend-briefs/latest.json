@@ -1,63 +1,63 @@
 {
-  "report": 17,
-  "date": "2026-12-07",
-  "generated_at": "2026-12-08T02:51:59Z",
+  "report": 18,
+  "date": "2026-12-08",
+  "generated_at": "2026-12-09T02:51:42Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "Keep #2 fair: speak to both partners. 'Men are lazy' or 'women are needy' gets reported and cut.",
-    "Health claims on #3 stay general. No 'reverse aging' promises.",
-    "Big trends are cooling: 'My moon, my man' is down 44% this week. Go with formats, not old sounds."
+    "#1 must read as a skit: AI voices and a made-up business. No real company names or phone numbers.",
+    "No news idea: tonight's search only found headline roundups, nothing single to confirm.",
+    "Picks rotate: the last 5 picks were dogs, controversial, funny, success and fitness, so tonight's pick is business."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Fitness",
-      "title": "\"Gym vs home: same 20 minutes, side by side\"",
-      "length": "10-12 s",
-      "why": "Two-versions-side-by-side format, 17x usual views across 8 accounts (Volume, Fitness, Dec 6).",
-      "hook": "On screen: \"GYM vs HOME. Same 20 minutes.\"",
-      "caption": "Gym or home: which actually gets it done in December? 👇 #fitness #homeworkout #gymlife #noexcuses",
-      "sound": "Upbeat library beat. Safe everywhere.",
-      "post_time": "Tue Dec 8, 5-7 AM Phoenix. People deciding whether to drive to the gym.",
+      "niche": "Business",
+      "title": "\"POV: cold-calling with no script in December\"",
+      "length": "15-20 s",
+      "why": "Unscripted-sales-call format, 22x usual views across 8 accounts (Volume, Business and marketing, Dec 7), up from 14x on Dec 5.",
+      "hook": "On screen: \"POV: calling businesses with no script in December:\"",
+      "caption": "Worst opener ever… and it worked 😂 Would you take this call? #sales #smallbusiness #coldcalling #entrepreneur",
+      "sound": "Two AI voices plus a light holiday library beat. Safe everywhere.",
+      "post_time": "Wed Dec 9, 11 AM-1 PM Phoenix. Midweek lunch scroll.",
       "build_plan": [
-        "AI visuals: split screen, two faceless athletes labeled GYM and HOME, timer on both, 8 s.",
-        "Gym side: traffic, full parking lot, line at the squat rack. Home side: 4 moves back to back.",
-        "Text at 20:00: \"Home: done ✅ Gym: still parking 🚗\". AI voice: \"No excuses in December.\""
+        "AI visuals: faceless hand holding a phone at a desk with a small Christmas tree, then a call screen, 4 s.",
+        "Two AI voices: \"I know it's Christmas, but your website looks like it's from 2009.\" Pause. Owner laughs: \"Okay… you've got 2 minutes.\"",
+        "End text: \"Booked ✅ Honesty sells.\" Made-up business name only."
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Controversial (feminism)",
-      "title": "\"If your partner never plans the date…\"",
-      "length": "15-20 s",
-      "why": "Speak-to-both-sides format, 46x usual views across 9 accounts (Volume, Relationships and dating, Dec 7). Biggest number tonight.",
-      "hook": "Host 1: \"If your partner never plans the date, send them this.\"",
-      "caption": "Who should plan date night? Send this to your partner 👀 #relationships #datenight #debate #podcast #couples",
-      "sound": "Two AI voices plus a low library beat. Safe everywhere.",
-      "post_time": "Fri Dec 11, 5-7 PM Phoenix. Couples plan the weekend.",
+      "niche": "Funny + Fitness",
+      "title": "\"What life looks like when you marry a gym person\"",
+      "length": "10-12 s",
+      "why": "Hobby-joke-about-your-spouse format, 25x usual views across 6 accounts (Volume, Culture and creative, Dec 8). Calisthenics challenge rising (184, +90%).",
+      "hook": "On screen: \"What life looks like when you marry a gym person:\"",
+      "caption": "Tag the gym rat you live with 😂 #gymhumor #fitcouple #gymlife #funny",
+      "sound": "Goofy holiday library track. Safe everywhere.",
+      "post_time": "Thu Dec 10, 6-8 PM Phoenix. Couples home together, tagging each other.",
       "build_plan": [
-        "AI visuals: your two original hosts at mics, calendar with an empty Saturday behind them.",
-        "AI voices trade 4 lines. Host 2: \"Tradition is cute. Equal effort is cuter.\"",
-        "Text: \"WHO PLANS? 👨 HIM · 👩 HER · 🤝 TAKE TURNS\""
+        "AI visuals: 4 faceless shots, 2 s each: fridge full of chicken, protein tub in the cookie jar, Christmas card mid-pushup, dumbbell under the tree.",
+        "Labels: \"Meal prep, day 1 of 365\", \"Cookies? Never heard of her\", \"Our Christmas card\".",
+        "AI voice: \"Send this to your gym rat.\""
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Anti-aging",
-      "title": "\"Want to look younger in 2027? Start in your 40s\"",
-      "length": "12-15 s",
-      "why": "Exact-age-or-year hook format, 23x usual views across 8 accounts (Volume, Health and wellness, Dec 7).",
-      "hook": "On screen: \"In your 40s and want to look younger in 2027? Start these 3 now.\"",
-      "caption": "In your 40s? Start these 3 before 2027 👇 Which one do you skip? #antiaging #over40 #skincare #healthyhabits",
-      "sound": "Soft, hopeful library track. Safe everywhere.",
-      "post_time": "Thu Dec 10, 7-9 AM Phoenix. Morning wellness scroll.",
+      "niche": "Dogs",
+      "title": "\"Why I put my dog's blanket in the dryer every night\"",
+      "length": "8-10 s",
+      "why": "Odd-action-reason-at-the-end format, 19x usual views across 9 accounts (Volume, Family and pets, Dec 7).",
+      "hook": "On screen: \"Every night at 9 PM, this goes in the dryer…\"",
+      "caption": "10 minutes in the dryer = the happiest dog on the block 🐾 Do you spoil yours like this? #dogsoftiktok #doglife #dogmom #winterhacks",
+      "sound": "Soft, cozy library track. Safe everywhere.",
+      "post_time": "Fri Dec 11, 8-10 PM Phoenix. Bedtime scroll.",
       "build_plan": [
-        "AI visuals: faceless person in their 40s at a sunlit bathroom mirror, from behind, 3 s.",
-        "3 cards: \"Sunscreen every morning\", \"Lights out by 10:30\", \"Water before coffee\".",
-        "AI voice: \"2027 you is watching.\""
+        "AI visuals: hand puts a fleece blanket in a dryer, timer at 10 min, 3 s.",
+        "Warm blanket spread on the dog bed; sleepy dog curls up with a sigh, 5 s.",
+        "End text: \"Warm bed. Happy dog. 🐾\" No voice."
       ]
     }
   ]

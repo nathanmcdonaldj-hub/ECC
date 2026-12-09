@@ -1,0 +1,64 @@
+{
+  "report": 18,
+  "date": "2026-12-08",
+  "generated_at": "2026-12-09T02:51:42Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "#1 must read as a skit: AI voices and a made-up business. No real company names or phone numbers.",
+    "No news idea: tonight's search only found headline roundups, nothing single to confirm.",
+    "Picks rotate: the last 5 picks were dogs, controversial, funny, success and fitness, so tonight's pick is business."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Business",
+      "title": "\"POV: cold-calling with no script in December\"",
+      "length": "15-20 s",
+      "why": "Unscripted-sales-call format, 22x usual views across 8 accounts (Volume, Business and marketing, Dec 7), up from 14x on Dec 5.",
+      "hook": "On screen: \"POV: calling businesses with no script in December:\"",
+      "caption": "Worst opener ever… and it worked 😂 Would you take this call? #sales #smallbusiness #coldcalling #entrepreneur",
+      "sound": "Two AI voices plus a light holiday library beat. Safe everywhere.",
+      "post_time": "Wed Dec 9, 11 AM-1 PM Phoenix. Midweek lunch scroll.",
+      "build_plan": [
+        "AI visuals: faceless hand holding a phone at a desk with a small Christmas tree, then a call screen, 4 s.",
+        "Two AI voices: \"I know it's Christmas, but your website looks like it's from 2009.\" Pause. Owner laughs: \"Okay… you've got 2 minutes.\"",
+        "End text: \"Booked ✅ Honesty sells.\" Made-up business name only."
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Funny + Fitness",
+      "title": "\"What life looks like when you marry a gym person\"",
+      "length": "10-12 s",
+      "why": "Hobby-joke-about-your-spouse format, 25x usual views across 6 accounts (Volume, Culture and creative, Dec 8). Calisthenics challenge rising (184, +90%).",
+      "hook": "On screen: \"What life looks like when you marry a gym person:\"",
+      "caption": "Tag the gym rat you live with 😂 #gymhumor #fitcouple #gymlife #funny",
+      "sound": "Goofy holiday library track. Safe everywhere.",
+      "post_time": "Thu Dec 10, 6-8 PM Phoenix. Couples home together, tagging each other.",
+      "build_plan": [
+        "AI visuals: 4 faceless shots, 2 s each: fridge full of chicken, protein tub in the cookie jar, Christmas card mid-pushup, dumbbell under the tree.",
+        "Labels: \"Meal prep, day 1 of 365\", \"Cookies? Never heard of her\", \"Our Christmas card\".",
+        "AI voice: \"Send this to your gym rat.\""
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Dogs",
+      "title": "\"Why I put my dog's blanket in the dryer every night\"",
+      "length": "8-10 s",
+      "why": "Odd-action-reason-at-the-end format, 19x usual views across 9 accounts (Volume, Family and pets, Dec 7).",
+      "hook": "On screen: \"Every night at 9 PM, this goes in the dryer…\"",
+      "caption": "10 minutes in the dryer = the happiest dog on the block 🐾 Do you spoil yours like this? #dogsoftiktok #doglife #dogmom #winterhacks",
+      "sound": "Soft, cozy library track. Safe everywhere.",
+      "post_time": "Fri Dec 11, 8-10 PM Phoenix. Bedtime scroll.",
+      "build_plan": [
+        "AI visuals: hand puts a fleece blanket in a dryer, timer at 10 min, 3 s.",
+        "Warm blanket spread on the dog bed; sleepy dog curls up with a sigh, 5 s.",
+        "End text: \"Warm bed. Happy dog. 🐾\" No voice."
+      ]
+    }
+  ]
+}
