@@ -1,0 +1,64 @@
+{
+  "report": 19,
+  "date": "2026-12-09",
+  "generated_at": "2026-12-10T02:52:04Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "No celebrity voice on #1: the debate took off after A$AP Rocky argued on a TikTok Live. Your hosts discuss the question, not him. No look-alike or sound-alike.",
+    "Keep #1 fair: one host per side, both with a real point. 'Men are useless' or 'women just want money' gets reported and buried.",
+    "Health claims on #2 stay general. No 'erase wrinkles' promises."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Controversial (feminism)",
+      "title": "\"Are men useless in relationships now?\"",
+      "length": "20-25 s",
+      "why": "News Dec 8: A$AP Rocky pushed back on a TikTok Live panel debating whether men are 'useless' to women (Hip Hop Wired via The Box Houston, Dec 9). Speak-to-both-sides format gets 46x (Volume, Dec 7).",
+      "hook": "Host 1: \"Be honest. Do women even need men anymore?\"",
+      "caption": "Are men useless in relationships now? Be honest 👇 #relationships #debate #podcast #datingadvice #hottake",
+      "sound": "Two AI voices plus a low library beat. Safe everywhere.",
+      "post_time": "Thu Dec 10, 6-8 PM Phoenix. The news is 2 days old and still argued about.",
+      "build_plan": [
+        "AI visuals: your two original hosts at mics, a glowing \"HOT TOPIC\" sign behind them.",
+        "AI voices trade 4 lines. Host 2: \"If love is a transaction, nobody wins.\"",
+        "Text: \"USEFUL 💪 or USELESS 🤷? Comment and send it.\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Anti-aging",
+      "title": "\"Why your face looks older in winter (explained in caption)\"",
+      "length": "6-8 s",
+      "why": "Silent-loop, explanation-in-caption format, 35x usual views across 7 accounts (Volume, Health and wellness, Dec 9).",
+      "hook": "On screen: \"Your face looks older in winter. Here's why 👇\"",
+      "caption": "1. Dry indoor air pulls moisture from skin. 2. Hot showers strip natural oils. 3. You drink less water when it's cold. Fix: humidifier, warm (not hot) showers, water first. Save it ❄️ #antiaging #winterskin #skincare #healthyaging",
+      "sound": "Soft, calm library track. Safe everywhere.",
+      "post_time": "Fri Dec 11, 7-9 AM Phoenix. Morning scroll, when skin feels driest.",
+      "build_plan": [
+        "AI visuals: 4 s seamless loop of frost spreading across a window at sunrise.",
+        "Only the headline on screen, big and centered.",
+        "No voice; caption carries the 3 reasons and general fixes."
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Success",
+      "title": "\"22 days left in 2026: do these 3 things\"",
+      "length": "12-15 s",
+      "why": "Pin-advice-to-a-dated-window format, 19x usual views across 13 accounts (Volume, Faith and spirituality, Dec 8). 'My 2026 exit song' trend started this week (63, new).",
+      "hook": "On screen: \"There are only 22 days left in 2026. Do these 3 things.\"",
+      "caption": "22 days. Which one are you doing first? 👇 #success #mindset #goals2027 #discipline",
+      "sound": "Driving motivational library track. Safe everywhere.",
+      "post_time": "Thu Dec 10, 6-8 AM Phoenix. '22 days' only works on Dec 10.",
+      "build_plan": [
+        "AI visuals: calendar flips to Dec 10, then a gold \"22\" over navy, 3 s.",
+        "3 cards: \"Finish 1 thing you started\", \"Cut 1 habit now, not Jan 1\", \"Write your 2027 goal tonight\".",
+        "AI voice: \"Start 2027 ahead.\""
+      ]
+    }
+  ]
+}
