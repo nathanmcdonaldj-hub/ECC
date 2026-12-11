@@ -1,63 +1,63 @@
 {
-  "report": 19,
-  "date": "2026-12-09",
-  "generated_at": "2026-12-10T02:52:04Z",
+  "report": 20,
+  "date": "2026-12-10",
+  "generated_at": "2026-12-11T02:51:54Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "No celebrity voice on #1: the debate took off after A$AP Rocky argued on a TikTok Live. Your hosts discuss the question, not him. No look-alike or sound-alike.",
-    "Keep #1 fair: one host per side, both with a real point. 'Men are useless' or 'women just want money' gets reported and buried.",
-    "Health claims on #2 stay general. No 'erase wrinkles' promises."
+    "No political or news idea: searched both, nothing clearly trending that could be confirmed.",
+    "#3 is a December classic, not new. Bible facts are checked (Matthew 2, Luke 2). Question the scene, not anyone's faith.",
+    "AI dogs on #1: paws and jumping dogs often warp. Every frame gets checked."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Controversial (feminism)",
-      "title": "\"Are men useless in relationships now?\"",
-      "length": "20-25 s",
-      "why": "News Dec 8: A$AP Rocky pushed back on a TikTok Live panel debating whether men are 'useless' to women (Hip Hop Wired via The Box Houston, Dec 9). Speak-to-both-sides format gets 46x (Volume, Dec 7).",
-      "hook": "Host 1: \"Be honest. Do women even need men anymore?\"",
-      "caption": "Are men useless in relationships now? Be honest 👇 #relationships #debate #podcast #datingadvice #hottake",
-      "sound": "Two AI voices plus a low library beat. Safe everywhere.",
-      "post_time": "Thu Dec 10, 6-8 PM Phoenix. The news is 2 days old and still argued about.",
+      "niche": "Dogs",
+      "title": "\"This helped so much with my dog jumping on guests\"",
+      "length": "8-10 s",
+      "why": "Wordless-hack-demo format, 37x usual views across 12 accounts (Volume, Family and pets, Dec 9). Biggest number in his niches 3 nights running.",
+      "hook": "On screen: \"This helped so much with my dog jumping on holiday guests:\"",
+      "caption": "Doorbell = go to the mat. Took a week. Worth it 🐾 Tag someone with a jumper #dogsoftiktok #dogtraining #doghacks #holidayguests",
+      "sound": "Cheerful holiday library track. Safe everywhere.",
+      "post_time": "Sat Dec 12, 9-11 AM Phoenix. Weekend prep for holiday visitors.",
       "build_plan": [
-        "AI visuals: your two original hosts at mics, a glowing \"HOT TOPIC\" sign behind them.",
-        "AI voices trade 4 lines. Host 2: \"If love is a transaction, nobody wins.\"",
-        "Text: \"USEFUL 💪 or USELESS 🤷? Comment and send it.\""
+        "AI visuals: doorbell rings, excited dog runs, stops and sits on a round mat by the door, 4 s.",
+        "Hand drops a treat from a jar; guests with gifts walk in past the calm dog, 4 s.",
+        "Text: \"Doorbell = mat. Every time. 🐾\" No voice."
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Anti-aging",
-      "title": "\"Why your face looks older in winter (explained in caption)\"",
-      "length": "6-8 s",
-      "why": "Silent-loop, explanation-in-caption format, 35x usual views across 7 accounts (Volume, Health and wellness, Dec 9).",
-      "hook": "On screen: \"Your face looks older in winter. Here's why 👇\"",
-      "caption": "1. Dry indoor air pulls moisture from skin. 2. Hot showers strip natural oils. 3. You drink less water when it's cold. Fix: humidifier, warm (not hot) showers, water first. Save it ❄️ #antiaging #winterskin #skincare #healthyaging",
-      "sound": "Soft, calm library track. Safe everywhere.",
-      "post_time": "Fri Dec 11, 7-9 AM Phoenix. Morning scroll, when skin feels driest.",
+      "niche": "Fitness",
+      "title": "\"5 moves while the ham's in the oven\"",
+      "length": "10-12 s",
+      "why": "Rapid-cut exercise demos with reps format, 19x usual views across 11 accounts (Volume, Fitness, Dec 9), up from 13x on Dec 4.",
+      "hook": "On screen: \"5 moves to do while the ham's in the oven:\"",
+      "caption": "20 minutes, no gym, dinner earned 🍖 Save it for Christmas day #fitness #homeworkout #holidayfitness #christmas",
+      "sound": "Upbeat holiday workout library track. Safe everywhere.",
+      "post_time": "Mon Dec 14, 6-8 AM Phoenix. Holiday-week planning; saved for Christmas.",
       "build_plan": [
-        "AI visuals: 4 s seamless loop of frost spreading across a window at sunrise.",
-        "Only the headline on screen, big and centered.",
-        "No voice; caption carries the 3 reasons and general fixes."
+        "AI visuals: faceless person in a festive kitchen, 5 cuts of 1.5 s: counter push-ups, chair squats, calf raises, wall sit, plank.",
+        "Reps on screen: 15, 20, 30, 40 s, 30 s.",
+        "Oven timer dings. AI voice: \"Dinner's earned.\""
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Success",
-      "title": "\"22 days left in 2026: do these 3 things\"",
-      "length": "12-15 s",
-      "why": "Pin-advice-to-a-dated-window format, 19x usual views across 13 accounts (Volume, Faith and spirituality, Dec 8). 'My 2026 exit song' trend started this week (63, new).",
-      "hook": "On screen: \"There are only 22 days left in 2026. Do these 3 things.\"",
-      "caption": "22 days. Which one are you doing first? 👇 #success #mindset #goals2027 #discipline",
-      "sound": "Driving motivational library track. Safe everywhere.",
-      "post_time": "Thu Dec 10, 6-8 AM Phoenix. '22 days' only works on Dec 10.",
+      "niche": "Controversial (religion)",
+      "title": "\"Is your nativity scene wrong?\"",
+      "length": "20-25 s",
+      "why": "Every December: wise men (Matthew 2) and shepherds (Luke 2) come from two accounts. A reverend's 2024 TikTok on it hit 29K views and news coverage (Distractify); the debate returns yearly.",
+      "hook": "Host 1: \"Your nativity scene is probably wrong. Here's why.\"",
+      "caption": "Do the wise men belong in your nativity? Keep or move? 👇 #christmas #faith #nativity #debate #podcast",
+      "sound": "AI voices over a soft instrumental carol from the library. Safe everywhere.",
+      "post_time": "Sun Dec 13, 1-3 PM Phoenix. Families home after church, decorations up.",
       "build_plan": [
-        "AI visuals: calendar flips to Dec 10, then a gold \"22\" over navy, 3 s.",
-        "3 cards: \"Finish 1 thing you started\", \"Cut 1 habit now, not Jan 1\", \"Write your 2027 goal tonight\".",
-        "AI voice: \"Start 2027 ahead.\""
+        "AI visuals: your two original hosts at mics, a softly lit nativity set between them.",
+        "AI voices trade 4 lines. Host 2: \"It's not a photo. It's the whole story in one place.\"",
+        "Text: \"KEEP THE WISE MEN? ✅ or ❌ Comment.\""
       ]
     }
   ]
