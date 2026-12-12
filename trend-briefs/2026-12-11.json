@@ -1,0 +1,64 @@
+{
+  "report": 21,
+  "date": "2026-12-11",
+  "generated_at": "2026-12-12T02:52:43Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "No controversial idea: searched feminism, politics, news and religion; results were old or headline lists only.",
+    "No health claims with numbers on #1: general tips only (sunscreen, sleep, water).",
+    "Biggest trend \"Panem forever\" (268 creators) is a Hunger Games fan trend, off his niches. Skipped."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Anti-aging",
+      "title": "\"2027 is 3 weeks away. Do this for your face first.\"",
+      "length": "12-15 s",
+      "why": "Calendar-date advice format, 16x usual views across 12 accounts (Volume, Health and wellness, Dec 11), plus new \"Losing our baby faces together\" trend, 180 creators (Virlo, Dec 11).",
+      "hook": "On screen: \"2027 is 3 weeks away. Do this for your face before it.\"",
+      "caption": "4 habits, 3 weeks, before 2027 ✨ Which one do you skip? #antiaging #skincare #newyear #glowup",
+      "sound": "Soft, calm library track. Safe everywhere.",
+      "post_time": "Sun Dec 13, 7-9 PM Phoenix. Sunday-night week planning.",
+      "build_plan": [
+        "AI visuals: original AI face, side lit, slowly ages 25 to 45, 4 s.",
+        "4 cuts, 2 s each: morning sunscreen, glass of water, silk pillowcase, lights off by 11. Text names each.",
+        "Face rewinds to 25. AI voice: \"Start tonight. Thank me in 2027.\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Funny",
+      "title": "\"Every parent at 11:58 PM when they forgot the Elf\"",
+      "length": "8-10 s",
+      "why": "'Every [role] when...' format, 15x usual views across 12 accounts (Volume, Culture and creative, Dec 11); Elf on the Shelf trend up 194% (Virlo, Dec 11).",
+      "hook": "On screen: \"Every parent at 11:58 PM when they remember the elf hasn't moved:\"",
+      "caption": "23 nights to go and I'm already tired 😂 Tag the parent who forgets #elfontheshelf #parenting #christmas #momlife #dadlife",
+      "sound": "Dramatic action-movie style library track. Safe everywhere.",
+      "post_time": "Sat Dec 12, 8-10 PM Phoenix. Parents on phones right before elf time.",
+      "build_plan": [
+        "AI visuals: clock 11:58, phone lights up, parent shoots up in bed, 2 s.",
+        "Slow-mo sock sprint down the hall, slide into kitchen, elf set in the cereal box, 4 s.",
+        "Morning: kid gasps. Text: \"Nailed it. 23 nights to go.\""
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Success",
+      "title": "\"Things I'm not taking into 2027\"",
+      "length": "10-12 s",
+      "why": "'Things I don't buy' list format, 12x usual views across 10 accounts (Volume, Money, Dec 10), plus new \"My 2026 exit song\" trend, 62 creators (Virlo, Dec 11).",
+      "hook": "On screen: \"Things I'm not taking into 2027 as a 30-something building a business:\"",
+      "caption": "What are you leaving in 2026? 👇 #success #mindset #newyear2027 #discipline #entrepreneur",
+      "sound": "Slow, emotional piano library track. Safe everywhere.",
+      "post_time": "Tue Dec 15, 6-8 AM Phoenix. Early-morning weekly reset.",
+      "build_plan": [
+        "AI visuals: faceless person packing a suitcase at night; items tossed out, 6 s.",
+        "Text types in: \"Excuses. Waiting for Monday. People who only call when they need something. Scrolling till 2 AM.\"",
+        "Last item goes in: \"Taking: discipline.\" Stratus House end tag."
+      ]
+    }
+  ]
+}
