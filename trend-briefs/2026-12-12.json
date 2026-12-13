@@ -1,0 +1,64 @@
+{
+  "report": 22,
+  "date": "2026-12-12",
+  "generated_at": "2026-12-13T02:51:52Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "No political, news or religion idea: searched all three; only old stories or headline lists.",
+    "#2 continues the A$AP Rocky debate (Rolling Out, Dec 10), now about cooking and cleaning. Original AI hosts, no celebrity voice, no quotes put in his mouth.",
+    "#1 has the biggest number (25x) but only 6 accounts. Could swing either way."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Funny + Fitness",
+      "title": "\"What life looks like when you marry a gym guy\"",
+      "length": "10-12 s",
+      "why": "Hobby-joke-about-your-spouse format, 25x usual views across 6 accounts (Volume, Culture and creative, Dec 12). Funny not picked since Report #14.",
+      "hook": "On screen: \"What life looks like when you marry a gym guy:\"",
+      "caption": "Chicken and rice for Christmas dinner 😭 Tag the gym guy #gymhumor #couplehumor #fitness #christmas",
+      "sound": "Funny holiday library track. Safe everywhere.",
+      "post_time": "Sun Dec 13, 6-8 PM Phoenix. Couples scroll together Sunday night.",
+      "build_plan": [
+        "AI visuals, 4 cuts x 2 s: protein tubs in the spice rack, dumbbell gift under the tree, 6 meal-prep boxes, shaker in the wine-glass slot.",
+        "Last cut: Christmas plate of plain chicken, rice, broccoli. Deadpan AI voice: \"Merry Christmas, babe.\"",
+        "Text: \"Tag the gym guy 😭\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Podcasts & debates",
+      "title": "\"Should both of you cook and clean?\"",
+      "length": "20-25 s",
+      "why": "A$AP Rocky's TikTok Live 'useless' comments went viral Dec 8; coverage moved to cooking and cleaning (Rolling Out, Dec 10; IBTimes UK). New angle vs Report #19.",
+      "hook": "Host 1: \"If you both work full time, who's cooking dinner?\"",
+      "caption": "Both work full time. Who cooks? 👇 Wrong answers only #debate #relationships #podcast #marriage #dating",
+      "sound": "AI voices over a low instrumental library beat. Safe everywhere.",
+      "post_time": "Mon Dec 14, 7-9 PM Phoenix. After dinner, dishes in the sink.",
+      "build_plan": [
+        "AI visuals: two original hosts at mics, split screen, dishes piled behind each.",
+        "AI voices trade 4 lines, ending: \"Splitting the bills means splitting the dishes.\"",
+        "Text: \"50/50 HOUSEWORK? ✅ or ❌ Comment.\""
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Success",
+      "title": "\"Top 5 free skills to learn in 2027\"",
+      "length": "12-15 s",
+      "why": "Countdown-saves-best-for-last format, 25x usual views across 10 accounts (Volume, Money, Dec 11). New Year goal season.",
+      "hook": "On screen: \"Top 5 free skills to learn in 2027. Watch till the end for #1.\"",
+      "caption": "All 5 free. Which are you starting? 👇 #success #skills #newyear2027 #selfimprovement #entrepreneur",
+      "sound": "Upbeat countdown library track. Safe everywhere.",
+      "post_time": "Wed Dec 16, 6-8 AM Phoenix. Midweek goal planning.",
+      "build_plan": [
+        "AI visuals, 5 cuts x 2 s: typing, video editing, sales call headset, AI tools on screen, writing at night.",
+        "Text: \"5. Touch typing 4. Video editing 3. Selling 2. Using AI 1. Writing.\"",
+        "AI voice on #1: \"Writing. Every other skill gets easier when you can explain it.\" End tag."
+      ]
+    }
+  ]
+}
