@@ -1,0 +1,64 @@
+{
+  "report": 24,
+  "date": "2026-12-14",
+  "generated_at": "2026-12-15T02:51:58Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "No controversial idea: searched feminism, politics, news and religion; stories were from last year or undated.",
+    "#1's 41x comes from only 5 accounts. Biggest number tonight, small sample.",
+    "#2 is silent; the caption carries it. Keep the claim simple (skin repairs while you sleep), no percentages."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Fitness",
+      "title": "\"Your squat vs. a good squat\"",
+      "length": "8-10 s",
+      "why": "Two-versions-side-by-side format, 41x usual views across 5 accounts (Volume, Fitness, Dec 14), up from 30x Dec 11. Fitness not picked since Report #17.",
+      "hook": "On screen: \"Your squat vs. a good squat. Spot the 3 differences.\"",
+      "caption": "Which side are you? Be honest 👇 Save it for leg day #fitness #squat #gymtips #legday #formcheck",
+      "sound": "Upbeat gym library track. Safe everywhere.",
+      "post_time": "Wed Dec 16, 5-7 AM Phoenix. Early lifters scroll before training.",
+      "build_plan": [
+        "AI visuals: two faceless figures side by side, slow motion, 2 squats each; left \"Yours\" (knees cave, heels up), right \"Good\", 6 s.",
+        "Gold arrows on the right: \"Knees out,\" \"Heels down,\" \"Chest up.\"",
+        "AI voice: \"Fix these 3 and your legs finally grow.\" Text: \"Save this for leg day 🦵\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Anti-aging",
+      "title": "\"What your face does while you sleep\"",
+      "length": "6-8 s loop",
+      "why": "Silent-looping-visual format, 35x usual views across 7 accounts (Volume, Health and wellness, Dec 14), top on that page. \"Losing our baby faces\" still 185 creators (Virlo, Dec 14).",
+      "hook": "On screen: \"This is what your skin does while you sleep. (Read the caption.)\"",
+      "caption": "Your skin does its repair work while you sleep. Short nights = less repair time. The cheapest anti-aging move is going to bed. 🌙 #antiaging #skincare #beautysleep #sleep",
+      "sound": "Soft ambient sleep library track. Safe everywhere.",
+      "post_time": "Thu Dec 17, 9-10 PM Phoenix. People scroll in bed.",
+      "build_plan": [
+        "AI visuals: faceless profile on a pillow, dark room, gold light sweeping the cheek, clean loop, 6-8 s.",
+        "No voice. Small text: \"Lights off by 11.\"",
+        "Explanation lives in the caption."
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Success + Funny",
+      "title": "\"Every entrepreneur on Dec 31 reading their 2026 goals\"",
+      "length": "8-10 s",
+      "why": "'Every [role] when...' format, 15x usual views across 12 accounts (Volume, Culture and creative, Dec 14), steady all week.",
+      "hook": "On screen: \"Every entrepreneur on Dec 31 reading their 2026 goals:\"",
+      "caption": "How many of your 2026 goals did you hit? Be honest 😂👇 #entrepreneur #success #newyear #goals #relatable",
+      "sound": "Dramatic suspense library track. Safe everywhere.",
+      "post_time": "Fri Dec 18, 6-8 PM Phoenix. Friday-night year look-back.",
+      "build_plan": [
+        "AI visuals: desk lamp, notebook opens on \"2026 GOALS\" ($1M, 6-pack, 5 AM), slow zoom, 4 s.",
+        "Hand closes it; fresh notebook slides in: \"2027 GOALS,\" 3 s.",
+        "Deadpan AI voice: \"This is the year.\" Text: \"Be honest 😂\""
+      ]
+    }
+  ]
+}

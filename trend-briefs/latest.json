@@ -1,63 +1,63 @@
 {
-  "report": 23,
-  "date": "2026-12-13",
-  "generated_at": "2026-12-14T02:52:06Z",
+  "report": 24,
+  "date": "2026-12-14",
+  "generated_at": "2026-12-15T02:51:58Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "#2 is touchy: the 'great feminization' argument (Deseret News, Dec 9). Show both sides fairly, attack the idea, never women. Lower reach on Instagram/Threads.",
-    "No political, news or religion idea: searches found sports clips and old stories only.",
-    "#1's math is real, keep it exact: on a 40% margin, 20% off halves profit per sale; you must sell 2x to break even."
+    "No controversial idea: searched feminism, politics, news and religion; stories were from last year or undated.",
+    "#1's 41x comes from only 5 accounts. Biggest number tonight, small sample.",
+    "#2 is silent; the caption carries it. Keep the claim simple (skin repairs while you sleep), no percentages."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Business",
-      "title": "\"Do NOT run a 20% off Christmas sale. Here's the math.\"",
-      "length": "15-20 s",
-      "why": "Forbid-the-standard-advice format, 12x usual views across 8 accounts (Volume, Money, Dec 12). 12 days to Christmas; shops about to discount.",
-      "hook": "On screen: \"Do NOT run a 20% off sale this Christmas. Here's the math.\"",
-      "caption": "20% off = half your profit gone 📉 Save this before your holiday sale #smallbusiness #business #entrepreneur #christmassale",
-      "sound": "Low, serious library beat under the voice. Safe everywhere.",
-      "post_time": "Mon Dec 14, 6-8 AM Phoenix. Owners plan promos Monday morning.",
+      "niche": "Fitness",
+      "title": "\"Your squat vs. a good squat\"",
+      "length": "8-10 s",
+      "why": "Two-versions-side-by-side format, 41x usual views across 5 accounts (Volume, Fitness, Dec 14), up from 30x Dec 11. Fitness not picked since Report #17.",
+      "hook": "On screen: \"Your squat vs. a good squat. Spot the 3 differences.\"",
+      "caption": "Which side are you? Be honest 👇 Save it for leg day #fitness #squat #gymtips #legday #formcheck",
+      "sound": "Upbeat gym library track. Safe everywhere.",
+      "post_time": "Wed Dec 16, 5-7 AM Phoenix. Early lifters scroll before training.",
       "build_plan": [
-        "AI visuals: shop counter with \"20% OFF\" sign; chalkboard numbers: \"$100 price, $40 profit, 20% off = $20 profit.\"",
-        "AI voice: \"You just cut your profit in half. You now have to sell double to stand still.\"",
-        "Text: \"Do this instead: free gift wrap or a free add-on.\" End tag."
+        "AI visuals: two faceless figures side by side, slow motion, 2 squats each; left \"Yours\" (knees cave, heels up), right \"Good\", 6 s.",
+        "Gold arrows on the right: \"Knees out,\" \"Heels down,\" \"Chest up.\"",
+        "AI voice: \"Fix these 3 and your legs finally grow.\" Text: \"Save this for leg day 🦵\""
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Controversial (feminism)",
-      "title": "\"Did work get too soft?\"",
-      "length": "20-25 s",
-      "why": "'Great feminization' argument debated in the press this week (Deseret News, Dec 9; AllSides roundup).",
-      "hook": "Host 1: \"Did work get too soft, or just better?\"",
-      "caption": "Too soft or just better? Pick a side 👇 #debate #podcast #worklife #genderroles #hottake",
-      "sound": "AI voices over a low instrumental library beat. Safe everywhere.",
-      "post_time": "Tue Dec 15, 12-2 PM Phoenix. Lunch break at work.",
+      "niche": "Anti-aging",
+      "title": "\"What your face does while you sleep\"",
+      "length": "6-8 s loop",
+      "why": "Silent-looping-visual format, 35x usual views across 7 accounts (Volume, Health and wellness, Dec 14), top on that page. \"Losing our baby faces\" still 185 creators (Virlo, Dec 14).",
+      "hook": "On screen: \"This is what your skin does while you sleep. (Read the caption.)\"",
+      "caption": "Your skin does its repair work while you sleep. Short nights = less repair time. The cheapest anti-aging move is going to bed. 🌙 #antiaging #skincare #beautysleep #sleep",
+      "sound": "Soft ambient sleep library track. Safe everywhere.",
+      "post_time": "Thu Dec 17, 9-10 PM Phoenix. People scroll in bed.",
       "build_plan": [
-        "AI visuals: two original hosts at mics, split screen, office background.",
-        "AI voices trade 4 lines; Host 2 ends: \"If the work gets done, who cares how it sounds?\"",
-        "Text: \"TOO SOFT or JUST BETTER? Comment 👇\""
+        "AI visuals: faceless profile on a pillow, dark room, gold light sweeping the cheek, clean loop, 6-8 s.",
+        "No voice. Small text: \"Lights off by 11.\"",
+        "Explanation lives in the caption."
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Dogs",
-      "title": "\"Why I put a frozen cube in my dog's stocking\"",
-      "length": "10-12 s",
-      "why": "Odd-action-reason-at-the-end format, 19x usual views across 9 accounts (Volume, Family and pets, Dec 13).",
-      "hook": "On screen: \"My dog's favorite Christmas tradition: a frozen cube and a tennis ball.\"",
-      "caption": "The only way we open gifts in peace 😂🐾 #dogsoftiktok #doghacks #christmas #dogmom #dogdad",
-      "sound": "Cozy holiday library track. Safe everywhere.",
-      "post_time": "Sat Dec 19, 9-11 AM Phoenix. Last weekend before Christmas.",
+      "niche": "Success + Funny",
+      "title": "\"Every entrepreneur on Dec 31 reading their 2026 goals\"",
+      "length": "8-10 s",
+      "why": "'Every [role] when...' format, 15x usual views across 12 accounts (Volume, Culture and creative, Dec 14), steady all week.",
+      "hook": "On screen: \"Every entrepreneur on Dec 31 reading their 2026 goals:\"",
+      "caption": "How many of your 2026 goals did you hit? Be honest 😂👇 #entrepreneur #success #newyear #goals #relatable",
+      "sound": "Dramatic suspense library track. Safe everywhere.",
+      "post_time": "Fri Dec 18, 6-8 PM Phoenix. Friday-night year look-back.",
       "build_plan": [
-        "AI visuals: hands fill a stocking with a frozen cube and a ball, hang it by the fireplace, 4 s.",
-        "Christmas morning: dog works at the stocking while gift wrap flies, 4 s.",
-        "Text: \"20 quiet minutes. Merry Christmas to me. 🎄\""
+        "AI visuals: desk lamp, notebook opens on \"2026 GOALS\" ($1M, 6-pack, 5 AM), slow zoom, 4 s.",
+        "Hand closes it; fresh notebook slides in: \"2027 GOALS,\" 3 s.",
+        "Deadpan AI voice: \"This is the year.\" Text: \"Be honest 😂\""
       ]
     }
   ]
