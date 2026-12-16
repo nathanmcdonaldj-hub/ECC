@@ -1563,14 +1563,29 @@ def upload(api, video):
     return slot["upload_id"]
 
 
+SLEEP_GAP = 180   # seconds between two 20 s status checks that can only mean the Mac slept
+
+
 def wait_job(api, jid, limit=4 * 3600):
     """Wait for an OpenShorts job to finish. Returns its last status; raises when it failed or took too long."""
-    t0, last = time.time(), None
+    # Only AWAKE time counts toward the limit. With the lid closed the Mac sleeps (the dashboard's
+    # caffeinate can't stop that) and wakes for ~2 s every 15 min; the old wall-clock timer ran out
+    # during those blips and failed jobs that had barely run (2026-12-13: a 3 min 44 s trailer).
+    last = None
+    awake, tick, slept = 0.0, time.time(), 0.0
     while True:
         st = api.call("GET", f"/api/status/{jid}")
+        now = time.time()
+        gap = now - tick
+        tick = now
+        if gap > SLEEP_GAP:
+            slept += gap
+            log(f"MAC ASLEEP: about {int(gap // 60)} min with no progress (lid closed?), not counted")
+        else:
+            awake += gap
         s = st.get("status")
         if s != last:
-            log(f"status={s} after {int(time.time() - t0)} s")
+            log(f"status={s} after {int(awake)} s")
             last = s
         progress(status=str(s))   # also keeps "updated" fresh for the status bar
         if s in ("completed", "done"):
@@ -1579,8 +1594,9 @@ def wait_job(api, jid, limit=4 * 3600):
             err = RuntimeError(f"job {s}: " + " | ".join((st.get("logs") or [])[-6:]))
             err.logs = st.get("logs") or []     # gemini_busy() reads more of them than the message shows
             raise err
-        if time.time() - t0 > limit:
-            raise RuntimeError("job still running after " + (f"{limit // 3600} h" if limit >= 3600 else f"{limit // 60} min"))
+        if awake > limit:
+            raise RuntimeError("job still running after " + (f"{limit // 3600} h" if limit >= 3600 else f"{limit // 60} min")
+                               + (f" of awake time ({int(slept // 3600)} h asleep not counted)" if slept >= 3600 else ""))
         time.sleep(20)
     st["job_id"] = jid
     return st
