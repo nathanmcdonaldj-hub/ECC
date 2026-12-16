@@ -1,63 +1,63 @@
 {
-  "report": 24,
-  "date": "2026-12-14",
-  "generated_at": "2026-12-15T02:51:58Z",
+  "report": 25,
+  "date": "2026-12-15",
+  "generated_at": "2026-12-16T02:51:43Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "No controversial idea: searched feminism, politics, news and religion; stories were from last year or undated.",
-    "#1's 41x comes from only 5 accounts. Biggest number tonight, small sample.",
-    "#2 is silent; the caption carries it. Keep the claim simple (skin repairs while you sleep), no percentages."
+    "No controversial idea: searched all 4 areas; dating debates found had no confirmable date. 3 of the last 4 nights had none confirmed.",
+    "#1 dog advice stays general (covered crate, blanket, white noise). No 'no more fear' promise, no medicine.",
+    "Baby-face trend exploded: 180 to 367 creators in 4 days, now #1 on TikTok. #2 rides it again because it's still climbing."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Fitness",
-      "title": "\"Your squat vs. a good squat\"",
+      "niche": "Dogs",
+      "title": "\"This helped so much with my dog's fear of fireworks\"",
       "length": "8-10 s",
-      "why": "Two-versions-side-by-side format, 41x usual views across 5 accounts (Volume, Fitness, Dec 14), up from 30x Dec 11. Fitness not picked since Report #17.",
-      "hook": "On screen: \"Your squat vs. a good squat. Spot the 3 differences.\"",
-      "caption": "Which side are you? Be honest 👇 Save it for leg day #fitness #squat #gymtips #legday #formcheck",
-      "sound": "Upbeat gym library track. Safe everywhere.",
-      "post_time": "Wed Dec 16, 5-7 AM Phoenix. Early lifters scroll before training.",
+      "why": "Wordless-hack-demo format, 37x usual views across 12 accounts (Volume, Family and pets, Dec 15). Biggest number in his niches; New Year's Eve 16 days out.",
+      "hook": "On screen: \"This helped so much with my dog's fear of fireworks:\"",
+      "caption": "Blanket + white noise + their toy = a calm New Year's 🎆🐾 Save it for Dec 31 #dogsoftiktok #doghacks #newyearseve #fireworks #dogtips",
+      "sound": "Soft, calm library track. Safe everywhere.",
+      "post_time": "Sat Dec 19, 10 AM-12 PM Phoenix. Weekend saves spread before Dec 31.",
       "build_plan": [
-        "AI visuals: two faceless figures side by side, slow motion, 2 squats each; left \"Yours\" (knees cave, heels up), right \"Good\", 6 s.",
-        "Gold arrows on the right: \"Knees out,\" \"Heels down,\" \"Chest up.\"",
-        "AI voice: \"Fix these 3 and your legs finally grow.\" Text: \"Save this for leg day 🦵\""
+        "AI visuals: dog trembling by a window as fireworks flash, 3 s.",
+        "Hands drape a blanket over a crate, add a small speaker and a toy, 3 s.",
+        "Dog walks in and settles while flashes continue. Text: \"Save this before New Year's Eve 🎆\""
       ]
     },
     {
       "rank": 2,
       "pick": false,
       "niche": "Anti-aging",
-      "title": "\"What your face does while you sleep\"",
-      "length": "6-8 s loop",
-      "why": "Silent-looping-visual format, 35x usual views across 7 accounts (Volume, Health and wellness, Dec 14), top on that page. \"Losing our baby faces\" still 185 creators (Virlo, Dec 14).",
-      "hook": "On screen: \"This is what your skin does while you sleep. (Read the caption.)\"",
-      "caption": "Your skin does its repair work while you sleep. Short nights = less repair time. The cheapest anti-aging move is going to bed. 🌙 #antiaging #skincare #beautysleep #sleep",
-      "sound": "Soft ambient sleep library track. Safe everywhere.",
-      "post_time": "Thu Dec 17, 9-10 PM Phoenix. People scroll in bed.",
+      "title": "\"Same face at 45. Different habits.\"",
+      "length": "10-12 s",
+      "why": "\"Losing our baby faces together\" is #1 on TikTok, 367 creators, 73x last week (Virlo, Dec 15); \"Tell me baby\" glow-ups new, 269 creators.",
+      "hook": "On screen: \"Same face at 25. Different habits. Watch them at 45.\"",
+      "caption": "Same genes, different habits. Which twin are you? 👇 #antiaging #skincare #glowup #sunscreen",
+      "sound": "Slow, dramatic library track. Safe everywhere.",
+      "post_time": "Thu Dec 17, 7-9 PM Phoenix. Evening scroll at trend peak.",
       "build_plan": [
-        "AI visuals: faceless profile on a pillow, dark room, gold light sweeping the cheek, clean loop, 6-8 s.",
-        "No voice. Small text: \"Lights off by 11.\"",
-        "Explanation lives in the caption."
+        "AI visuals: original AI twins side by side at 25, identical, 2 s.",
+        "Both age to 45, one more than the other; labels: \"No sunscreen, 5 h sleep, smokes\" vs \"Sunscreen daily, 8 h sleep, water.\"",
+        "AI voice: \"Your 45-year-old face is being decided right now.\" Text: \"Which twin are you? 👇\""
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Success + Funny",
-      "title": "\"Every entrepreneur on Dec 31 reading their 2026 goals\"",
-      "length": "8-10 s",
-      "why": "'Every [role] when...' format, 15x usual views across 12 accounts (Volume, Culture and creative, Dec 14), steady all week.",
-      "hook": "On screen: \"Every entrepreneur on Dec 31 reading their 2026 goals:\"",
-      "caption": "How many of your 2026 goals did you hit? Be honest 😂👇 #entrepreneur #success #newyear #goals #relatable",
-      "sound": "Dramatic suspense library track. Safe everywhere.",
-      "post_time": "Fri Dec 18, 6-8 PM Phoenix. Friday-night year look-back.",
+      "niche": "Success",
+      "title": "\"5 things every 25-year-old should know about money\"",
+      "length": "12-15 s",
+      "why": "Name-the-exact-group format, 11x usual views across 9 accounts (Volume, Money, Dec 15). Success not picked since Report #16.",
+      "hook": "On screen: \"5 things every 25-year-old should know about money before 2027:\"",
+      "caption": "Which one do you wish you knew at 25? 👇 #money #success #financialfreedom #moneytips #entrepreneur",
+      "sound": "Calm motivational library track. Safe everywhere.",
+      "post_time": "Mon Dec 21, 6-8 AM Phoenix. Monday morning, New Year money goals.",
       "build_plan": [
-        "AI visuals: desk lamp, notebook opens on \"2026 GOALS\" ($1M, 6-pack, 5 AM), slow zoom, 4 s.",
-        "Hand closes it; fresh notebook slides in: \"2027 GOALS,\" 3 s.",
-        "Deadpan AI voice: \"This is the year.\" Text: \"Be honest 😂\""
+        "AI visuals: faceless young person in a city at night, bank app, coffee, car lot, 2 s each.",
+        "Text fills in: \"1. Pay yourself first. 2. Emergency fund. 3. Credit score is a resume. 4. Time beats timing. 5. Don't finance a car you couldn't buy twice.\"",
+        "AI voice on #5: \"Most people learn that one too late.\" End tag."
       ]
     }
   ]
