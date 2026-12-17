@@ -4923,7 +4923,7 @@ def cartoon_ass(line, secs, start=0.0, end_pad=0.0, title="", words_on=True, low
            "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
            "MarginR, MarginV, Encoding",
            "Style: Cap,Arial Black,88,&H00FFFFFF,&H000000FF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,9,3,2,60,60,{},1".format(
-               400 if low else 560),     # low: under a whole-body host's feet
+               370 if low else 560),     # low: under a whole-body host's feet
            # gold words on a navy band, like the number cards in the countdown reel he sent
            "Style: Top,Arial Black,100,&H004AB5E3,&H000000FF,&H203E1A0B,&H00000000,-1,0,0,0,100,100,0,0,3,22,0,8,60,60,170,1",
            "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
@@ -5029,8 +5029,8 @@ DRAWN_FACE = {"block": (169, 70, 720), "pixel": (66, 240, 380), "clay": (69, 158
 DRAWN_MOUTH = {"block": (478, 664, 120)}
 # styles whose host stands on screen with his whole body: (cut-out picture with see-through background in
 # static/cartoon, mouth centre x, centre y and width in that picture's pixels)
-DRAWN_FULL = {"tvflat": ("tvflat-cut.png", 223.4, 326.2, 48)}
-DRAWN_FULL_H, DRAWN_FULL_LISTEN_H, DRAWN_FULL_FEET = 640, 470, 1400     # his height talking / listening, where he stands
+DRAWN_FULL = {"tvflat": ("tvflat-cut.png", 223.4, 328, 70)}
+DRAWN_FULL_H, DRAWN_FULL_LISTEN_H, DRAWN_FULL_FEET = 640, 470, 1450     # his height talking / listening, where he stands
 
 
 def _circ(cx, cy, r):
@@ -5201,7 +5201,7 @@ def drawn_r(c):
 def drawn_geo(c):
     """Where the icon, its glow and the big words sit. A whole-body host needs the lower half, so they move up."""
     if c["style"] in DRAWN_FULL:
-        return {"icon_y": 455, "icon": 280, "big_y": 690, "glow_y": 460}
+        return {"icon_y": 445, "icon": 270, "big_y": 670, "glow_y": 450}
     return {"icon_y": 500, "icon": 380, "big_y": 800, "glow_y": 520}
 
 
