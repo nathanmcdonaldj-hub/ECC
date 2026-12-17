@@ -1119,6 +1119,7 @@ const T_EXAMPLES = [["Explain how an AI repo works", "Explain in plain words how
 const T_STATUS = {plan: "Plan ready · not made yet", making: "Making it…", done: "Done · watch it here", failed: "Didn't finish"};
 let tStyle = "pixel", tType = "explainer", tLen = 65, tMove = "stills", tVoice = "Charon", tSubs = true;
 function cartoonPrice() {
+  if (tMove === "drawn") return "0.00";
   const p = S.cartoon_setup || {still: 0.094, move: 0.2625}, n = (T_LENGTHS.find(x => x[0] === tLen) || [65, 13])[1];
   return (n * (p.still + (tMove === "animated" ? p.move : 0))).toFixed(2);
 }
@@ -1139,15 +1140,16 @@ function cartoonForm() {
     <h3>5 · Length, movement and narrator</h3>
     <div class="chips">${T_LENGTHS.map(([s]) => `<button class="chip ${tLen === s ? "on" : ""}" data-tlen="${s}">${s} sec${s > 60 ? " 💰" : ""}</button>`).join("")}</div>
     <span class="muted" style="font-size:12px">💰 = over 1 minute, so TikTok can pay for it (TikTok pays only for videos over 1 minute).</span>
-    <div class="chips"><button class="chip ${tMove === "animated" ? "on" : ""}" data-tmove="animated">🎞 Animated</button><button class="chip ${tMove === "stills" ? "on" : ""}" data-tmove="stills">🖼 Moving pictures (cheaper)</button></div>
+    <div class="chips"><button class="chip ${tMove === "animated" ? "on" : ""}" data-tmove="animated">🎞 Animated</button><button class="chip ${tMove === "stills" ? "on" : ""}" data-tmove="stills">🖼 Moving pictures (cheaper)</button><button class="chip ${tMove === "drawn" ? "on" : ""}" data-tmove="drawn">✏️ Drawn by code (free)</button></div>
+    ${tMove === "drawn" ? `<span class="muted" style="font-size:12px">Drawn on your Mac by code: a big icon and big words pop in for each shot, your host's face sits in a gold ring, with sound effects and quiet music. Simpler than the AI look, and free. Best for Top 5 countdowns and explainers.</span>` : ""}
     <div class="chips">${T_VOICES.map(([k, n]) => `<button class="chip ${tVoice === k ? "on" : ""}" data-tvoice="${k}">🎙 ${n}</button>`).join("")}</div>
     <label class="row" style="font-size:13px;gap:8px"><input type="checkbox" id="tSubs" ${tSubs ? "checked" : ""}> Big words on screen (subtitles)</label>
     <button class="btn go" id="tPlan" style="padding:12px">✍️ Plan it · shows the price first</button>
-    <span class="muted" style="font-size:12px">This one would cost about <b style="color:var(--gold2)">$${cartoonPrice()}</b> from your Higgsfield API balance. The narrator is free. Nothing is spent until you press <b>Make it</b>.</span>
+    <span class="muted" style="font-size:12px">${tMove === "drawn" ? `This one is <b style="color:var(--gold2)">free</b>. Nothing comes out of your Higgsfield balance.` : `This one would cost about <b style="color:var(--gold2)">$${cartoonPrice()}</b> from your Higgsfield API balance. The narrator is free. Nothing is spent until you press <b>Make it</b>.`}</span>
   </div>`;
 }
 function cartoonCard(c) {
-  const p = c.plan || {}, usd = c.usd != null ? "$" + Number(c.usd).toFixed(2) : null;
+  const p = c.plan || {}, usd = c.motion === "drawn" ? null : c.usd != null ? "$" + Number(c.usd).toFixed(2) : null;
   const editable = c.status === "plan" || c.status === "failed";
   const thumb = c.status === "done" && c.video_url
     ? `<button class="thumb play" data-tplay="${c.id}" aria-label="Play">${c.poster_url ? `<img src="${c.poster_url}" alt="">` : ""}</button>`
@@ -1156,17 +1158,18 @@ function cartoonCard(c) {
   return `<div class="ccard">${thumb}<div class="info">
     <span class="cbadge ${c.status}">${c.status === "making" && c.stage ? esc(c.stage) : c.at_desk ? "At Your Desk" : (T_STATUS[c.status] || c.status)}</span>
     <b>${esc(p.title || "New cartoon")}</b>
-    <span class="muted" style="font-size:12px">${esc(c.style_name)} · ${esc(c.type_name)} · ${c.status === "done" && c.seconds ? Math.round(c.seconds) : c.length}s · ${c.motion === "animated" ? "animated" : "moving pictures"}${c.ask ? ` · you asked: “${esc(c.ask)}”` : ""}</span>
+    <span class="muted" style="font-size:12px">${esc(c.style_name)} · ${esc(c.type_name)} · ${c.status === "done" && c.seconds ? Math.round(c.seconds) : c.length}s · ${c.motion === "animated" ? "animated" : c.motion === "drawn" ? "drawn by code (free)" : "moving pictures"}${c.ask ? ` · you asked: “${esc(c.ask)}”` : ""}</span>
     ${c.ref_note ? `<span class="muted" style="font-size:12px">🔗 ${esc(c.ref_note)}</span>` : ""}
     ${c.error ? `<span style="color:#ff8a8a;font-size:13px;font-weight:700">${esc(c.error)}</span>` : ""}
     ${c.note ? `<span class="muted" style="font-size:12px">${esc(c.note)}</span>` : ""}
     ${editable ? `<details class="pr" data-tplan="${c.id}"><summary>See or tweak the plan (${c.scenes.length} shots)</summary>${c.scenes.map((sc, i) => `<div class="tshot"><span class="muted" style="font-size:12px">Shot ${i + 1}${sc.kept ? " · ✅ already made, kept" : ""}</span>
         <label class="f">${sc.who === "sidekick" ? "🤖 Sidekick says" : "Narrator says"}<input type="text" data-tedit="${c.id}" data-f="say" data-scene="${i}" value="${esc(sc.say)}"></label>
         ${sc.title || c.type === "countdown" ? `<label class="f">Big words at the top (free to change)<input type="text" data-tedit="${c.id}" data-f="title" data-scene="${i}" value="${esc(sc.title || "")}"></label>` : ""}
-        <label class="f">Picture<textarea data-tedit="${c.id}" data-f="picture" data-scene="${i}" rows="3">${esc(sc.picture)}</textarea></label></div>`).join("")}</details>
+        ${c.motion === "drawn" ? `<label class="f">Big words in the middle (free to change)<input type="text" data-tedit="${c.id}" data-f="big" data-scene="${i}" value="${esc(sc.big || "")}"></label>`
+          : `<label class="f">Picture<textarea data-tedit="${c.id}" data-f="picture" data-scene="${i}" rows="3">${esc(sc.picture)}</textarea></label>`}</div>`).join("")}</details>
       <label class="f">Caption<textarea data-tedit="${c.id}" data-f="caption" rows="3">${esc(p.caption)}</textarea></label>
       <div class="chips">${T_VOICES.map(([k, n]) => `<button class="chip ${c.voice === k ? "on" : ""}" data-tvoice="${k}" data-id="${c.id}">🎙 ${n}</button>`).join("")}</div>
-      <div class="row" style="align-items:center"><button class="btn go" data-tmake="${c.id}">${c.status === "failed" ? "↻ Try again" : "🎬 Make it"}${usd ? " · " + usd : ""}</button>
+      <div class="row" style="align-items:center"><button class="btn go" data-tmake="${c.id}">${c.status === "failed" ? "↻ Try again" : "🎬 Make it"}${usd ? " · " + usd : c.motion === "drawn" ? " · free" : ""}</button>
         <button class="btn sm bad" data-tdel="${c.id}">Delete</button></div>
       <span class="muted" style="font-size:12px">${usd ? usd + " comes out of your Higgsfield API balance when you press the button. Nothing is spent before that." : ""}</span>`
     : c.status === "done" ? (c.at_desk
@@ -1205,7 +1208,7 @@ document.addEventListener("focusout", e => {
     const c = (S.cartoons || []).find(x => x.id === d.tedit), v = e.target.value;
     const send = body => fetch("/api/cartoon-edit", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({id: d.tedit}, body))});
     if (!c) return;
-    if (d.scene !== undefined) { const sc = (c.scenes || [])[+d.scene]; if (sc && (v.trim() || d.f === "title") && sc[d.f] !== v) { sc[d.f] = v; send({scene: d.scene, f: d.f, value: v}); } }
+    if (d.scene !== undefined) { const sc = (c.scenes || [])[+d.scene]; if (sc && (v.trim() || d.f === "title" || d.f === "big") && sc[d.f] !== v) { sc[d.f] = v; send({scene: d.scene, f: d.f, value: v}); } }
     else if (c.plan && c.plan[d.f] !== v) { c.plan[d.f] = v; send({[d.f]: v}); }
   }
   if (d.cedit) {
