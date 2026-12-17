@@ -4505,6 +4505,28 @@ def r_cartoon_make(d):
         "4 to 8" if c["motion"] == "animated" else "3 to 5" if c["motion"] == "drawn" else "2 to 3")}
 
 
+def r_cartoon_copy(d):
+    """The same plan (script, voice, words, icons) as a new cartoon in another style, ready for Make it. His ask
+    2026-12-17: the same video again with the 3D Block Head host."""
+    style = d.get("style")
+    if style not in CARTOON_STYLES:
+        return {"ok": False, "message": "Pick one of your cartoon styles."}
+    with LOCK:
+        old = _cartoon_find(d.get("id"))
+        if not old:
+            return {"ok": False, "message": "That cartoon is gone."}
+        keep = ("picture", "motion", "say", "who", "title", "icon", "big")
+        c = {"id": uuid.uuid4().hex[:8], "style": style, "type": old["type"], "ask": old.get("ask") or "",
+             "link": old.get("link") or "", "length": old["length"], "motion": old["motion"], "voice": old["voice"],
+             "subs": old.get("subs", True), "plan": dict(old["plan"]), "status": "plan", "created": now_iso(),
+             "scenes": [{k: sc[k] for k in keep if k in sc} for sc in old["scenes"]], "ref_note": old.get("ref_note")}
+        c["usd"] = cartoon_cost(c)
+        STATE["cartoons"].append(c)
+        STATE["cartoons"] = STATE["cartoons"][-30:]
+        persist()
+    return {"ok": True, "cartoon": cartoon_public(c)}
+
+
 def r_cartoon_send(d):
     with LOCK:
         c = _cartoon_find(d.get("id"))
@@ -6516,6 +6538,7 @@ ROUTES = {
     "/api/cartoon-edit": r_cartoon_edit,
     "/api/cartoon-make": r_cartoon_make,
     "/api/cartoon-send": r_cartoon_send,
+    "/api/cartoon-copy": r_cartoon_copy,
     "/api/cartoon-delete": r_cartoon_delete,
     "/api/warmup-start": r_warmup_start,
     "/api/warmup-check": r_warmup_check,
