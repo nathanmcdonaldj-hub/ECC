@@ -1,63 +1,63 @@
 {
-  "report": 25,
-  "date": "2026-12-15",
-  "generated_at": "2026-12-16T02:51:43Z",
+  "report": 26,
+  "date": "2026-12-16",
+  "generated_at": "2026-12-17T02:52:23Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "No controversial idea: searched all 4 areas; dating debates found had no confirmable date. 3 of the last 4 nights had none confirmed.",
-    "#1 dog advice stays general (covered crate, blanket, white noise). No 'no more fear' promise, no medicine.",
-    "Baby-face trend exploded: 180 to 367 creators in 4 days, now #1 on TikTok. #2 rides it again because it's still climbing."
+    "#1 has a short window: Doomsday interview meme is new (231 creators) and the movie opens Dec 18. Post by Friday.",
+    "#1 needs the trend's own sound; some business accounts can't use trending sounds. Check it plays before posting.",
+    "No controversial idea: 'prince treatment' who-pays debate is from Nov 21 (stale); religion and politics had nothing confirmable this week."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Dogs",
-      "title": "\"This helped so much with my dog's fear of fireworks\"",
-      "length": "8-10 s",
-      "why": "Wordless-hack-demo format, 37x usual views across 12 accounts (Volume, Family and pets, Dec 15). Biggest number in his niches; New Year's Eve 16 days out.",
-      "hook": "On screen: \"This helped so much with my dog's fear of fireworks:\"",
-      "caption": "Blanket + white noise + their toy = a calm New Year's 🎆🐾 Save it for Dec 31 #dogsoftiktok #doghacks #newyearseve #fireworks #dogtips",
-      "sound": "Soft, calm library track. Safe everywhere.",
-      "post_time": "Sat Dec 19, 10 AM-12 PM Phoenix. Weekend saves spread before Dec 31.",
+      "niche": "Funny + Business",
+      "title": "\"Me at Christmas dinner explaining my business\"",
+      "length": "8-12 s",
+      "why": "Doomsday movie interview meme: 231 creators in 7 days, new this week (Virlo, Dec 16); first big post Dec 9 (meme.com). Movie opens Dec 18.",
+      "hook": "On screen: \"Me at Christmas dinner explaining my business plan to the family:\"",
+      "caption": "They'll get it when I'm rich 😂 Tag the family member who doesn't ask #entrepreneur #christmas #doomsday #businessowner #relatable",
+      "sound": "Trending \"Doomsday movie interview\" sound in TikTok; may not be offered on business accounts, check before posting.",
+      "post_time": "Thu Dec 17, 6-8 PM Phoenix. Night before the movie opens, meme at peak.",
       "build_plan": [
-        "AI visuals: dog trembling by a window as fireworks flash, 3 s.",
-        "Hands drape a blanket over a crate, add a small speaker and a toy, 3 s.",
-        "Dog walks in and settles while flashes continue. Text: \"Save this before New Year's Eve 🎆\""
+        "AI visuals: festive dinner table, a hand turns a laptop of bright charts to the family, 3 s, on \"Doomsday. Doomsday.\"",
+        "On \"You like that?\" zoom on the screen: \"Q1: World domination.\"",
+        "On \"Not really\" a relative quietly passes the potatoes. Text: \"Every. Single. Year. 😂\""
       ]
     },
     {
       "rank": 2,
       "pick": false,
       "niche": "Anti-aging",
-      "title": "\"Same face at 45. Different habits.\"",
+      "title": "\"If you're over 40, you can't skip sunscreen in winter\"",
       "length": "10-12 s",
-      "why": "\"Losing our baby faces together\" is #1 on TikTok, 367 creators, 73x last week (Virlo, Dec 15); \"Tell me baby\" glow-ups new, 269 creators.",
-      "hook": "On screen: \"Same face at 25. Different habits. Watch them at 45.\"",
-      "caption": "Same genes, different habits. Which twin are you? 👇 #antiaging #skincare #glowup #sunscreen",
-      "sound": "Slow, dramatic library track. Safe everywhere.",
-      "post_time": "Thu Dec 17, 7-9 PM Phoenix. Evening scroll at trend peak.",
+      "why": "Name-the-exact-sub-group format, 26x usual views across 7 accounts (Volume, Health and wellness, Dec 16), top on that page.",
+      "hook": "On screen: \"If you're over 40, you cannot afford to skip sunscreen in winter.\"",
+      "caption": "Winter doesn't mean a day off for SPF ☁️☀️ Save this #antiaging #skincare #sunscreen #over40",
+      "sound": "Calm, cool-toned library track. Safe everywhere.",
+      "post_time": "Sat Dec 19, 8-10 AM Phoenix. Weekend skincare routine time.",
       "build_plan": [
-        "AI visuals: original AI twins side by side at 25, identical, 2 s.",
-        "Both age to 45, one more than the other; labels: \"No sunscreen, 5 h sleep, smokes\" vs \"Sunscreen daily, 8 h sleep, water.\"",
-        "AI voice: \"Your 45-year-old face is being decided right now.\" Text: \"Which twin are you? 👇\""
+        "AI visuals: gray winter sky; faceless driver with sun through the side window, 4 s.",
+        "Gold rays pass through clouds and glass. Text: \"Clouds and windows don't stop UVA.\"",
+        "AI voice: \"The rays that age your skin don't take winter off.\" Text: \"SPF every morning. All year.\""
       ]
     },
     {
       "rank": 3,
       "pick": false,
       "niche": "Success",
-      "title": "\"5 things every 25-year-old should know about money\"",
-      "length": "12-15 s",
-      "why": "Name-the-exact-group format, 11x usual views across 9 accounts (Volume, Money, Dec 15). Success not picked since Report #16.",
-      "hook": "On screen: \"5 things every 25-year-old should know about money before 2027:\"",
-      "caption": "Which one do you wish you knew at 25? 👇 #money #success #financialfreedom #moneytips #entrepreneur",
-      "sound": "Calm motivational library track. Safe everywhere.",
-      "post_time": "Mon Dec 21, 6-8 AM Phoenix. Monday morning, New Year money goals.",
+      "title": "\"Tell me, do you recognize me? 2026 vs 2027\"",
+      "length": "8-10 s",
+      "why": "\"Tell me baby do you recognize me\" glow-up is #1 on TikTok, 359 creators, new this week (Virlo, Dec 16).",
+      "hook": "On screen: \"Me in 2026 vs me in 2027. Do you recognize me?\"",
+      "caption": "2027 glow-up starts at the desk 💼 What's changing for you? 👇 #success #glowup #newyear2027 #discipline #entrepreneur",
+      "sound": "Trending \"Tell me baby\" sound in TikTok; may not be offered on business accounts. Library beat drop as backup.",
+      "post_time": "Sun Dec 20, 6-8 PM Phoenix. Sunday-night weekly reset.",
       "build_plan": [
-        "AI visuals: faceless young person in a city at night, bank app, coffee, car lot, 2 s each.",
-        "Text fills in: \"1. Pay yourself first. 2. Emergency fund. 3. Credit score is a resume. 4. Time beats timing. 5. Don't finance a car you couldn't buy twice.\"",
-        "AI voice on #5: \"Most people learn that one too late.\" End tag."
+        "AI visuals: messy dim desk at night (energy drinks, cracked phone, bills), 3 s.",
+        "Beat drop: hard cut to the same desk clean, sunlit, planner, two monitors, gym bag, 3 s.",
+        "Text: \"Same desk. New rules. 2027.\" End tag."
       ]
     }
   ]
