@@ -90,7 +90,7 @@ body.tab-floor .brand{visibility:hidden}   /* the floor picture has the sign on 
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 .price{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--gold2)}
-.tstyles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tstyles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 @media (max-width:520px){.tstyles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tstyle{border:2px solid var(--line);background:var(--navy);border-radius:14px;padding:0;overflow:hidden;display:flex;flex-direction:column;cursor:pointer}
 .tstyle img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
@@ -1111,7 +1111,7 @@ function renderCreate(force) {
   if (listHTML !== lastCreateList && !busy && !$("#cList video")) { $("#cList").innerHTML = listHTML; lastCreateList = listHTML; }
 }
 /* ---------- Cartoon Studio tab (2026-12-03) ---------- */
-const T_STYLES = [["pixel", "Pixel Studio"], ["clay", "Claymation"], ["vinyl", "Vinyl Figure"], ["plush", "Plush Toy"], ["8bit", "8-bit Game"]];
+const T_STYLES = [["block", "3D Block Head"], ["pixel", "Pixel Studio"], ["clay", "Claymation"], ["vinyl", "Vinyl Figure"], ["plush", "Plush Toy"], ["8bit", "8-bit Game"]];
 const T_TYPES = [["explainer", "🧠 Explainer"], ["countdown", "🔢 Top 5 countdown"], ["story", "📖 Story"], ["tips", "✅ Quick tips"], ["skit", "😂 Funny skit"], ["remake", "🔗 Like my link"]];
 const T_LENGTHS = [[15, 3], [30, 6], [45, 9], [65, 13], [90, 18]];   // 65 and 90 run over 1 minute: TikTok pays only for those
 const T_VOICES = [["Charon", "Deep man"], ["Puck", "Upbeat man"], ["Kore", "Clear woman"], ["Aoede", "Warm woman"], ["mac", "Mac voice"]];

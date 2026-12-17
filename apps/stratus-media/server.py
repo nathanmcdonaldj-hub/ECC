@@ -4142,6 +4142,10 @@ CARTOON_STYLES = {
                            "on a warm miniature set in navy, wood and gold"),
     "vinyl": ("Vinyl Figure", "A glossy collectible vinyl toy figure with a big head and small body, clean studio product lighting"),
     "plush": ("Plush Toy", "A soft plush toy world with visible stitching and felt, in a cozy warm room"),
+    # his ask 2026-12-17: "a 3D render block head in a suit" whose mouth moves (the mouth moves in Drawn by code)
+    "block": ("3D Block Head", "A glossy Pixar-quality 3D render: the host is a toy-like mascot with a cube-shaped "
+                               "block head (rounded edges, warm brown skin, curly dark hair on top, round black glasses), "
+                               "soft studio light, dark navy and gold set"),
     "8bit": ("8-bit Game", "Flat 8-bit NES-era video game graphics: very big blocky pixels, only navy, gold and white, "
                            "no gradients, no shading, simple flat shapes on a plain navy background"),
 }
@@ -4948,10 +4952,11 @@ def _cartoon_build(c, ff, voice, frames):
     if drawn and not ffmpeg_has(ff, "ass"):
         raise CartoonStop("Drawing needs the ass tool in ffmpeg, and this Mac's ffmpeg doesn't have it. Ask Claude in your project chat.")
     faces = drawn_faces(c, ff, parts) if drawn else None
+    levels = drawn_levels(ff, voice, frames, parts) if drawn and c["style"] in DRAWN_MOUTH else None
     files = []
     for i, sc in enumerate(c["scenes"]):
         _cartoon_stage(c, "{} · shot {} of {}".format("Drawing" if drawn else "Putting it together", i + 1, len(c["scenes"])))
-        files.append(_drawn_part(ff, c, i, sc, frames[i], parts, subs, faces) if drawn
+        files.append(_drawn_part(ff, c, i, sc, frames[i], parts, subs, faces, levels) if drawn
                      else _cartoon_part(ff, c, i, sc, frames[i], parts, subs))
     silent = os.path.join(parts, "silent.mp4")
     if not _join(files, silent):
@@ -4987,10 +4992,14 @@ def _cartoon_build(c, ff, voice, frames):
 # Pictures are ASS vector drawings burned in by ffmpeg's libass, the same tool that already burns in the words.
 
 DRAWN_NAVY, DRAWN_GOLD, DRAWN_WHITE, DRAWN_RED = "0B1A3E", "E3B54A", "FFFFFF", "E5484D"
-DRAWN_ACCENT = {"pixel": "3AA0FF", "clay": "E8894A", "vinyl": "2EC4B6", "plush": "FF8FB1", "8bit": "E3B54A"}
+DRAWN_ACCENT = {"block": "E3B54A", "pixel": "3AA0FF", "clay": "E8894A", "vinyl": "2EC4B6", "plush": "FF8FB1", "8bit": "E3B54A"}
 # where the host's face is in each 1024x1024 style picture: (left, top, size)
-DRAWN_FACE = {"pixel": (66, 240, 380), "clay": (69, 158, 400), "vinyl": (302, 110, 420), "plush": (312, 56, 400),
+DRAWN_FACE = {"block": (169, 70, 720), "pixel": (66, 240, 380), "clay": (69, 158, 400), "vinyl": (302, 110, 420), "plush": (312, 56, 400),
               "8bit": (4, 375, 300)}
+
+
+# where the painted mouth is in a style picture: (centre x, centre y, width), 1024 x 1024; only these styles talk
+DRAWN_MOUTH = {"block": (478, 664, 120)}
 
 
 def _circ(cx, cy, r):
@@ -5153,6 +5162,11 @@ def drawn_layout(c):
     return (330, 750) if duo else (540, None)
 
 
+def drawn_r(c):
+    """Radius of the talking host's round picture: bigger for the 3D Block Head, whose face is the show."""
+    return 175 if c["style"] == "block" else 150
+
+
 DRAWN_AVATAR_Y = 1100            # centre of the speakers' row, above the big words at the bottom
 
 
@@ -5178,15 +5192,16 @@ def drawn_back_ass(c, i, sc, secs):
             540 - w // 2, 800 + fs // 2 + 14, _ass_col(DRAWN_GOLD), _rect(0, 0, w, 14))))
     host_x, robot_x = drawn_layout(c)
     talk = "sidekick" if sc.get("who") == "sidekick" else "host"
-    r = 150 if (robot_x is None or talk == "host") else 112
+    big = robot_x is None or talk == "host"
+    r = drawn_r(c) if big else 112
     ev.append((7, 0, secs + 1, "{{\\an7\\pos(0,0)\\1a&HFF&\\3c{}\\3a&H{:02X}&\\bord12\\shad0\\p1}}{}".format(
-        _ass_col(DRAWN_GOLD), 0 if r == 150 else 140, _circ(host_x, DRAWN_AVATAR_Y, r + 6))))
+        _ass_col(DRAWN_GOLD), 0 if big else 140, _circ(host_x, DRAWN_AVATAR_Y, r + 6))))
     return _drawn_ass(ev)
 
 
-def drawn_front_ass(c, i, sc, secs):
+def drawn_front_ass(c, i, sc, secs, extra=()):
     """The layer over everything: the robot sidekick, the gold wipe that opens the shot, and the shot's words."""
-    style, ev = c["style"], []
+    style, ev = c["style"], list(extra)
     host_x, robot_x = drawn_layout(c)
     if robot_x:
         talk = sc.get("who") == "sidekick"
@@ -5208,7 +5223,7 @@ def drawn_faces(c, ff, parts):
     """His host's face cut from his style picture into a round picture: bright (talking) and dimmed (listening)."""
     left, top, size = DRAWN_FACE.get(c["style"], (312, 56, 400))
     src, out = os.path.join(STATIC_DIR, "cartoon", c["style"] + ".jpg"), {}
-    for name, d, dim in (("talk", 300, False), ("listen", 224, True)):
+    for name, d, dim in (("talk", 2 * drawn_r(c), False), ("listen", 224, True)):
         path, r = os.path.join(parts, "face-{}.png".format(name)), d / 2.0
         vf = "crop={0}:{0}:{1}:{2},scale={3}:{3},format=rgba{4},geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lte(hypot(X-{5},Y-{5}),{6}),255,0)'".format(
             size, left, top, d, ",colorchannelmixer=rr=.55:gg=.55:bb=.6" if dim else "", r - 0.5, r - 1)
@@ -5220,10 +5235,65 @@ def drawn_faces(c, ff, parts):
     return out
 
 
-def _drawn_part(ff, c, i, sc, frames, parts, subs, faces):
+def drawn_levels(ff, voice, frames, parts):
+    """How loud the narrator is, 15 times a second, per shot (0 = quiet, 1 = loud), for the moving mouth. The
+    video's sound starts 0.15 s after the picture, so the levels are shifted by that much."""
+    low = os.path.join(parts, "voice-8k.wav")
+    subprocess.run([ff, "-y", "-loglevel", "error", "-i", voice, "-ac", "1", "-ar", "8000", "-sample_fmt", "s16", low],
+                   capture_output=True, timeout=120)
+    try:
+        with wave.open(low, "rb") as w:
+            data = array.array("h", w.readframes(w.getnframes()))
+    except (OSError, EOFError, wave.Error):
+        return None
+    step = 8000 // 15
+    rms = [math.sqrt(sum(x * x for x in data[k:k + step]) / float(step)) for k in range(0, len(data), step)]
+    top = sorted(rms)[int(len(rms) * 0.95)] if rms else 0
+    if top <= 0:
+        return None
+    lv = [0.0, 0.0] + [min(1.0, max(0.0, (r / top - 0.12) / 0.7)) for r in rms]     # 2 steps = 0.13 s delay
+    out, at = [], 0
+    for f in frames:
+        n = int(math.ceil(f / 2.0))
+        out.append(lv[at:at + n] + [0.0] * max(0, n - len(lv[at:at + n])))
+        at += n
+    return out
+
+
+def drawn_mouth(c, levels, secs, talking):
+    """The host's mouth opening and closing with his voice: a dark oval with a tongue drawn over the painted mouth
+    of his 3D style picture, moving with the same up-and-down bob as his face."""
+    spot = DRAWN_MOUTH.get(c["style"])
+    if not spot or not levels or not talking:
+        return []
+    left, top, size = DRAWN_FACE[c["style"]]
+    half = drawn_r(c)
+    k = 2.0 * half / size                                  # the talking face is 2 x radius across
+    host_x, _ = drawn_layout(c)
+    mx, my, mw = host_x - half + (spot[0] - left) * k, DRAWN_AVATAR_Y - half + (spot[1] - top) * k, spot[2] * k
+    ev = []
+    for n, v in enumerate(levels):
+        t0, t1 = n / 15.0, (n + 1) / 15.0
+        if v < 0.08 or t0 >= secs:
+            continue
+        y = my + 8 * math.sin(2 * math.pi * 1.8 * (t0 + 1 / 30.0))
+        h, w = 4 + v * mw * 0.55, mw * (0.82 + 0.18 * v)
+        lip = "m {} {} b {} {} {} {} {} {} b {} {} {} {} {} {}".format(
+            round(mx - w / 2), round(y), round(mx - w / 2), round(y + h), round(mx + w / 2), round(y + h), round(mx + w / 2), round(y),
+            round(mx + w / 2), round(y - h * 0.25), round(mx - w / 2), round(y - h * 0.25), round(mx - w / 2), round(y))
+        ev.append((3, t0, t1, "{\\an7\\pos(0,0)\\1c&H1A1035&\\bord0\\shad0\\p1}" + lip))
+        if h > 16:   # a little tongue at the bottom of a wide-open mouth
+            ev.append((3, t0, t1, "{{\\an7\\pos(0,0)\\1c&H5A4AB0&\\bord0\\shad0\\p1}}{}".format(
+                _circ(round(mx), round(y + h * 0.72), round(min(w * 0.22, h * 0.22))))))
+    return ev
+
+
+def _drawn_part(ff, c, i, sc, frames, parts, subs, faces, levels=None):
     """One drawn shot: navy background, back drawings, the host's face, front drawings, then the words."""
     secs, out = frames / 30.0, os.path.join(parts, "part{}.mp4".format(i + 1))
-    for name, text in (("back", drawn_back_ass(c, i, sc, secs)), ("front", drawn_front_ass(c, i, sc, secs))):
+    talks = sc.get("who") != "sidekick" or drawn_layout(c)[1] is None
+    mouth = drawn_mouth(c, levels[i] if levels else None, secs, talks)
+    for name, text in (("back", drawn_back_ass(c, i, sc, secs)), ("front", drawn_front_ass(c, i, sc, secs, mouth))):
         with open(os.path.join(parts, "{}{}.ass".format(name, i + 1)), "w", encoding="utf-8") as fh:
             fh.write(text)
     with open(os.path.join(parts, "words{}.ass".format(i + 1)), "w", encoding="utf-8") as fh:
@@ -5235,7 +5305,7 @@ def _drawn_part(ff, c, i, sc, frames, parts, subs, faces):
     host_x, robot_x = drawn_layout(c)
     talking = sc.get("who") != "sidekick" or robot_x is None
     face = faces["talk" if talking else "listen"]
-    half = 150 if talking else 112
+    half = drawn_r(c) if talking else 112
     bob = "+8*sin(2*PI*1.8*t)" if talking else ""
     if ffmpeg_has(ff, "gradients"):
         bg = "gradients=s=1080x1920:c0=0x0B1A3E:c1=0x18306A:x0=540:y0=0:x1=540:y1=1920:speed=0.004:r=30"
