@@ -4146,6 +4146,10 @@ CARTOON_STYLES = {
     "block": ("3D Block Head", "A glossy Pixar-quality 3D render: the host is a toy-like mascot with a cube-shaped "
                                "block head (rounded edges, warm brown skin, curly dark hair on top, round black glasses), "
                                "soft studio light, dark navy and gold set"),
+    # his pick 2026-12-17 ("I love #3"): our own square-head host in a flat 2D TV-cartoon look, whole body on screen
+    "tvflat": ("TV Cartoon", "A flat 2D TV cartoon, early-2000s Saturday-morning style: thick black outlines, flat bright "
+                             "colors, no shading; the host has a huge square block head, a small body, black sunglasses, "
+                             "a navy suit and gold tie"),
     "8bit": ("8-bit Game", "Flat 8-bit NES-era video game graphics: very big blocky pixels, only navy, gold and white, "
                            "no gradients, no shading, simple flat shapes on a plain navy background"),
 }
@@ -4899,7 +4903,7 @@ def _ass_time(t):
     return "{}:{:02d}:{:05.2f}".format(int(t // 3600), int(t % 3600 // 60), t % 60)
 
 
-def cartoon_ass(line, secs, start=0.0, end_pad=0.0, title="", words_on=True):
+def cartoon_ass(line, secs, start=0.0, end_pad=0.0, title="", words_on=True, low=False):
     """Big burned-in words for one shot: two or three words at a time, timed by their share of the letters.
     `title` (like "#1 FREELLMAPI") sits big and gold at the top for the whole shot."""
     words = re.sub(r"[{}\\\r\n]", " ", line).upper().split() if words_on else []
@@ -4918,7 +4922,8 @@ def cartoon_ass(line, secs, start=0.0, end_pad=0.0, title="", words_on=True):
            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
            "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
            "MarginR, MarginV, Encoding",
-           "Style: Cap,Arial Black,88,&H00FFFFFF,&H000000FF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,9,3,2,60,60,560,1",
+           "Style: Cap,Arial Black,88,&H00FFFFFF,&H000000FF,&H00000000,&H96000000,-1,0,0,0,100,100,0,0,1,9,3,2,60,60,{},1".format(
+               400 if low else 560),     # low: under a whole-body host's feet
            # gold words on a navy band, like the number cards in the countdown reel he sent
            "Style: Top,Arial Black,100,&H004AB5E3,&H000000FF,&H203E1A0B,&H00000000,-1,0,0,0,100,100,0,0,3,22,0,8,60,60,170,1",
            "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
@@ -4974,7 +4979,7 @@ def _cartoon_build(c, ff, voice, frames):
     if drawn and not ffmpeg_has(ff, "ass"):
         raise CartoonStop("Drawing needs the ass tool in ffmpeg, and this Mac's ffmpeg doesn't have it. Ask Claude in your project chat.")
     faces = drawn_faces(c, ff, parts) if drawn else None
-    levels = drawn_levels(ff, voice, frames, parts) if drawn and c["style"] in DRAWN_MOUTH else None
+    levels = drawn_levels(ff, voice, frames, parts) if drawn and (c["style"] in DRAWN_MOUTH or c["style"] in DRAWN_FULL) else None
     files = []
     for i, sc in enumerate(c["scenes"]):
         _cartoon_stage(c, "{} · shot {} of {}".format("Drawing" if drawn else "Putting it together", i + 1, len(c["scenes"])))
@@ -5014,7 +5019,7 @@ def _cartoon_build(c, ff, voice, frames):
 # Pictures are ASS vector drawings burned in by ffmpeg's libass, the same tool that already burns in the words.
 
 DRAWN_NAVY, DRAWN_GOLD, DRAWN_WHITE, DRAWN_RED = "0B1A3E", "E3B54A", "FFFFFF", "E5484D"
-DRAWN_ACCENT = {"block": "E3B54A", "pixel": "3AA0FF", "clay": "E8894A", "vinyl": "2EC4B6", "plush": "FF8FB1", "8bit": "E3B54A"}
+DRAWN_ACCENT = {"tvflat": "E3B54A", "block": "E3B54A", "pixel": "3AA0FF", "clay": "E8894A", "vinyl": "2EC4B6", "plush": "FF8FB1", "8bit": "E3B54A"}
 # where the host's face is in each 1024x1024 style picture: (left, top, size)
 DRAWN_FACE = {"block": (169, 70, 720), "pixel": (66, 240, 380), "clay": (69, 158, 400), "vinyl": (302, 110, 420), "plush": (312, 56, 400),
               "8bit": (4, 375, 300)}
@@ -5022,6 +5027,10 @@ DRAWN_FACE = {"block": (169, 70, 720), "pixel": (66, 240, 380), "clay": (69, 158
 
 # where the painted mouth is in a style picture: (centre x, centre y, width), 1024 x 1024; only these styles talk
 DRAWN_MOUTH = {"block": (478, 664, 120)}
+# styles whose host stands on screen with his whole body: (cut-out picture with see-through background in
+# static/cartoon, mouth centre x, centre y and width in that picture's pixels)
+DRAWN_FULL = {"tvflat": ("tvflat-cut.png", 223.4, 326.2, 48)}
+DRAWN_FULL_H, DRAWN_FULL_LISTEN_H, DRAWN_FULL_FEET = 640, 470, 1400     # his height talking / listening, where he stands
 
 
 def _circ(cx, cy, r):
@@ -5189,6 +5198,13 @@ def drawn_r(c):
     return 175 if c["style"] == "block" else 150
 
 
+def drawn_geo(c):
+    """Where the icon, its glow and the big words sit. A whole-body host needs the lower half, so they move up."""
+    if c["style"] in DRAWN_FULL:
+        return {"icon_y": 455, "icon": 280, "big_y": 690, "glow_y": 460}
+    return {"icon_y": 500, "icon": 380, "big_y": 800, "glow_y": 520}
+
+
 DRAWN_AVATAR_Y = 1100            # centre of the speakers' row, above the big words at the bottom
 
 
@@ -5196,23 +5212,29 @@ def drawn_back_ass(c, i, sc, secs):
     """The layer under the speaker's face: soft glow, drifting gold dots, the icon, the big words and the rings."""
     style, rnd, ev = c["style"], random.Random(i * 7919 + len(sc["say"])), []
     acc = DRAWN_ACCENT.get(style, DRAWN_GOLD)
+    geo = drawn_geo(c)
     ev.append((0, 0, secs + 1, "{{\\an7\\pos(0,0)\\1c{}\\1a&HC8&\\bord0\\shad0\\blur60\\p1}}{}".format(
-        _ass_col(acc), _circ(540, 520, 430))))
+        _ass_col(acc), _circ(540, geo["glow_y"], 430))))
     for _ in range(9):                               # slow gold dots rising, like dust in a light beam
         x, y, r = rnd.randint(60, 1020), rnd.randint(300, 1800), rnd.randint(5, 13)
         ev.append((1, 0, secs + 1, "{{\\an7\\move(0,0,0,{},0,{})\\1c{}\\1a&H{:02X}&\\bord0\\shad0\\blur3\\p1}}{}".format(
             -rnd.randint(80, 220), int((secs + 1) * 1000), _ass_col(DRAWN_GOLD), rnd.randint(110, 190), _circ(x, y, r))))
     icon = sc.get("icon") if sc.get("icon") in DRAWN_ICONS else "star"
-    ev += _drawn_icon(icon, style, 540, 500, 380, 0, secs + 1)
+    ev += _drawn_icon(icon, style, 540, geo["icon_y"], geo["icon"], 0, secs + 1)
     big = " ".join(re.sub(r"[{}\\\r\n]", " ", sc.get("big") or "").upper().split())
     if big:
         fs = max(70, min(128, int(1700 / max(6, len(big)))))
         ev.append((6, 0.35, secs + 1, "{{\\an5\\move(540,{},540,{},0,300)\\fad(160,0)\\fs{}\\1c{}\\3c{}\\bord6\\shad4\\4a&H60&}}{}".format(
-            800 + 40, 800, fs, _ass_col(DRAWN_WHITE), _ass_col(DRAWN_NAVY), big)))
+            geo["big_y"] + 40, geo["big_y"], fs, _ass_col(DRAWN_WHITE), _ass_col(DRAWN_NAVY), big)))
         w = min(900, int(len(big) * fs * 0.78))
         ev.append((6, 0.4, secs + 1, "{{\\an7\\pos({},{})\\fscx0\\t(0,300,\\fscx100)\\1c{}\\bord0\\shad0\\p1}}{}".format(
-            540 - w // 2, 800 + fs // 2 + 14, _ass_col(DRAWN_GOLD), _rect(0, 0, w, 14))))
+            540 - w // 2, geo["big_y"] + fs // 2 + 14, _ass_col(DRAWN_GOLD), _rect(0, 0, w, 14))))
     host_x, robot_x = drawn_layout(c)
+    if style in DRAWN_FULL:      # a whole-body host gets a soft gold spotlight on the floor instead of a ring
+        ev.append((7, 0, secs + 1, "{{\\an7\\pos(0,0)\\1c{}\\1a&HA0&\\bord0\\shad0\\blur18\\p1}}{}".format(
+            _ass_col(DRAWN_GOLD), "m {0} {1} b {0} {2} {3} {2} {3} {1} b {3} {4} {0} {4} {0} {1}".format(
+                host_x - 190, DRAWN_FULL_FEET - 6, DRAWN_FULL_FEET + 30, host_x + 190, DRAWN_FULL_FEET - 42))))
+        return _drawn_ass(ev)
     talk = "sidekick" if sc.get("who") == "sidekick" else "host"
     big = robot_x is None or talk == "host"
     r = drawn_r(c) if big else 112
@@ -5243,6 +5265,17 @@ def drawn_front_ass(c, i, sc, secs, extra=()):
 
 def drawn_faces(c, ff, parts):
     """His host's face cut from his style picture into a round picture: bright (talking) and dimmed (listening)."""
+    if c["style"] in DRAWN_FULL:
+        src, out = os.path.join(STATIC_DIR, "cartoon", DRAWN_FULL[c["style"]][0]), {}
+        for name, h, dim in (("talk", DRAWN_FULL_H, False), ("listen", DRAWN_FULL_LISTEN_H, True)):
+            path = os.path.join(parts, "body-{}.png".format(name))
+            res = subprocess.run([ff, "-y", "-loglevel", "error", "-i", src, "-vf", "scale=-2:{},format=rgba{}".format(
+                h, ",colorchannelmixer=rr=.55:gg=.55:bb=.6" if dim else ""), "-frames:v", "1", path],
+                capture_output=True, text=True, timeout=120)
+            if res.returncode != 0 or not os.path.exists(path):
+                raise CartoonStop("Couldn't get your host's picture ready. Nothing was charged. Press Try again.")
+            out[name] = path
+        return out
     left, top, size = DRAWN_FACE.get(c["style"], (312, 56, 400))
     src, out = os.path.join(STATIC_DIR, "cartoon", c["style"] + ".jpg"), {}
     for name, d, dim in (("talk", 2 * drawn_r(c), False), ("listen", 224, True)):
@@ -5255,6 +5288,11 @@ def drawn_faces(c, ff, parts):
             raise CartoonStop("Couldn't cut your host's face out of the style picture. Nothing was charged. Press Try again.")
         out[name] = path
     return out
+
+
+def full_width(c, h):
+    """Width of the whole-body host when he is `h` pixels tall (the cut-out is 434 x 700)."""
+    return int(round(h * 434 / 700.0 / 2)) * 2
 
 
 def drawn_levels(ff, voice, frames, parts):
@@ -5285,14 +5323,20 @@ def drawn_levels(ff, voice, frames, parts):
 def drawn_mouth(c, levels, secs, talking):
     """The host's mouth opening and closing with his voice: a dark oval with a tongue drawn over the painted mouth
     of his 3D style picture, moving with the same up-and-down bob as his face."""
+    full = DRAWN_FULL.get(c["style"])
     spot = DRAWN_MOUTH.get(c["style"])
-    if not spot or not levels or not talking:
+    if not (spot or full) or not levels or not talking:
         return []
-    left, top, size = DRAWN_FACE[c["style"]]
-    half = drawn_r(c)
-    k = 2.0 * half / size                                  # the talking face is 2 x radius across
     host_x, _ = drawn_layout(c)
-    mx, my, mw = host_x - half + (spot[0] - left) * k, DRAWN_AVATAR_Y - half + (spot[1] - top) * k, spot[2] * k
+    if full:
+        k = DRAWN_FULL_H / 700.0                             # the cut-out picture is 700 px tall
+        w = full_width(c, DRAWN_FULL_H)
+        mx, my, mw = host_x - w / 2.0 + full[1] * k, DRAWN_FULL_FEET - DRAWN_FULL_H + full[2] * k, full[3] * k
+    else:
+        left, top, size = DRAWN_FACE[c["style"]]
+        half = drawn_r(c)
+        k = 2.0 * half / size                                  # the talking face is 2 x radius across
+        mx, my, mw = host_x - half + (spot[0] - left) * k, DRAWN_AVATAR_Y - half + (spot[1] - top) * k, spot[2] * k
     ev = []
     for n, v in enumerate(levels):
         t0, t1 = n / 15.0, (n + 1) / 15.0
@@ -5303,7 +5347,7 @@ def drawn_mouth(c, levels, secs, talking):
         lip = "m {} {} b {} {} {} {} {} {} b {} {} {} {} {} {}".format(
             round(mx - w / 2), round(y), round(mx - w / 2), round(y + h), round(mx + w / 2), round(y + h), round(mx + w / 2), round(y),
             round(mx + w / 2), round(y - h * 0.25), round(mx - w / 2), round(y - h * 0.25), round(mx - w / 2), round(y))
-        ev.append((3, t0, t1, "{\\an7\\pos(0,0)\\1c&H1A1035&\\bord0\\shad0\\p1}" + lip))
+        ev.append((3, t0, t1, "{\\an7\\pos(0,0)\\1c&H1A1035&\\3c&H000000&\\bord2\\shad0\\p1}" + lip))
         if h > 16:   # a little tongue at the bottom of a wide-open mouth
             ev.append((3, t0, t1, "{{\\an7\\pos(0,0)\\1c&H5A4AB0&\\bord0\\shad0\\p1}}{}".format(
                 _circ(round(mx), round(y + h * 0.72), round(min(w * 0.22, h * 0.22))))))
@@ -5321,13 +5365,18 @@ def _drawn_part(ff, c, i, sc, frames, parts, subs, faces, levels=None):
     with open(os.path.join(parts, "words{}.ass".format(i + 1)), "w", encoding="utf-8") as fh:
         fh.write(cartoon_ass(sc["say"], secs, 0.15 if i == 0 else 0.0,
                              (0.6 if i == len(c["scenes"]) - 1 else 0.0) + float(c.get("voice_pause") or 0),
-                             title=sc.get("title") or "", words_on=subs))
+                             title=sc.get("title") or "", words_on=subs, low=c["style"] in DRAWN_FULL))
     fonts = "/System/Library/Fonts/Supplemental"
     fd = ":fontsdir=" + fonts if os.path.exists(os.path.join(fonts, "Arial Black.ttf")) else ""
     host_x, robot_x = drawn_layout(c)
     talking = sc.get("who") != "sidekick" or robot_x is None
     face = faces["talk" if talking else "listen"]
     half = drawn_r(c) if talking else 112
+    if c["style"] in DRAWN_FULL:
+        h = DRAWN_FULL_H if talking else DRAWN_FULL_LISTEN_H
+        ox, oy = host_x - full_width(c, h) // 2, DRAWN_FULL_FEET - h
+    else:
+        ox, oy = host_x - half, DRAWN_AVATAR_Y - half
     bob = "+8*sin(2*PI*1.8*t)" if talking else ""
     if ffmpeg_has(ff, "gradients"):
         bg = "gradients=s=1080x1920:c0=0x0B1A3E:c1=0x18306A:x0=540:y0=0:x1=540:y1=1920:speed=0.004:r=30"
@@ -5336,7 +5385,7 @@ def _drawn_part(ff, c, i, sc, frames, parts, subs, faces, levels=None):
     graph = ("[0:v]format=yuv420p,ass=back{n}.ass{fd}[b];[1:v]format=rgba[f];"
              "[b][f]overlay=x={x}:y='{y}{bob}':eval=frame:shortest=0[o];"
              "[o]ass=front{n}.ass{fd},ass=words{n}.ass{fd},setsar=1[v]").format(
-        n=i + 1, fd=fd, x=host_x - half, y=DRAWN_AVATAR_Y - half, bob=bob)
+        n=i + 1, fd=fd, x=ox, y=oy, bob=bob)
     nice = ["nice", "-n", "15"] if shutil.which("nice") else []
     res = subprocess.run(nice + [ff, "-y", "-loglevel", "error", "-f", "lavfi", "-i", bg, "-loop", "1", "-framerate", "30",
                                  "-i", face, "-filter_complex", graph, "-map", "[v]", "-frames:v", str(frames), "-an",
