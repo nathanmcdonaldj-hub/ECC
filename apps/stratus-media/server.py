@@ -676,7 +676,7 @@ def clip_public(rec):
     out = {k: rec.get(k) for k in (
         "id", "source", "num", "status", "caption", "hashtags", "platforms",
         "time", "why", "music", "voice_text", "voice", "voice_when", "notes", "posted_at", "results", "missing",
-        "tiktok_done", "redo", "metrics", "metrics_at", "outside", "yt_title")}
+        "tiktok_done", "redo", "metrics", "metrics_at", "outside", "yt_title", "hook")}
     out["posting"] = rec["id"] in _POSTING
     out["ai"] = clip_ai(rec)
     out["video_url"] = "/media?f=" + urllib.parse.quote(rec["id"])
@@ -1772,16 +1772,132 @@ def run_manager_tool(name, args):
     return "Unknown tool.", None
 
 
+# ---------------------------------------------------------------- hooks
+
+# The hook writer (2026-12-18, his ask): Claude writes 5 hook lines off 21 proven formulas, the scorer
+# (hooks/hookscore.py from Jakeschincariol/youtube-agent-skill, MIT) grades each 0-100, and the best one
+# becomes the first line of the caption. Runs by itself for every new clip (inside write_captions, so it is
+# done before Auto-approve can post), and on demand from the "Generate a hook" buttons.
+_HOOKSCORE = None
+
+
+def hookscore():
+    global _HOOKSCORE
+    if _HOOKSCORE is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("hookscore", os.path.join(APP_DIR, "hooks", "hookscore.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _HOOKSCORE = mod
+    return _HOOKSCORE
+
+
+def hook_formulas_text():
+    return "; ".join("{}: {}".format(f["name"], f["shape"]) for f in hookscore().FORMULAS)
+
+
+def grade_hooks(lines):
+    """Score hook lines, best first: [{text, score, band, formula, weakest, tip}]."""
+    hs = hookscore()
+    out = []
+    for t in dict.fromkeys(str(x).strip().strip('"') for x in lines if str(x).strip()):
+        parts, verdict, name, _hits = hs.score(t)
+        low = min(parts, key=parts.get)
+        out.append({"text": t[:200], "score": verdict, "band": hs.band(verdict), "formula": name,
+                    "weakest": low.title(), "tip": hs.FIX[low]})
+    out.sort(key=lambda r: -r["score"])
+    return out
+
+
+def hook_record(graded):
+    best = graded[0]
+    return dict(best, options=graded[:2], at=now_iso())
+
+
+HOOK_RULES = ("Hook lines are the first 2 seconds of a faceless 9:16 short for the Stratus House account "
+              "(blunt, confident, no hype words, no \"hey guys\"). Each hook: 9-15 words, says \"you\" early, "
+              "uses a number or a named thing when it is TRUE from the notes (never invent stats), opens a "
+              "question the viewer can't close, names what it costs them. Each of the 5 uses a DIFFERENT formula "
+              "from: {formulas}.")
+
+HOOK_PROMPT = """Write 5 hook lines for this video idea.
+
+{rules}
+
+Idea: {idea}
+
+Reply with ONLY a JSON array of 5 strings."""
+
+
+def generate_hooks(idea):
+    """5 hooks from Claude, graded. Returns (graded list, error message or None)."""
+    if not secrets().get("anthropic_key"):
+        return [], "Add your Claude key in Settings first."
+    model = STATE["chat"].get("model") or CONFIG["default_model"]
+    try:
+        resp = call_claude({"max_tokens": 1200, "messages": [{"role": "user", "content": HOOK_PROMPT.format(
+            rules=HOOK_RULES.format(formulas=hook_formulas_text()), idea=idea[:2000])}]}, model)
+    except ClaudeError as exc:
+        claude_error_to_alert("Caption Writer", exc)
+        return [], "Couldn't reach Claude. Try again in a minute."
+    m = re.search(r"\[.*\]", text_of(resp.get("content", [])), re.S)
+    try:
+        lines = json.loads(m.group(0)) if m else []
+    except ValueError:
+        lines = []
+    graded = grade_hooks([x for x in lines if isinstance(x, str)])
+    return graded, (None if graded else "Claude's answer came back unreadable. Press it again.")
+
+
+def r_hook(d):
+    """Generate a hook. With "id": for that desk clip, and the best one replaces the caption's first line.
+    With "idea": just return the best 2 for any idea (Cartoon Studio, a new short)."""
+    cid = d.get("id")
+    if cid:
+        with LOCK:
+            rec = STATE["clips"].get(cid)
+            if not rec:
+                return {"ok": False, "message": "Clip not found."}
+            if rec.get("status") not in ("new", "ready"):
+                return {"ok": False, "message": "That clip is already approved or posted."}
+            idea = "Source video: {}\nNotes: {}\nCurrent caption: {}".format(
+                rec.get("source", ""), (rec.get("notes") or "")[:1200], rec.get("caption", ""))
+        graded, err = generate_hooks(idea)
+        if err:
+            return {"ok": False, "message": err}
+        with LOCK:
+            rec = STATE["clips"].get(cid)
+            if not rec or rec.get("status") not in ("new", "ready"):
+                return {"ok": False, "message": "That clip moved on while the hook was being written."}
+            lines = (rec.get("caption") or "").split("\n")
+            rest = lines[1:] if len(lines) > 1 else []
+            rec["caption"] = "\n".join([graded[0]["text"]] + rest).strip()
+            rec["hook"] = hook_record(graded)
+            persist()
+        return {"ok": True, "message": "New hook: {} ({}).".format(graded[0]["score"], graded[0]["band"]),
+                "hooks": graded[:2]}
+    idea = (d.get("idea") or "").strip()
+    if not idea:
+        return {"ok": False, "message": "Type your video idea first."}
+    graded, err = generate_hooks(idea)
+    if err:
+        return {"ok": False, "message": err}
+    return {"ok": True, "message": "Best hook scores {} ({}).".format(graded[0]["score"], graded[0]["band"]),
+            "hooks": graded[:2]}
+
+
 # ---------------------------------------------------------------- captions
 
 CAPTION_PROMPT = """Write social posts for these short vertical clips for the Stratus House \
 account (niches: business, success, fitness, anti-aging, dogs, funny). For each clip return: \
-caption = a hook line (first 2 seconds energy) + a short call to action, no hashtags inside; \
+hooks = 5 hook lines (see the hook rules below); cta = one short call to action, no hashtags inside; \
 hashtags = 3-5 hashtags in one string; platforms = subset of ["instagram","youtube","tiktok"]; \
 time = best local posting time as YYYY-MM-DDTHH:MM within the next 4 days, spaced at least \
 one day apart, never earlier than {earliest}; why = one short reason for the time. No typos.
 
-Reply with ONLY a JSON array of objects with keys id, caption, hashtags, platforms, time, why.
+Hook rules: {hook_rules}
+
+Reply with ONLY a JSON array of objects with keys id, hooks, cta, hashtags, platforms, time, why.
 
 Clips:
 {clips}"""
@@ -1829,7 +1945,8 @@ def write_captions(force_ids=None):
         began = time.time()
         try:
             resp = call_claude({"max_tokens": 4000, "messages": [{"role": "user", "content":
-                                CAPTION_PROMPT.format(earliest=earliest, clips=listing)}]}, model)
+                                CAPTION_PROMPT.format(earliest=earliest, clips=listing,
+                                                     hook_rules=HOOK_RULES.format(formulas=hook_formulas_text()))}]}, model)
             break
         except ClaudeError as exc:
             # A dropped connection is usually back a few seconds later: try again before raising an alert.
@@ -1855,7 +1972,13 @@ def write_captions(force_ids=None):
             rec = STATE["clips"].get(it.get("id"))
             if not rec or rec.get("status") != "new":
                 continue
-            rec["caption"] = it.get("caption", "").strip()
+            graded = grade_hooks([x for x in (it.get("hooks") or []) if isinstance(x, str)])
+            cta = str(it.get("cta") or "").strip()
+            if graded:
+                rec["caption"] = (graded[0]["text"] + ("\n" + cta if cta else "")).strip()
+                rec["hook"] = hook_record(graded)
+            else:
+                rec["caption"] = (str(it.get("caption") or "").strip() or cta)
             rec["hashtags"] = it.get("hashtags", "").strip()
             pl = [p for p in it.get("platforms", []) if p in all_platforms()]
             rec["platforms"] = list(dict.fromkeys(pl + list(auto_platforms())))
@@ -6566,6 +6689,7 @@ ROUTES = {
     "/api/reveal": r_reveal,
     "/api/post-now": r_post_now,
     "/api/captions": r_captions,
+    "/api/hook": r_hook,
     "/api/music-preview": r_music_preview,
     "/api/chat": r_chat,
     "/api/model": r_model,

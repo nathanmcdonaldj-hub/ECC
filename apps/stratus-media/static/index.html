@@ -268,6 +268,9 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu
 .chip{border:1px solid var(--line);background:#13215c;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700}
 .chip.on{border-color:var(--gold);color:var(--gold2);background:rgba(227,181,74,.12)}
 .why{font-size:12px;color:var(--mute)}
+.hookscore{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin-right:6px;background:#3a2226;color:#ff9b9b}
+.hookscore.strong{background:#1d3a2c;color:#7be3a0}.hookscore.workable{background:#3a3320;color:#f0d27a}
+.hookrow{padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top}
 th{color:var(--gold2);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
@@ -410,6 +413,11 @@ let hideOn = (() => { try { return localStorage.getItem("hideStreamer") === "1";
 let openStation = null;  // station currently shown in the sheet
 let voiceOn = (() => { try { return localStorage.getItem("voice") !== "off"; } catch (e) { return true; } })();
 
+const HOOK_UI = {idea: "", hooks: []};
+function hookList(hooks, copy) {
+  return hooks.map((h, i) => `<div class="hookrow"><span class="hookscore ${h.band.toLowerCase()}">${h.score} · ${esc(h.band)}</span><b>${i ? "Runner-up" : "★ Best"}:</b> ${esc(h.text)}
+    <div class="muted" style="font-size:11px">${esc(h.formula)} · weakest: ${esc(h.weakest)}, ${esc(h.tip)}</div>${copy ? `<button class="btn sm" data-hookcopy="${esc(h.text)}">Copy</button>` : ""}</div>`).join("");
+}
 async function api(path, body) {
   const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})});
   let j = {}; try { j = await r.json(); } catch (e) {}
@@ -682,7 +690,11 @@ const SHEETS = {
     ${S.redo.length ? S.redo.map(c => `<div class="box"><b>Clip ${c.num} · ${esc(c.source)}</b><span class="muted">“${esc(c.redo?.note)}”</span></div>`).join("") : `<p class="muted">None. To redo a clip, open Your Desk and press Redo, or tell the manager.</p>`}`,
   captions: () => `
     <div class="box"><span>The Caption Writer drafts a hook line, a call to action, 3–5 hashtags, the platforms and the best time for each new clip, after each clipping run.</span>
-    <div><button class="btn go" id="capGo">Write captions now</button></div></div>`,
+    <div><button class="btn go" id="capGo">Write captions now</button></div></div>
+    <div class="box"><b>✨ Hook writer</b><span class="muted" style="font-size:12px">For every new clip, hooks write themselves: 5 tries from 21 proven hook formulas, each scored 0–100, and the best one becomes the caption's first line. On autopilot too. Want a hook for any idea? Type it here.</span>
+      <label class="f">Your video idea<textarea id="hookIdea" rows="2" placeholder="e.g. One burpee works 8 muscles">${esc(HOOK_UI.idea)}</textarea></label>
+      <div class="row"><button class="btn go" id="hookGo">✨ Generate a hook</button></div>
+      ${HOOK_UI.hooks.length ? hookList(HOOK_UI.hooks, true) : ""}</div>`,
   desk: () => {
     const list = S.clips_waiting;
     const sched = S.clips_scheduled || [];
@@ -700,6 +712,7 @@ const SHEETS = {
           ${c.yt_title ? `<div class="muted" style="font-size:12px">YouTube title: <b>${esc(c.yt_title)}</b></div>` : ""}
           <div class="chips">${platformChips(c.platforms, c.id)}<button class="chip ${c.ai ? "on" : ""}" data-aimade="1" title="On: TikTok shows “Creator labeled as AI-generated” on this video">🤖 AI-made · TikTok label</button></div>
           <label class="f">When<input type="datetime-local" data-f="time" value="${esc(c.time || "")}"></label>
+          <div class="row">${c.hook ? `<span class="hookscore ${c.hook.band.toLowerCase()}" title="${esc(c.hook.formula)} · weakest: ${esc(c.hook.weakest)} (${esc(c.hook.tip)})">Hook ${c.hook.score} · ${esc(c.hook.band)}</span>` : ""}<button class="btn sm" data-hookclip="${esc(c.id)}">✨ Generate a hook</button></div>
           ${c.why ? `<div class="why">Why this time: ${esc(c.why)}</div>` : ""}
           <label class="f">Light background music ${S.music_ready ? "" : "<span style='color:var(--bad)'>(mixer not installed)</span>"}${musicSelect(c.music || "none", c.id)}</label>
           <label class="f">🗣️ Voice saying a line (optional, free Mac voice)<textarea data-f="voice_text" rows="2" placeholder="e.g. Wait for what he does next…">${esc(c.voice_text || "")}</textarea></label>
@@ -1490,6 +1503,21 @@ document.addEventListener("click", async e => {
     return toast(bad.length ? bad.map(p => p.name + CONN_SAY[p.state]).join(", ") : "All connected ✓");
   }
   if (d.retry) return api("/api/retry", {error_id: d.retry});
+  if (t.id === "hookGo") {
+    HOOK_UI.idea = ($("#hookIdea") || {}).value || "";
+    if (!HOOK_UI.idea.trim()) return toast("Type your video idea first.");
+    if (demo) return toast("Demo: on your real dashboard this writes 5 hooks and shows the best 2 with scores.");
+    t.disabled = true; t.textContent = "Writing hooks…";
+    const j = await api("/api/hook", {idea: HOOK_UI.idea});
+    if (j.hooks) { HOOK_UI.hooks = j.hooks; if (openStation) renderSheet(openStation, true); }
+    return;
+  }
+  if (d.hookclip) {
+    if (demo) return toast("Demo: on your real dashboard this writes a new hook for this clip.");
+    t.disabled = true; t.textContent = "Writing hooks…";
+    return api("/api/hook", {id: d.hookclip});
+  }
+  if (d.hookcopy) return copyText(d.hookcopy);
   if (t.id === "capGo") { t.disabled = true; t.textContent = "Writing…"; return api("/api/captions"); }
   if (d.plat || d.aimade) { t.classList.toggle("on"); return; }
   if (d.style) { t.parentElement.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === t)); return; }
