@@ -1,63 +1,63 @@
 {
-  "report": 26,
-  "date": "2026-12-16",
-  "generated_at": "2026-12-17T02:52:23Z",
+  "report": 27,
+  "date": "2026-12-17",
+  "generated_at": "2026-12-18T02:52:07Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "#1 has a short window: Doomsday interview meme is new (231 creators) and the movie opens Dec 18. Post by Friday.",
-    "#1 needs the trend's own sound; some business accounts can't use trending sounds. Check it plays before posting.",
-    "No controversial idea: 'prince treatment' who-pays debate is from Nov 21 (stale); religion and politics had nothing confirmable this week."
+    "Doomsday meme doubled: 231 to 562 creators in a day, now #1 on TikTok; movie opens today. #2 is a second version in a new niche. Post by Saturday.",
+    "No controversial idea: the who-pays stories (RichTok 'won't split bills') had no confirmable date; news results were sports.",
+    "#1 is a light debate on purpose: regifting divides people every December, no politics, no reach penalty. First debate pick since Report #9."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Funny + Business",
-      "title": "\"Me at Christmas dinner explaining my business\"",
-      "length": "8-12 s",
-      "why": "Doomsday movie interview meme: 231 creators in 7 days, new this week (Virlo, Dec 16); first big post Dec 9 (meme.com). Movie opens Dec 18.",
-      "hook": "On screen: \"Me at Christmas dinner explaining my business plan to the family:\"",
-      "caption": "They'll get it when I'm rich 😂 Tag the family member who doesn't ask #entrepreneur #christmas #doomsday #businessowner #relatable",
-      "sound": "Trending \"Doomsday movie interview\" sound in TikTok; may not be offered on business accounts, check before posting.",
-      "post_time": "Thu Dec 17, 6-8 PM Phoenix. Night before the movie opens, meme at peak.",
+      "niche": "Podcasts & debates",
+      "title": "\"Is regifting rude?\"",
+      "length": "20-25 s",
+      "why": "Answer-a-viral-take/debate format, 17x usual views across 8 accounts (Volume, Health and wellness, Dec 16). Regifting is a yearly December fight; gift-swap season peaks this week.",
+      "hook": "Host 2: \"If you regift my present, we are not friends anymore.\"",
+      "caption": "Smart or rude? Be honest, have you done it? 👀👇 #debate #podcast #christmas #regifting #hottake",
+      "sound": "AI voices over a low holiday library instrumental. Safe everywhere.",
+      "post_time": "Sat Dec 19, 5-7 PM Phoenix. Weekend of office and family gift swaps.",
       "build_plan": [
-        "AI visuals: festive dinner table, a hand turns a laptop of bright charts to the family, 3 s, on \"Doomsday. Doomsday.\"",
-        "On \"You like that?\" zoom on the screen: \"Q1: World domination.\"",
-        "On \"Not really\" a relative quietly passes the potatoes. Text: \"Every. Single. Year. 😂\""
+        "AI visuals: two original hosts at mics, split screen, wrapped gift between them.",
+        "AI voices trade 4 lines; Host 1 ends: \"It's not rude if they never find out.\"",
+        "Text: \"REGIFT: SMART ✅ or RUDE ❌? Comment 👇\""
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Anti-aging",
-      "title": "\"If you're over 40, you can't skip sunscreen in winter\"",
-      "length": "10-12 s",
-      "why": "Name-the-exact-sub-group format, 26x usual views across 7 accounts (Volume, Health and wellness, Dec 16), top on that page.",
-      "hook": "On screen: \"If you're over 40, you cannot afford to skip sunscreen in winter.\"",
-      "caption": "Winter doesn't mean a day off for SPF ☁️☀️ Save this #antiaging #skincare #sunscreen #over40",
-      "sound": "Calm, cool-toned library track. Safe everywhere.",
-      "post_time": "Sat Dec 19, 8-10 AM Phoenix. Weekend skincare routine time.",
+      "niche": "Funny + Fitness",
+      "title": "\"Me explaining my leg-day split at Christmas\"",
+      "length": "8-12 s",
+      "why": "Doomsday movie interview meme is #1 on TikTok, 562 creators, up from 231 a day earlier (Virlo, Dec 17). Movie opens Dec 18. Fitness-crowd version of last night's idea.",
+      "hook": "On screen: \"Me explaining my 6-day split to the family at Christmas:\"",
+      "caption": "Nobody asked. I explained anyway 😂 Tag the gym bro in your family #gymhumor #fitness #christmas #doomsday #legday",
+      "sound": "Trending \"Doomsday movie interview\" sound in TikTok; may not be offered on business accounts, check before posting.",
+      "post_time": "Fri Dec 18, 6-8 PM Phoenix. Opening night, meme at peak.",
       "build_plan": [
-        "AI visuals: gray winter sky; faceless driver with sun through the side window, 4 s.",
-        "Gold rays pass through clouds and glass. Text: \"Clouds and windows don't stop UVA.\"",
-        "AI voice: \"The rays that age your skin don't take winter off.\" Text: \"SPF every morning. All year.\""
+        "AI visuals: holiday kitchen, hand taps a whiteboard on the fridge \"PUSH / PULL / LEGS x2,\" 3 s on \"Doomsday. Doomsday.\"",
+        "On \"You like that?\" zoom on \"LEGS x2\" circled in red.",
+        "On \"Not really\" grandma reaches past for the gravy. Text: \"They'll respect me in January 😂\""
       ]
     },
     {
       "rank": 3,
       "pick": false,
       "niche": "Success",
-      "title": "\"Tell me, do you recognize me? 2026 vs 2027\"",
-      "length": "8-10 s",
-      "why": "\"Tell me baby do you recognize me\" glow-up is #1 on TikTok, 359 creators, new this week (Virlo, Dec 16).",
-      "hook": "On screen: \"Me in 2026 vs me in 2027. Do you recognize me?\"",
-      "caption": "2027 glow-up starts at the desk 💼 What's changing for you? 👇 #success #glowup #newyear2027 #discipline #entrepreneur",
-      "sound": "Trending \"Tell me baby\" sound in TikTok; may not be offered on business accounts. Library beat drop as backup.",
-      "post_time": "Sun Dec 20, 6-8 PM Phoenix. Sunday-night weekly reset.",
+      "title": "\"2027 is 14 days away. Do these 3 things first.\"",
+      "length": "12-15 s",
+      "why": "Calendar-date advice format, 16x usual views across 11 accounts (Volume, Health and wellness, Dec 16), steady all week. Success not picked since Report #16.",
+      "hook": "On screen: \"2027 is 14 days away. Do these 3 things before it.\"",
+      "caption": "Start now and you're 2 weeks ahead of everyone ⏰ Which one are you doing? 👇 #success #newyear2027 #discipline #goals #mindset",
+      "sound": "Clock-tick build-up library track. Safe everywhere.",
+      "post_time": "Sun Dec 20, 7-9 AM Phoenix. Sunday-morning planning.",
       "build_plan": [
-        "AI visuals: messy dim desk at night (energy drinks, cracked phone, bills), 3 s.",
-        "Beat drop: hard cut to the same desk clean, sunlit, planner, two monitors, gym bag, 3 s.",
-        "Text: \"Same desk. New rules. 2027.\" End tag."
+        "AI visuals: clock ticking toward midnight, faceless person at a desk with a notebook, 3 s.",
+        "Text fills in: \"1. Write your 1 goal, not 10. 2. Delete 3 apps that steal your time. 3. Start your wake-up time now, not Jan 1.\"",
+        "AI voice: \"Everyone starts January 1st. Start December 18th and you're two weeks ahead.\" End tag."
       ]
     }
   ]
