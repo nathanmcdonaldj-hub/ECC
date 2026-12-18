@@ -1817,7 +1817,7 @@ def hook_record(graded):
 HOOK_RULES = ("Hook lines are the first 2 seconds of a faceless 9:16 short for the Stratus House account "
               "(blunt, confident, no hype words, no \"hey guys\"). Each hook: 9-15 words, says \"you\" early, "
               "uses a number or a named thing when it is TRUE from the notes (never invent stats), opens a "
-              "question the viewer can't close, names what it costs them. Each of the 5 uses a DIFFERENT formula "
+              "question the viewer can't close (use words like why, how, but, nobody, almost; never answer it in the same line), names what it costs them. Each of the 5 uses a DIFFERENT formula "
               "from: {formulas}.")
 
 HOOK_PROMPT = """Write 5 hook lines for this video idea.
@@ -1835,7 +1835,7 @@ def generate_hooks(idea):
         return [], "Add your Claude key in Settings first."
     model = STATE["chat"].get("model") or CONFIG["default_model"]
     try:
-        resp = call_claude({"max_tokens": 1200, "messages": [{"role": "user", "content": HOOK_PROMPT.format(
+        resp = call_claude({"max_tokens": 4000, "messages": [{"role": "user", "content": HOOK_PROMPT.format(
             rules=HOOK_RULES.format(formulas=hook_formulas_text()), idea=idea[:2000])}]}, model)
     except ClaudeError as exc:
         claude_error_to_alert("Caption Writer", exc)
@@ -1944,7 +1944,7 @@ def write_captions(force_ids=None):
     for attempt in (1, 2, 3):
         began = time.time()
         try:
-            resp = call_claude({"max_tokens": 4000, "messages": [{"role": "user", "content":
+            resp = call_claude({"max_tokens": 8000, "messages": [{"role": "user", "content":
                                 CAPTION_PROMPT.format(earliest=earliest, clips=listing,
                                                      hook_rules=HOOK_RULES.format(formulas=hook_formulas_text()))}]}, model)
             break
