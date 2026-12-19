@@ -1,0 +1,64 @@
+{
+  "report": 28,
+  "date": "2026-12-18",
+  "generated_at": "2026-12-19T02:52:04Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "#1 is political: expect reduced reach on Instagram/Threads. Debate the policy, not people; original AI hosts, no politician-like voices.",
+    "Keep #1 exact: say 'proposed', not 'passed'. 10% cap on card interest; supporters say it saves money, banks say some lose cards/rewards. No other numbers.",
+    "Doomsday meme is slowing (608, up from 562); movie opened with mixed reviews. Left out tonight."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Controversial (politics + money)",
+      "title": "\"Should credit card interest be capped at 10%?\"",
+      "length": "20-25 s",
+      "why": "Banks lobbying to block a proposed 10% card-interest cap (AP via local papers, Dec 13; PaymentExpert, Dec 14); Consumer Finance Monitor warning, Dec 7. Trump first proposed it Jan 12 (NPR).",
+      "hook": "Host 1: \"What if your credit card could never charge you more than 10%?\"",
+      "caption": "10% cap on credit cards: help or hurt? Pick a side 👇 #debate #podcast #creditcards #money #finance",
+      "sound": "AI voices over a low, serious library instrumental. Safe everywhere.",
+      "post_time": "Mon Dec 21, 12-2 PM Phoenix. Lunch-break holiday bill checking.",
+      "build_plan": [
+        "AI visuals: two original hosts at mics, split screen, giant credit card with glowing \"10%\" behind them.",
+        "AI voices trade 4 lines; Host 2 ends: \"Cheaper credit sounds great, until you can't get any.\"",
+        "Text: \"CAP IT ✅ or LEAVE IT ❌? Comment 👇\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Anti-aging",
+      "title": "\"Christmas photos are a week away. Do this for your face.\"",
+      "length": "12-15 s",
+      "why": "Calendar-date advice format, 22x usual views across 9 accounts (Volume, Health and wellness, Dec 18), up from 16x. \"Losing our baby faces\" climbing again, 357 creators (Virlo, Dec 19).",
+      "hook": "On screen: \"Christmas photos are 7 days away. Do this for your face before them.\"",
+      "caption": "7 days to photo-ready 🎄✨ Which one are you starting tonight? #antiaging #skincare #christmas #glowup",
+      "sound": "Soft holiday library instrumental. Safe everywhere.",
+      "post_time": "Sat Dec 19, 9-11 AM Phoenix. 6 days left to follow it.",
+      "build_plan": [
+        "AI visuals: advent-style calendar boxes flipping open, 1 s each.",
+        "Box text: \"Water first thing,\" \"SPF daily,\" \"Bed by 11,\" \"Less salt the night before,\" \"Cold spoon under the eyes.\"",
+        "Christmas morning glowing faceless profile in tree lights. AI voice: \"Ready for every photo.\""
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Fitness",
+      "title": "\"5 back moves to do at your in-laws'\"",
+      "length": "10-12 s",
+      "why": "Rapid-cut exercise demos with reps format, 17x usual views across 10 accounts (Volume, Fitness, Dec 18), steady all week.",
+      "hook": "On screen: \"5 back moves to do in your in-laws' guest room:\"",
+      "caption": "10 minutes of peace and a stronger back 😂 Save it for the trip #fitness #homeworkout #backworkout #holidays #noequipment",
+      "sound": "Upbeat holiday workout library track. Safe everywhere.",
+      "post_time": "Tue Dec 22, 6-8 AM Phoenix. Family travel day.",
+      "build_plan": [
+        "AI visuals: faceless person in a guest room, 5 cuts: superman hold, reverse snow angel, bird dog, towel row on the door, wall angel.",
+        "Reps on screen: \"30 s,\" \"12,\" \"10 each,\" \"15,\" \"12.\"",
+        "Knock at the door. AI voice: \"Five more minutes, I'm working out.\""
+      ]
+    }
+  ]
+}
