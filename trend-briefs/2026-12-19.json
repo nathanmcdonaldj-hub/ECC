@@ -1,0 +1,64 @@
+{
+  "report": 29,
+  "date": "2026-12-19",
+  "generated_at": "2026-12-20T02:52:15Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "#3's news hook has no date: Fox stations report a Waffle House 20% to-go fee backlash, page undated. Video never names the restaurant; it debates tipping on takeout.",
+    "Skipped a gender-roles story: the SNL 'Sister' caregiving sketch is still discussed but aired mid-November.",
+    "#1's 27x comes from only 6 accounts; it works when people forward it to a partner, so the caption must ask for that."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Success",
+      "title": "\"Building a business after your 9-5? Every partner needs to know this.\"",
+      "length": "15-20 s",
+      "why": "Written-for-the-person-you-forward-it-to format, 27x usual views across 6 accounts (Volume, Family and pets, Dec 19), new in the top 5. Success not picked since Report #16.",
+      "hook": "On screen: \"Building a business after your 9-5? Every partner needs to know this:\"",
+      "caption": "Send this to the one who waits up for you 🖤 #entrepreneur #sidehustle #success #relationships #grind",
+      "sound": "Slow, emotional piano library track. Safe everywhere.",
+      "post_time": "Sun Dec 20, 8-10 PM Phoenix. Couples on the couch, forwards happen.",
+      "build_plan": [
+        "AI visuals: faceless person at a kitchen table at 11 PM, laptop glow, partner's silhouette in the doorway, 4 s.",
+        "Text: \"I'm not ignoring you. I'm building us a way out.\" / \"The quiet nights are the investment.\" / \"Your support is the reason I don't quit.\"",
+        "Soft AI voice: \"Send this to the one who waits up.\" End tag."
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Funny + Dogs",
+      "title": "\"Every dog when you open a present\"",
+      "length": "8-10 s",
+      "why": "'Every [role] when...' format, 13x usual views across 9 accounts (Volume, Culture and creative, Dec 19). Christmas morning 6 days away.",
+      "hook": "On screen: \"Every dog when you open literally any present:\"",
+      "caption": "Every. Single. Box. 😂🐾 Tag a dog who thinks it's all for them #dogsoftiktok #christmas #funnydogs #dogmom #dogdad",
+      "sound": "Playful holiday library track. Safe everywhere.",
+      "post_time": "Wed Dec 23, 6-8 PM Phoenix. Wrapping-and-scrolling night.",
+      "build_plan": [
+        "AI visuals: dog by the tree, head tilting at each unwrap: socks, sweater, candle, 1.5 s each.",
+        "Text: \"For me?\" \"For me??\" \"FOR ME???\"",
+        "Last box is a squeaky toy; dog goes wild. Text: \"Finally. Justice. 🐾\""
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Podcasts & debates",
+      "title": "\"Should you tip on takeout?\"",
+      "length": "20-25 s",
+      "why": "Fox stations running 'Waffle House's mandatory 20% takeout fee sparks backlash' (page undated). Tipping fight peaks with holiday takeout.",
+      "hook": "Host 1: \"You want 20% for handing me a bag?\"",
+      "caption": "Tip on takeout: yes or no? No fence-sitting 👇 #debate #podcast #tipping #takeout #hottake",
+      "sound": "AI voices over a low library beat. Safe everywhere.",
+      "post_time": "Mon Dec 21, 5-7 PM Phoenix. Dinner-order time.",
+      "build_plan": [
+        "AI visuals: two original hosts at mics, split screen, takeout bag and glowing tip screen between them.",
+        "AI voices trade 4 lines; Host 2 ends: \"Skip the tip, and watch how your order comes out next time.\"",
+        "Text: \"TIP ON TAKEOUT? ✅ or ❌ Comment 👇\""
+      ]
+    }
+  ]
+}
