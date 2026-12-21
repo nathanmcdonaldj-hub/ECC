@@ -1,63 +1,63 @@
 {
-  "report": 29,
-  "date": "2026-12-19",
-  "generated_at": "2026-12-20T02:52:15Z",
+  "report": 30,
+  "date": "2026-12-20",
+  "generated_at": "2026-12-21T02:52:25Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "#3's news hook has no date: Fox stations report a Waffle House 20% to-go fee backlash, page undated. Video never names the restaurant; it debates tipping on takeout.",
-    "Skipped a gender-roles story: the SNL 'Sister' caregiving sketch is still discussed but aired mid-November.",
-    "#1's 27x comes from only 6 accounts; it works when people forward it to a partner, so the caption must ask for that."
+    "No controversial idea: only fresh item was a Trump G20 photo-lineup spat (Al Jazeera, Dec 16), too small; 'war on Christmas' stories are last year's.",
+    "#1 is health: say 'common causes' (sleep, salt, allergies, genetics). No cures, products or 'gone in 3 days'.",
+    "Christmas is 5 days out: #2 must go up by Thursday."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Success",
-      "title": "\"Building a business after your 9-5? Every partner needs to know this.\"",
-      "length": "15-20 s",
-      "why": "Written-for-the-person-you-forward-it-to format, 27x usual views across 6 accounts (Volume, Family and pets, Dec 19), new in the top 5. Success not picked since Report #16.",
-      "hook": "On screen: \"Building a business after your 9-5? Every partner needs to know this:\"",
-      "caption": "Send this to the one who waits up for you 🖤 #entrepreneur #sidehustle #success #relationships #grind",
-      "sound": "Slow, emotional piano library track. Safe everywhere.",
-      "post_time": "Sun Dec 20, 8-10 PM Phoenix. Couples on the couch, forwards happen.",
+      "niche": "Anti-aging",
+      "title": "\"Dark circles in your 40s? Here's what's going on.\"",
+      "length": "12-15 s",
+      "why": "Exact-age-in-the-hook format, 24x usual views across 7 accounts (Volume, Health and wellness, Dec 20). \"Losing our baby faces\" still rising, 301 creators (Virlo, Dec 20). Anti-aging not picked since Report #21.",
+      "hook": "On screen: \"Dark circles in your 40s? Here's what's actually going on.\"",
+      "caption": "It's usually one of these 4 👀 Which one is yours? #antiaging #darkcircles #skincare #over40",
+      "sound": "Calm morning library track. Safe everywhere.",
+      "post_time": "Tue Dec 22, 7-9 AM Phoenix. Morning mirror check before holiday plans.",
       "build_plan": [
-        "AI visuals: faceless person at a kitchen table at 11 PM, laptop glow, partner's silhouette in the doorway, 4 s.",
-        "Text: \"I'm not ignoring you. I'm building us a way out.\" / \"The quiet nights are the investment.\" / \"Your support is the reason I don't quit.\"",
-        "Soft AI voice: \"Send this to the one who waits up.\" End tag."
+        "AI visuals: close-up of a tired faceless under-eye in morning light, 3 s.",
+        "Labels pop in: \"Short sleep,\" \"Salty dinner,\" \"Allergies,\" \"Genetics.\"",
+        "AI voice: \"Start with sleep and less salt at night. Cold spoon in the morning.\" Text: \"Save this ☀️\""
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Funny + Dogs",
-      "title": "\"Every dog when you open a present\"",
-      "length": "8-10 s",
-      "why": "'Every [role] when...' format, 13x usual views across 9 accounts (Volume, Culture and creative, Dec 19). Christmas morning 6 days away.",
-      "hook": "On screen: \"Every dog when you open literally any present:\"",
-      "caption": "Every. Single. Box. 😂🐾 Tag a dog who thinks it's all for them #dogsoftiktok #christmas #funnydogs #dogmom #dogdad",
-      "sound": "Playful holiday library track. Safe everywhere.",
-      "post_time": "Wed Dec 23, 6-8 PM Phoenix. Wrapping-and-scrolling night.",
+      "niche": "Fitness",
+      "title": "\"5 moves before Christmas breakfast\"",
+      "length": "10-12 s",
+      "why": "Rapid-cut exercise demos format, 23x usual views across 9 accounts (Volume, Fitness, Dec 20), up from 17x Dec 18.",
+      "hook": "On screen: \"5 moves to do before Christmas breakfast:\"",
+      "caption": "10 minutes, then presents 🎁 Save it for Christmas morning #fitness #christmas #homeworkout #noequipment",
+      "sound": "Upbeat holiday workout library track. Safe everywhere.",
+      "post_time": "Wed Dec 23, 6-8 AM Phoenix. Saved the day before Christmas Eve.",
       "build_plan": [
-        "AI visuals: dog by the tree, head tilting at each unwrap: socks, sweater, candle, 1.5 s each.",
-        "Text: \"For me?\" \"For me??\" \"FOR ME???\"",
-        "Last box is a squeaky toy; dog goes wild. Text: \"Finally. Justice. 🐾\""
+        "AI visuals: tree lights, coffee dripping, 5 cuts x 1.5 s: squats, push-ups, lunges, mountain climbers, plank.",
+        "Reps on screen: \"20,\" \"15,\" \"10 each,\" \"30 s,\" \"45 s.\"",
+        "Coffee done. AI voice: \"Now open the presents.\""
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Podcasts & debates",
-      "title": "\"Should you tip on takeout?\"",
-      "length": "20-25 s",
-      "why": "Fox stations running 'Waffle House's mandatory 20% takeout fee sparks backlash' (page undated). Tipping fight peaks with holiday takeout.",
-      "hook": "Host 1: \"You want 20% for handing me a bag?\"",
-      "caption": "Tip on takeout: yes or no? No fence-sitting 👇 #debate #podcast #tipping #takeout #hottake",
-      "sound": "AI voices over a low library beat. Safe everywhere.",
-      "post_time": "Mon Dec 21, 5-7 PM Phoenix. Dinner-order time.",
+      "niche": "Business",
+      "title": "\"7 things nobody told you about starting a business\"",
+      "length": "5-7 s",
+      "why": "Five-second-clip-too-dense-to-read format, 10x usual views across 8 accounts (Volume, Money, Dec 20), new in the top 5; rewatches push reach.",
+      "hook": "On screen: \"Starting a business in 2027? 7 things nobody told you. Can you read them all?\"",
+      "caption": "Read all 7? Which one hit hardest? 👇 #entrepreneur #smallbusiness #business #startup #2027",
+      "sound": "Fast, punchy library beat. Safe everywhere.",
+      "post_time": "Mon Dec 28, 6-8 AM Phoenix. New Year business-planning week.",
       "build_plan": [
-        "AI visuals: two original hosts at mics, split screen, takeout bag and glowing tip screen between them.",
-        "AI voices trade 4 lines; Host 2 ends: \"Skip the tip, and watch how your order comes out next time.\"",
-        "Text: \"TIP ON TAKEOUT? ✅ or ❌ Comment 👇\""
+        "AI visuals: fast pan across a late-night desk, laptop and coffee, 5 s.",
+        "Text stacked fast: \"1. Sales before logo. 2. Your first idea changes. 3. Cash flow beats profit. 4. Friends won't buy first. 5. Boring businesses make money. 6. You'll want to quit in month 3. 7. Keep going.\"",
+        "No voice. End tag."
       ]
     }
   ]

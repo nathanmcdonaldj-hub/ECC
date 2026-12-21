@@ -1,0 +1,64 @@
+{
+  "report": 30,
+  "date": "2026-12-20",
+  "generated_at": "2026-12-21T02:52:25Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "No controversial idea: only fresh item was a Trump G20 photo-lineup spat (Al Jazeera, Dec 16), too small; 'war on Christmas' stories are last year's.",
+    "#1 is health: say 'common causes' (sleep, salt, allergies, genetics). No cures, products or 'gone in 3 days'.",
+    "Christmas is 5 days out: #2 must go up by Thursday."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Anti-aging",
+      "title": "\"Dark circles in your 40s? Here's what's going on.\"",
+      "length": "12-15 s",
+      "why": "Exact-age-in-the-hook format, 24x usual views across 7 accounts (Volume, Health and wellness, Dec 20). \"Losing our baby faces\" still rising, 301 creators (Virlo, Dec 20). Anti-aging not picked since Report #21.",
+      "hook": "On screen: \"Dark circles in your 40s? Here's what's actually going on.\"",
+      "caption": "It's usually one of these 4 👀 Which one is yours? #antiaging #darkcircles #skincare #over40",
+      "sound": "Calm morning library track. Safe everywhere.",
+      "post_time": "Tue Dec 22, 7-9 AM Phoenix. Morning mirror check before holiday plans.",
+      "build_plan": [
+        "AI visuals: close-up of a tired faceless under-eye in morning light, 3 s.",
+        "Labels pop in: \"Short sleep,\" \"Salty dinner,\" \"Allergies,\" \"Genetics.\"",
+        "AI voice: \"Start with sleep and less salt at night. Cold spoon in the morning.\" Text: \"Save this ☀️\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Fitness",
+      "title": "\"5 moves before Christmas breakfast\"",
+      "length": "10-12 s",
+      "why": "Rapid-cut exercise demos format, 23x usual views across 9 accounts (Volume, Fitness, Dec 20), up from 17x Dec 18.",
+      "hook": "On screen: \"5 moves to do before Christmas breakfast:\"",
+      "caption": "10 minutes, then presents 🎁 Save it for Christmas morning #fitness #christmas #homeworkout #noequipment",
+      "sound": "Upbeat holiday workout library track. Safe everywhere.",
+      "post_time": "Wed Dec 23, 6-8 AM Phoenix. Saved the day before Christmas Eve.",
+      "build_plan": [
+        "AI visuals: tree lights, coffee dripping, 5 cuts x 1.5 s: squats, push-ups, lunges, mountain climbers, plank.",
+        "Reps on screen: \"20,\" \"15,\" \"10 each,\" \"30 s,\" \"45 s.\"",
+        "Coffee done. AI voice: \"Now open the presents.\""
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Business",
+      "title": "\"7 things nobody told you about starting a business\"",
+      "length": "5-7 s",
+      "why": "Five-second-clip-too-dense-to-read format, 10x usual views across 8 accounts (Volume, Money, Dec 20), new in the top 5; rewatches push reach.",
+      "hook": "On screen: \"Starting a business in 2027? 7 things nobody told you. Can you read them all?\"",
+      "caption": "Read all 7? Which one hit hardest? 👇 #entrepreneur #smallbusiness #business #startup #2027",
+      "sound": "Fast, punchy library beat. Safe everywhere.",
+      "post_time": "Mon Dec 28, 6-8 AM Phoenix. New Year business-planning week.",
+      "build_plan": [
+        "AI visuals: fast pan across a late-night desk, laptop and coffee, 5 s.",
+        "Text stacked fast: \"1. Sales before logo. 2. Your first idea changes. 3. Cash flow beats profit. 4. Friends won't buy first. 5. Boring businesses make money. 6. You'll want to quit in month 3. 7. Keep going.\"",
+        "No voice. End tag."
+      ]
+    }
+  ]
+}
