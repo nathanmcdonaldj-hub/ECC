@@ -6203,7 +6203,7 @@ def web_get(url, as_json=True, timeout=30):
         raise RuntimeError("blocked:not-json")
 
 
-def _num(x):
+def _count_num(x):
     """'1.2M' / '34K' / '5,321' -> int."""
     if isinstance(x, (int, float)):
         return int(x)
@@ -6350,7 +6350,7 @@ def kick_candidates(prof):
         slug = chan.get("slug") or chan.get("username") or ""
         out.append({"key": "kk:" + cid, "url": "https://kick.com/{}/clips/{}".format(slug, cid),
                     "title": c.get("title") or "", "creator": chan.get("username") or slug, "slug": slug,
-                    "creator_url": "https://kick.com/" + slug, "views": _num(c.get("view_count") or c.get("views")),
+                    "creator_url": "https://kick.com/" + slug, "views": _count_num(c.get("view_count") or c.get("views")),
                     "thumb": c.get("thumbnail_url"), "made": c.get("created_at"), "platform": "kick",
                     "length": c.get("duration")})
     out.sort(key=lambda x: -x["views"])
@@ -6394,7 +6394,7 @@ def rumble_candidates(prof):
                         "title": re.sub(r"<[^>]+>", "", title.group(1)).strip() if title else "",
                         "creator": chan.group(2).strip() if chan else "",
                         "creator_url": "https://rumble.com" + chan.group(1) if chan else "",
-                        "views": _num(views.group(1)) if views else 0, "thumb": thumb.group(1) if thumb else None,
+                        "views": _count_num(views.group(1)) if views else 0, "thumb": thumb.group(1) if thumb else None,
                         "made": None, "platform": "rumble", "length": secs})
         if sum(1 for c in out if c["views"] >= HUNT_MIN["rumble"]["views"]) >= 3:
             break
