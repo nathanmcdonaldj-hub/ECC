@@ -1,0 +1,64 @@
+{
+  "report": 31,
+  "date": "2026-12-23",
+  "generated_at": "2026-12-24T02:52:05Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "Reports for Dec 21 and 22 didn't run (their triggers arrived late); one fresh report tonight instead of three stale ones.",
+    "No controversial idea: the only new debates targeted named private people (a teacher, a local official). Left out per his rules.",
+    "#1 and #2 expire on Christmas: post Christmas Eve or morning. #3 lasts into January."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Funny",
+      "title": "\"Every parent at 1 AM on Christmas Eve\"",
+      "length": "8-10 s",
+      "why": "'Every [role] when...' format, 19x usual views across 8 accounts (Volume, Culture and creative, Dec 23), up from 13x Dec 19.",
+      "hook": "On screen: \"Every parent at 1 AM on Christmas Eve:\"",
+      "caption": "Some assembly required. Some sanity lost 😂 Tag the real Santa #christmaseve #parenting #momlife #dadlife #relatable",
+      "sound": "Slow, dramatic holiday library instrumental. Safe everywhere.",
+      "post_time": "Thu Dec 24, 9-11 PM Phoenix. Parents scroll while wrapping.",
+      "build_plan": [
+        "AI visuals: tree lights, mountain of unwrapped gifts, 40-page instruction booklet, clock at 1:04, 3 s.",
+        "Quick cuts: tape on a sock, screw rolling under the couch, parent eating Santa's cookie.",
+        "Exhausted AI voice: \"Santa is tired.\" Text: \"Tag the elf in your house 😂\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Dogs + Funny",
+      "title": "\"If Santa isn't real, explain this...\"",
+      "length": "6-8 s",
+      "why": "Camera-pan-reveals-the-punchline format, 23x usual views across 6 accounts (Volume, Family and pets, Dec 23), new in the top 5.",
+      "hook": "On screen: \"If Santa isn't real, then explain this...\"",
+      "caption": "Santa has 4 legs in this house 🎅🐾 #dogsoftiktok #christmas #funnydogs #santa #dogmom",
+      "sound": "Suspenseful-then-silly library sound. Safe everywhere.",
+      "post_time": "Fri Dec 25, 7-9 AM Phoenix. Christmas-morning scroll.",
+      "build_plan": [
+        "AI visuals: empty cookie plate, milk glass, crumbs on the floor, 3 s.",
+        "Slow pan follows crumbs to a dog in a Santa hat with crumbs on its nose, 3 s.",
+        "Dog freezes, looks away. Text: \"Case closed. 🎅🐾\""
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Business",
+      "title": "\"Top 5 businesses to start with $0 in 2027\"",
+      "length": "12-15 s",
+      "why": "Countdown-saves-best-for-last format, 28x usual views across 8 accounts (Volume, Money, Dec 23), up from 25x. New Year planning starts Dec 26.",
+      "hook": "On screen: \"Top 5 businesses you can start with $0 in 2027. Watch till the end for #1.\"",
+      "caption": "All 5 start at $0. Which one are you doing in 2027? 👇 #business #sidehustle #entrepreneur #2027 #makemoneyonline",
+      "sound": "Upbeat countdown library track. Safe everywhere.",
+      "post_time": "Sat Dec 26, 9-11 AM Phoenix. Day after Christmas, goals start.",
+      "build_plan": [
+        "AI visuals, 5 cuts x 2 s: dog on a leash, car wash, video editor, social calendar, faceless channel dashboard.",
+        "Text: \"5. Dog walking. 4. Mobile car detailing. 3. Video editing. 2. Social media manager. 1. Faceless content.\"",
+        "AI voice on #1: \"No face, no camera, no money down. Just ideas.\" End tag."
+      ]
+    }
+  ]
+}
