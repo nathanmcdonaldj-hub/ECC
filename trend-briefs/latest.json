@@ -1,63 +1,63 @@
 {
-  "report": 31,
-  "date": "2026-12-23",
-  "generated_at": "2026-12-24T02:52:05Z",
+  "report": 32,
+  "date": "2026-12-24",
+  "generated_at": "2026-12-25T02:52:28Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "Reports for Dec 21 and 22 didn't run (their triggers arrived late); one fresh report tonight instead of three stale ones.",
-    "No controversial idea: the only new debates targeted named private people (a teacher, a local official). Left out per his rules.",
-    "#1 and #2 expire on Christmas: post Christmas Eve or morning. #3 lasts into January."
+    "Christmas traffic is odd: Dec 25 views come late. Best window is Dec 26-31.",
+    "No verified, dated controversial news worth building tonight; #3 is an evergreen faith debate with both sides, no facts to check.",
+    "Religious topics get heated comments: keep both hosts respectful and pin a 'keep it kind' comment."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Funny",
-      "title": "\"Every parent at 1 AM on Christmas Eve\"",
-      "length": "8-10 s",
-      "why": "'Every [role] when...' format, 19x usual views across 8 accounts (Volume, Culture and creative, Dec 23), up from 13x Dec 19.",
-      "hook": "On screen: \"Every parent at 1 AM on Christmas Eve:\"",
-      "caption": "Some assembly required. Some sanity lost 😂 Tag the real Santa #christmaseve #parenting #momlife #dadlife #relatable",
-      "sound": "Slow, dramatic holiday library instrumental. Safe everywhere.",
-      "post_time": "Thu Dec 24, 9-11 PM Phoenix. Parents scroll while wrapping.",
+      "niche": "Fitness",
+      "title": "\"5 moves to burn off Christmas dinner\"",
+      "length": "15-20 s",
+      "why": "Rapid-cut exercise demos with reps on screen, 31x usual views across 7 accounts (Volume, Fitness, Dec 24).",
+      "hook": "On screen: \"5 moves to burn off Christmas dinner (no gym)\"",
+      "caption": "Ate it? Earn it 😅 Save this for Dec 26 #fitness #homeworkout #christmas #noexcuses #fitover40",
+      "sound": "Upbeat workout library track. Safe everywhere.",
+      "post_time": "Sat Dec 26, 7-9 AM Phoenix. Morning-after guilt peak.",
       "build_plan": [
-        "AI visuals: tree lights, mountain of unwrapped gifts, 40-page instruction booklet, clock at 1:04, 3 s.",
-        "Quick cuts: tape on a sock, screw rolling under the couch, parent eating Santa's cookie.",
-        "Exhausted AI voice: \"Santa is tired.\" Text: \"Tag the elf in your house 😂\""
+        "AI visuals: full Christmas plate, then a faceless figure doing each move, 3 s each.",
+        "Text per cut: food + move + reps (\"🥧 Pie = 15 push-ups\").",
+        "AI voice: \"Second plate? That's on you.\" Text: \"Save this for tomorrow.\""
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Dogs + Funny",
-      "title": "\"If Santa isn't real, explain this...\"",
-      "length": "6-8 s",
-      "why": "Camera-pan-reveals-the-punchline format, 23x usual views across 6 accounts (Volume, Family and pets, Dec 23), new in the top 5.",
-      "hook": "On screen: \"If Santa isn't real, then explain this...\"",
-      "caption": "Santa has 4 legs in this house 🎅🐾 #dogsoftiktok #christmas #funnydogs #santa #dogmom",
-      "sound": "Suspenseful-then-silly library sound. Safe everywhere.",
-      "post_time": "Fri Dec 25, 7-9 AM Phoenix. Christmas-morning scroll.",
+      "niche": "Success",
+      "title": "\"2027 is 7 days away. Do these 3 things first\"",
+      "length": "12-15 s",
+      "why": "Advice tied to an upcoming calendar date, 22x usual views across 8 accounts (Volume, Health and wellness, Dec 24).",
+      "hook": "On screen: \"2027 is 7 days away. Do these 3 things before it.\"",
+      "caption": "Start before everyone else does. Which one is hardest? 👇 #success #mindset #2027goals #newyear #motivation",
+      "sound": "Slow rising motivational library track. Safe everywhere.",
+      "post_time": "Fri Dec 25, 6-8 PM Phoenix. After dinner, next-year thinking.",
       "build_plan": [
-        "AI visuals: empty cookie plate, milk glass, crumbs on the floor, 3 s.",
-        "Slow pan follows crumbs to a dog in a Santa hat with crumbs on its nose, 3 s.",
-        "Dog freezes, looks away. Text: \"Case closed. 🎅🐾\""
+        "AI visuals: calendar flips to Dec 31, desk at sunrise, phone deleting an app, a closed door.",
+        "Text: \"1. Write 1 goal. 2. Delete 1 app. 3. Mute 1 person.\"",
+        "AI voice: \"Most people start Jan 1. Winners start now.\" End tag."
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Business",
-      "title": "\"Top 5 businesses to start with $0 in 2027\"",
-      "length": "12-15 s",
-      "why": "Countdown-saves-best-for-last format, 28x usual views across 8 accounts (Volume, Money, Dec 23), up from 25x. New Year planning starts Dec 26.",
-      "hook": "On screen: \"Top 5 businesses you can start with $0 in 2027. Watch till the end for #1.\"",
-      "caption": "All 5 start at $0. Which one are you doing in 2027? 👇 #business #sidehustle #entrepreneur #2027 #makemoneyonline",
-      "sound": "Upbeat countdown library track. Safe everywhere.",
-      "post_time": "Sat Dec 26, 9-11 AM Phoenix. Day after Christmas, goals start.",
+      "niche": "Debates",
+      "title": "\"Is the Christmas tree pagan? Who's right?\"",
+      "length": "20-30 s",
+      "why": "The 'Christmas was stolen' argument returns every December; faith shows are covering it this week. No single answer, so comments do the work.",
+      "hook": "On screen: \"Is your Christmas tree pagan? Two people disagree.\"",
+      "caption": "Both sides make a point. A or B? 👇 Keep it kind. #debate #christmas #faith #podcast #whosright",
+      "sound": "Voices with a light podcast music bed. Safe everywhere.",
+      "post_time": "Sun Dec 27, 6-8 PM Phoenix. Holiday debate mood lasts the weekend.",
       "build_plan": [
-        "AI visuals, 5 cuts x 2 s: dog on a leash, car wash, video editor, social calendar, faceless channel dashboard.",
-        "Text: \"5. Dog walking. 4. Mobile car detailing. 3. Video editing. 2. Social media manager. 1. Faceless content.\"",
-        "AI voice on #1: \"No face, no camera, no money down. Just ideas.\" End tag."
+        "AI visuals: glowing tree, then split screen of two faceless podcast hosts.",
+        "Original AI voices: one line per side, 3 rounds, no winner.",
+        "Text: \"Who's right? A or B 👇\" Studio Host reactor box optional."
       ]
     }
   ]

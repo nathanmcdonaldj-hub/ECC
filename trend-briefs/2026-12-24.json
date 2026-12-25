@@ -1,0 +1,64 @@
+{
+  "report": 32,
+  "date": "2026-12-24",
+  "generated_at": "2026-12-25T02:52:28Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "Christmas traffic is odd: Dec 25 views come late. Best window is Dec 26-31.",
+    "No verified, dated controversial news worth building tonight; #3 is an evergreen faith debate with both sides, no facts to check.",
+    "Religious topics get heated comments: keep both hosts respectful and pin a 'keep it kind' comment."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Fitness",
+      "title": "\"5 moves to burn off Christmas dinner\"",
+      "length": "15-20 s",
+      "why": "Rapid-cut exercise demos with reps on screen, 31x usual views across 7 accounts (Volume, Fitness, Dec 24).",
+      "hook": "On screen: \"5 moves to burn off Christmas dinner (no gym)\"",
+      "caption": "Ate it? Earn it 😅 Save this for Dec 26 #fitness #homeworkout #christmas #noexcuses #fitover40",
+      "sound": "Upbeat workout library track. Safe everywhere.",
+      "post_time": "Sat Dec 26, 7-9 AM Phoenix. Morning-after guilt peak.",
+      "build_plan": [
+        "AI visuals: full Christmas plate, then a faceless figure doing each move, 3 s each.",
+        "Text per cut: food + move + reps (\"🥧 Pie = 15 push-ups\").",
+        "AI voice: \"Second plate? That's on you.\" Text: \"Save this for tomorrow.\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Success",
+      "title": "\"2027 is 7 days away. Do these 3 things first\"",
+      "length": "12-15 s",
+      "why": "Advice tied to an upcoming calendar date, 22x usual views across 8 accounts (Volume, Health and wellness, Dec 24).",
+      "hook": "On screen: \"2027 is 7 days away. Do these 3 things before it.\"",
+      "caption": "Start before everyone else does. Which one is hardest? 👇 #success #mindset #2027goals #newyear #motivation",
+      "sound": "Slow rising motivational library track. Safe everywhere.",
+      "post_time": "Fri Dec 25, 6-8 PM Phoenix. After dinner, next-year thinking.",
+      "build_plan": [
+        "AI visuals: calendar flips to Dec 31, desk at sunrise, phone deleting an app, a closed door.",
+        "Text: \"1. Write 1 goal. 2. Delete 1 app. 3. Mute 1 person.\"",
+        "AI voice: \"Most people start Jan 1. Winners start now.\" End tag."
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Debates",
+      "title": "\"Is the Christmas tree pagan? Who's right?\"",
+      "length": "20-30 s",
+      "why": "The 'Christmas was stolen' argument returns every December; faith shows are covering it this week. No single answer, so comments do the work.",
+      "hook": "On screen: \"Is your Christmas tree pagan? Two people disagree.\"",
+      "caption": "Both sides make a point. A or B? 👇 Keep it kind. #debate #christmas #faith #podcast #whosright",
+      "sound": "Voices with a light podcast music bed. Safe everywhere.",
+      "post_time": "Sun Dec 27, 6-8 PM Phoenix. Holiday debate mood lasts the weekend.",
+      "build_plan": [
+        "AI visuals: glowing tree, then split screen of two faceless podcast hosts.",
+        "Original AI voices: one line per side, 3 rounds, no winner.",
+        "Text: \"Who's right? A or B 👇\" Studio Host reactor box optional."
+      ]
+    }
+  ]
+}
