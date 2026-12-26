@@ -1,0 +1,64 @@
+{
+  "report": 33,
+  "date": "2026-12-25",
+  "generated_at": "2026-12-26T02:52:31Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "Christmas trends die tonight: no Christmas content after Dec 26.",
+    "New Year content takes over: 'What's your wish for 2027?' is new with 195 creators. Get in before Dec 31.",
+    "#3 is an evergreen 'who pays' debate, not one news story. Show both sides, take no side."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Dogs",
+      "title": "\"This helped so much with my dog's after-Christmas boredom\"",
+      "length": "12-15 s",
+      "why": "Wordless hack demo, payoff named in hook: 39x usual views across 11 accounts (Volume, Family and pets, Dec 24). #1 format two weeks running.",
+      "hook": "On screen: \"This helped so much with my dog's after-Christmas boredom (free)\"",
+      "caption": "Don't throw out the boxes yet 📦🐾 Save this #dogsoftiktok #doghacks #dogmom #enrichment #christmas",
+      "sound": "Soft, happy library instrumental. Safe everywhere.",
+      "post_time": "Sat Dec 26, 9-11 AM Phoenix. Boxes piled up, dogs restless.",
+      "build_plan": [
+        "AI visuals: empty gift boxes and torn paper, hands crumpling treats into paper, 3 s.",
+        "Boxes nested inside each other, happy dog tearing in, 5 s.",
+        "No voice. Text: \"Cost: $0. Quiet time: 20 minutes.\" Then \"Save this 🐾\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Funny",
+      "title": "\"My wish for 2027\" (honest version)",
+      "length": "8-10 s",
+      "why": "'What's your wish for 2027?' on Virlo: 195 creators in 7 days, new this week (Dec 25). A blunt, funny wish stands out from the sweet ones.",
+      "hook": "On screen: \"What's your wish for 2027?\"",
+      "caption": "Be honest 😂 What's your wish for 2027? 👇 #2027 #newyear #relatable #funny #wish",
+      "sound": "Trend sound on TikTok; library track on YouTube.",
+      "post_time": "Sun Dec 27, 6-8 PM Phoenix. Sunday night scroll, before the New Year rush.",
+      "build_plan": [
+        "AI visuals: glowing wish lantern in a night sky, 2 s.",
+        "Handwritten text: \"World peace\" scribbled out, then honest wishes pop in.",
+        "Deadpan AI voice: \"Is that too much to ask?\" Text: \"Drop yours 👇\""
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Debates",
+      "title": "\"Who should pay on the first date?\"",
+      "length": "20-30 s",
+      "why": "The 'who pays' argument keeps going viral on TikTok, with fresh coverage (Fox News, Daily Dot, BuzzFeed). Top comment driver in dating content.",
+      "hook": "On screen: \"First date bill comes. Who pays?\"",
+      "caption": "The bill comes. What do you do? 👇 #dating #debate #firstdate #podcast #whosright",
+      "sound": "Voices with a light podcast music bed. Safe everywhere.",
+      "post_time": "Tue Dec 29, 6-8 PM Phoenix. People planning New Year's Eve dates.",
+      "build_plan": [
+        "AI visuals: bill lands on a restaurant table, 2 s, then podcast split-screen.",
+        "Original AI voices: 2 respectful rounds each side.",
+        "Text: \"Who's right? A, B or split 👇\" Studio Host reactor box optional."
+      ]
+    }
+  ]
+}
