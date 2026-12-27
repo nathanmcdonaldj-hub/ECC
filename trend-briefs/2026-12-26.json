@@ -1,0 +1,64 @@
+{
+  "report": 34,
+  "date": "2026-12-26",
+  "generated_at": "2026-12-27T02:51:57Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "No news idea tonight: searches returned only old stories, nothing dated this week could be verified.",
+    "Christmas is over: everything below is New Year or year-round.",
+    "#1 is health advice: stick to what every dermatologist agrees on (daily SPF). No miracle-cream claims; apps flag them."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Anti-aging",
+      "title": "\"The one habit that ages your face slower in 2027\"",
+      "length": "8-10 s loop",
+      "why": "Silent looping visual, explanation in caption: 40x usual views across 6 accounts (Volume, Health and wellness, Dec 26), up from 37x Dec 24.",
+      "hook": "On screen: \"The #1 habit that slows face aging. Explanation in caption.\"",
+      "caption": "Dermatologists agree on one thing: SPF 30+ every single day, even in winter and even indoors by a window. Start Jan 1. Save this. #antiaging #skincare #over40 #sunscreen #2027goals",
+      "sound": "Calm, slow library instrumental. Safe everywhere.",
+      "post_time": "Mon Dec 28, 7-9 AM Phoenix. New-habits scroll starts the week before Jan 1.",
+      "build_plan": [
+        "AI visuals: split face over 20 years, sun crossing the sky, 'no sunscreen' side gains lines, 8 s.",
+        "Last frame matches the first so it loops cleanly.",
+        "No voice. Text: \"Same person. 20 years. One habit.\" Caption explains SPF 30+ daily."
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Business",
+      "title": "\"Things I don't buy as a 40-year-old building a business\"",
+      "length": "12-15 s",
+      "why": "Things-I-don't-buy list with personal qualifier: 10x usual views across 8 accounts (Volume, Money, Dec 26). After-Christmas spending guilt.",
+      "hook": "On screen: \"Things I don't buy as a 40-year-old building a business\"",
+      "caption": "Every dollar has a job. What's one thing you stopped buying? 👇 #business #money #entrepreneur #frugal #2027",
+      "sound": "Steady lo-fi library beat. Safe everywhere.",
+      "post_time": "Sun Dec 27, 5-7 PM Phoenix. Post-Christmas bank-account check.",
+      "build_plan": [
+        "AI visuals, 5 cuts x 2 s: car lot, coffee cup, unopened course, designer bag, desk with laptop and mic.",
+        "Red ✕ on the first four, gold ✓ on the last: \"What I DO buy: tools that pay me back.\"",
+        "AI voice: \"Every dollar has a job.\" End tag."
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Debates + Funny",
+      "title": "\"Matching outfits: cute or cringe?\"",
+      "length": "10-15 s",
+      "why": "'If y'all ain't matching y'all ain't together' on Virlo: 193 creators in 7 days, new this week (Dec 26). Couples match for New Year's photos.",
+      "hook": "On screen: \"If y'all ain't matching, y'all ain't together. Agree?\"",
+      "caption": "Matching for New Year's: cute or cringe? 👇 #couples #relationships #debate #newyearseve #whosright",
+      "sound": "Trend sound on TikTok; library track on YouTube.",
+      "post_time": "Wed Dec 30, 6-8 PM Phoenix. Night before New Year's Eve outfits.",
+      "build_plan": [
+        "AI visuals: two faceless couples from behind at a party, one matching, one not, 3 s each.",
+        "Original AI voices: \"Matching shows you're a team.\" / \"Matching is for twins.\"",
+        "Text: \"Cute or cringe? 👇\" Studio Host reactor box optional."
+      ]
+    }
+  ]
+}

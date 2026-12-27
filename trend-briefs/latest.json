@@ -1,63 +1,63 @@
 {
-  "report": 33,
-  "date": "2026-12-25",
-  "generated_at": "2026-12-26T02:52:31Z",
+  "report": 34,
+  "date": "2026-12-26",
+  "generated_at": "2026-12-27T02:51:57Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "Christmas trends die tonight: no Christmas content after Dec 26.",
-    "New Year content takes over: 'What's your wish for 2027?' is new with 195 creators. Get in before Dec 31.",
-    "#3 is an evergreen 'who pays' debate, not one news story. Show both sides, take no side."
+    "No news idea tonight: searches returned only old stories, nothing dated this week could be verified.",
+    "Christmas is over: everything below is New Year or year-round.",
+    "#1 is health advice: stick to what every dermatologist agrees on (daily SPF). No miracle-cream claims; apps flag them."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Dogs",
-      "title": "\"This helped so much with my dog's after-Christmas boredom\"",
-      "length": "12-15 s",
-      "why": "Wordless hack demo, payoff named in hook: 39x usual views across 11 accounts (Volume, Family and pets, Dec 24). #1 format two weeks running.",
-      "hook": "On screen: \"This helped so much with my dog's after-Christmas boredom (free)\"",
-      "caption": "Don't throw out the boxes yet 📦🐾 Save this #dogsoftiktok #doghacks #dogmom #enrichment #christmas",
-      "sound": "Soft, happy library instrumental. Safe everywhere.",
-      "post_time": "Sat Dec 26, 9-11 AM Phoenix. Boxes piled up, dogs restless.",
+      "niche": "Anti-aging",
+      "title": "\"The one habit that ages your face slower in 2027\"",
+      "length": "8-10 s loop",
+      "why": "Silent looping visual, explanation in caption: 40x usual views across 6 accounts (Volume, Health and wellness, Dec 26), up from 37x Dec 24.",
+      "hook": "On screen: \"The #1 habit that slows face aging. Explanation in caption.\"",
+      "caption": "Dermatologists agree on one thing: SPF 30+ every single day, even in winter and even indoors by a window. Start Jan 1. Save this. #antiaging #skincare #over40 #sunscreen #2027goals",
+      "sound": "Calm, slow library instrumental. Safe everywhere.",
+      "post_time": "Mon Dec 28, 7-9 AM Phoenix. New-habits scroll starts the week before Jan 1.",
       "build_plan": [
-        "AI visuals: empty gift boxes and torn paper, hands crumpling treats into paper, 3 s.",
-        "Boxes nested inside each other, happy dog tearing in, 5 s.",
-        "No voice. Text: \"Cost: $0. Quiet time: 20 minutes.\" Then \"Save this 🐾\""
+        "AI visuals: split face over 20 years, sun crossing the sky, 'no sunscreen' side gains lines, 8 s.",
+        "Last frame matches the first so it loops cleanly.",
+        "No voice. Text: \"Same person. 20 years. One habit.\" Caption explains SPF 30+ daily."
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Funny",
-      "title": "\"My wish for 2027\" (honest version)",
-      "length": "8-10 s",
-      "why": "'What's your wish for 2027?' on Virlo: 195 creators in 7 days, new this week (Dec 25). A blunt, funny wish stands out from the sweet ones.",
-      "hook": "On screen: \"What's your wish for 2027?\"",
-      "caption": "Be honest 😂 What's your wish for 2027? 👇 #2027 #newyear #relatable #funny #wish",
-      "sound": "Trend sound on TikTok; library track on YouTube.",
-      "post_time": "Sun Dec 27, 6-8 PM Phoenix. Sunday night scroll, before the New Year rush.",
+      "niche": "Business",
+      "title": "\"Things I don't buy as a 40-year-old building a business\"",
+      "length": "12-15 s",
+      "why": "Things-I-don't-buy list with personal qualifier: 10x usual views across 8 accounts (Volume, Money, Dec 26). After-Christmas spending guilt.",
+      "hook": "On screen: \"Things I don't buy as a 40-year-old building a business\"",
+      "caption": "Every dollar has a job. What's one thing you stopped buying? 👇 #business #money #entrepreneur #frugal #2027",
+      "sound": "Steady lo-fi library beat. Safe everywhere.",
+      "post_time": "Sun Dec 27, 5-7 PM Phoenix. Post-Christmas bank-account check.",
       "build_plan": [
-        "AI visuals: glowing wish lantern in a night sky, 2 s.",
-        "Handwritten text: \"World peace\" scribbled out, then honest wishes pop in.",
-        "Deadpan AI voice: \"Is that too much to ask?\" Text: \"Drop yours 👇\""
+        "AI visuals, 5 cuts x 2 s: car lot, coffee cup, unopened course, designer bag, desk with laptop and mic.",
+        "Red ✕ on the first four, gold ✓ on the last: \"What I DO buy: tools that pay me back.\"",
+        "AI voice: \"Every dollar has a job.\" End tag."
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Debates",
-      "title": "\"Who should pay on the first date?\"",
-      "length": "20-30 s",
-      "why": "The 'who pays' argument keeps going viral on TikTok, with fresh coverage (Fox News, Daily Dot, BuzzFeed). Top comment driver in dating content.",
-      "hook": "On screen: \"First date bill comes. Who pays?\"",
-      "caption": "The bill comes. What do you do? 👇 #dating #debate #firstdate #podcast #whosright",
-      "sound": "Voices with a light podcast music bed. Safe everywhere.",
-      "post_time": "Tue Dec 29, 6-8 PM Phoenix. People planning New Year's Eve dates.",
+      "niche": "Debates + Funny",
+      "title": "\"Matching outfits: cute or cringe?\"",
+      "length": "10-15 s",
+      "why": "'If y'all ain't matching y'all ain't together' on Virlo: 193 creators in 7 days, new this week (Dec 26). Couples match for New Year's photos.",
+      "hook": "On screen: \"If y'all ain't matching, y'all ain't together. Agree?\"",
+      "caption": "Matching for New Year's: cute or cringe? 👇 #couples #relationships #debate #newyearseve #whosright",
+      "sound": "Trend sound on TikTok; library track on YouTube.",
+      "post_time": "Wed Dec 30, 6-8 PM Phoenix. Night before New Year's Eve outfits.",
       "build_plan": [
-        "AI visuals: bill lands on a restaurant table, 2 s, then podcast split-screen.",
-        "Original AI voices: 2 respectful rounds each side.",
-        "Text: \"Who's right? A, B or split 👇\" Studio Host reactor box optional."
+        "AI visuals: two faceless couples from behind at a party, one matching, one not, 3 s each.",
+        "Original AI voices: \"Matching shows you're a team.\" / \"Matching is for twins.\"",
+        "Text: \"Cute or cringe? 👇\" Studio Host reactor box optional."
       ]
     }
   ]
