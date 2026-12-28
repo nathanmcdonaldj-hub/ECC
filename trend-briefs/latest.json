@@ -1,63 +1,63 @@
 {
-  "report": 34,
-  "date": "2026-12-26",
-  "generated_at": "2026-12-27T02:51:57Z",
+  "report": 35,
+  "date": "2026-12-27",
+  "generated_at": "2026-12-28T02:52:34Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "No news idea tonight: searches returned only old stories, nothing dated this week could be verified.",
-    "Christmas is over: everything below is New Year or year-round.",
-    "#1 is health advice: stick to what every dermatologist agrees on (daily SPF). No miracle-cream claims; apps flag them."
+    "Busiest week of the year for new-year content (Dec 28 to Jan 2): go against the crowd or get lost.",
+    "No news or debate idea tonight: no dated controversial story this week could be verified.",
+    "Skip the anime trends (Gojo 405, Orochimaru 203): huge but off-niche."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Anti-aging",
-      "title": "\"The one habit that ages your face slower in 2027\"",
-      "length": "8-10 s loop",
-      "why": "Silent looping visual, explanation in caption: 40x usual views across 6 accounts (Volume, Health and wellness, Dec 26), up from 37x Dec 24.",
-      "hook": "On screen: \"The #1 habit that slows face aging. Explanation in caption.\"",
-      "caption": "Dermatologists agree on one thing: SPF 30+ every single day, even in winter and even indoors by a window. Start Jan 1. Save this. #antiaging #skincare #over40 #sunscreen #2027goals",
-      "sound": "Calm, slow library instrumental. Safe everywhere.",
-      "post_time": "Mon Dec 28, 7-9 AM Phoenix. New-habits scroll starts the week before Jan 1.",
+      "niche": "Success",
+      "title": "\"Do NOT set a New Year's resolution. Here's the math.\"",
+      "length": "12-15 s",
+      "why": "Forbid-the-standard-advice format, 11x usual views across 6 accounts (Volume, Money, Dec 27). Contrarian in resolution week.",
+      "hook": "On screen: \"Do NOT set a New Year's resolution. Here's the math.\"",
+      "caption": "1% a day beats one big promise. What's your 1%? 👇 #success #mindset #2027goals #selfimprovement #motivation",
+      "sound": "Slow rising motivational library track. Safe everywhere.",
+      "post_time": "Tue Dec 29, 6-8 PM Phoenix. People are writing their lists that night.",
       "build_plan": [
-        "AI visuals: split face over 20 years, sun crossing the sky, 'no sunscreen' side gains lines, 8 s.",
-        "Last frame matches the first so it loops cleanly.",
-        "No voice. Text: \"Same person. 20 years. One habit.\" Caption explains SPF 30+ daily."
+        "AI visuals: resolution list crumpled, gold chart line climbing then shooting up, 5 s.",
+        "Big text: \"1.01^365 = 37.8\" in gold, then \"0.99^365 = 0.03\" in red.",
+        "AI voice: \"Don't change your life on January 1st. Change it 1% today.\" End tag."
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Business",
-      "title": "\"Things I don't buy as a 40-year-old building a business\"",
-      "length": "12-15 s",
-      "why": "Things-I-don't-buy list with personal qualifier: 10x usual views across 8 accounts (Volume, Money, Dec 26). After-Christmas spending guilt.",
-      "hook": "On screen: \"Things I don't buy as a 40-year-old building a business\"",
-      "caption": "Every dollar has a job. What's one thing you stopped buying? 👇 #business #money #entrepreneur #frugal #2027",
-      "sound": "Steady lo-fi library beat. Safe everywhere.",
-      "post_time": "Sun Dec 27, 5-7 PM Phoenix. Post-Christmas bank-account check.",
+      "niche": "Funny + Business",
+      "title": "\"Every gym owner when January 1st hits:\"",
+      "length": "6-8 s",
+      "why": "'Every [role] when...' format, 19x usual views across 7 accounts (Volume, Culture and creative, Dec 26). #1 there all month.",
+      "hook": "On screen: \"Every gym owner when January 1st hits:\"",
+      "caption": "See you in February 😂 Tag your January gym buddy #gymhumor #newyearnewme #funny #gym #business",
+      "sound": "Dramatic villain library sound. Safe everywhere.",
+      "post_time": "Thu Dec 31, 10 AM-12 PM Phoenix. Right before the Jan 1 sign-up rush.",
       "build_plan": [
-        "AI visuals, 5 cuts x 2 s: car lot, coffee cup, unopened course, designer bag, desk with laptop and mic.",
-        "Red ✕ on the first four, gold ✓ on the last: \"What I DO buy: tools that pay me back.\"",
-        "AI voice: \"Every dollar has a job.\" End tag."
+        "AI visuals: dark office, stack of sign-up forms, hands rubbing together, 3 s.",
+        "Text \"February:\" over an empty gym, 3 s.",
+        "Smug AI voice: \"Auto-renew.\" Text: \"Tag your January gym buddy 😂\""
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Debates + Funny",
-      "title": "\"Matching outfits: cute or cringe?\"",
-      "length": "10-15 s",
-      "why": "'If y'all ain't matching y'all ain't together' on Virlo: 193 creators in 7 days, new this week (Dec 26). Couples match for New Year's photos.",
-      "hook": "On screen: \"If y'all ain't matching, y'all ain't together. Agree?\"",
-      "caption": "Matching for New Year's: cute or cringe? 👇 #couples #relationships #debate #newyearseve #whosright",
-      "sound": "Trend sound on TikTok; library track on YouTube.",
-      "post_time": "Wed Dec 30, 6-8 PM Phoenix. Night before New Year's Eve outfits.",
+      "niche": "Fitness",
+      "title": "\"January gym plan vs. the one that actually lasts\"",
+      "length": "10-12 s",
+      "why": "Two versions side by side, labeled: 41x usual views across 4 accounts (Volume, Fitness, Dec 27). Highest multiplier on the page.",
+      "hook": "On screen: \"Jan 1 gym plan vs. the plan that lasts\"",
+      "caption": "Boring wins. Which plan are you on? 👇 #fitness #newyearnewme #gymtips #fitover40 #2027goals",
+      "sound": "Upbeat workout library track. Safe everywhere.",
+      "post_time": "Fri Jan 1, 8-10 AM Phoenix. Everyone plans their first workout.",
       "build_plan": [
-        "AI visuals: two faceless couples from behind at a party, one matching, one not, 3 s each.",
-        "Original AI voices: \"Matching shows you're a team.\" / \"Matching is for twins.\"",
-        "Text: \"Cute or cringe? 👇\" Studio Host reactor box optional."
+        "AI visuals: split screen, two faceless people starting strong in week 1, 3 s.",
+        "Week 3: left on the couch, right still training. Labels on both.",
+        "AI voice: \"Boring wins.\" Text: \"Which one are you doing? 👇\""
       ]
     }
   ]
