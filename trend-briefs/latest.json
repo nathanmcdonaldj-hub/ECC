@@ -1,63 +1,63 @@
 {
-  "report": 35,
-  "date": "2026-12-27",
-  "generated_at": "2026-12-28T02:52:34Z",
+  "report": 36,
+  "date": "2026-12-28",
+  "generated_at": "2026-12-29T02:52:29Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "Busiest week of the year for new-year content (Dec 28 to Jan 2): go against the crowd or get lost.",
-    "No news or debate idea tonight: no dated controversial story this week could be verified.",
-    "Skip the anime trends (Gojo 405, Orochimaru 203): huge but off-niche."
+    "No news debate again: third quiet night, no checkable dated controversial story. #3 is an opinion debate.",
+    "#2 rides a new sound (197 creators): use it on TikTok within 3 days; YouTube may mute it, so use a library track there.",
+    "Dense-text video needs big readable text: 7 lines max, high contrast."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Success",
-      "title": "\"Do NOT set a New Year's resolution. Here's the math.\"",
-      "length": "12-15 s",
-      "why": "Forbid-the-standard-advice format, 11x usual views across 6 accounts (Volume, Money, Dec 27). Contrarian in resolution week.",
-      "hook": "On screen: \"Do NOT set a New Year's resolution. Here's the math.\"",
-      "caption": "1% a day beats one big promise. What's your 1%? 👇 #success #mindset #2027goals #selfimprovement #motivation",
-      "sound": "Slow rising motivational library track. Safe everywhere.",
-      "post_time": "Tue Dec 29, 6-8 PM Phoenix. People are writing their lists that night.",
+      "niche": "Business",
+      "title": "\"New business owners: 7 things nobody tells you about year one\"",
+      "length": "5-6 s",
+      "why": "Five-second clip too dense to read once: 10x usual views across 8 accounts (Volume, Money, Dec 28). Replays count.",
+      "hook": "On screen: \"New business owners: 7 things nobody tells you about year one. Can you read them all?\"",
+      "caption": "Pause it. Which one hit hardest? 👇 #business #entrepreneur #smallbusiness #startup #2027",
+      "sound": "Fast ticking library beat. Safe everywhere.",
+      "post_time": "Tue Dec 29, 7-9 AM Phoenix. 'Start a business in 2027' crowd scrolls this week.",
       "build_plan": [
-        "AI visuals: resolution list crumpled, gold chart line climbing then shooting up, 5 s.",
-        "Big text: \"1.01^365 = 37.8\" in gold, then \"0.99^365 = 0.03\" in red.",
-        "AI voice: \"Don't change your life on January 1st. Change it 1% today.\" End tag."
+        "AI visuals: desk at night, laptop glow, coffee, slow push-in, 5 s.",
+        "7 lines flash ~0.6 s each, big white text on a dark band.",
+        "No voice. Last frame: \"Pause it. Which one hit? 👇\" End tag."
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Funny + Business",
-      "title": "\"Every gym owner when January 1st hits:\"",
-      "length": "6-8 s",
-      "why": "'Every [role] when...' format, 19x usual views across 7 accounts (Volume, Culture and creative, Dec 26). #1 there all month.",
-      "hook": "On screen: \"Every gym owner when January 1st hits:\"",
-      "caption": "See you in February 😂 Tag your January gym buddy #gymhumor #newyearnewme #funny #gym #business",
-      "sound": "Dramatic villain library sound. Safe everywhere.",
-      "post_time": "Thu Dec 31, 10 AM-12 PM Phoenix. Right before the Jan 1 sign-up rush.",
+      "niche": "Dogs + Funny",
+      "title": "\"Me no fat. Me fluffy.\" (chubby dog)",
+      "length": "8-10 s",
+      "why": "'Mommy say me fat me no fat me fluffy' on Virlo: 197 creators in 7 days, new this week (Dec 29). Post-Christmas timing.",
+      "hook": "On screen: \"Vet says I gained weight over Christmas:\"",
+      "caption": "Holiday fluff is real 🐶 Tag a fluffy friend #dogsoftiktok #funnydogs #fluffy #dogmom #chonk",
+      "sound": "Trend sound on TikTok; cute library track on YouTube.",
+      "post_time": "Wed Dec 30, 5-7 PM Phoenix. Post-holiday food guilt.",
       "build_plan": [
-        "AI visuals: dark office, stack of sign-up forms, hands rubbing together, 3 s.",
-        "Text \"February:\" over an empty gym, 3 s.",
-        "Smug AI voice: \"Auto-renew.\" Text: \"Tag your January gym buddy 😂\""
+        "AI visuals: fluffy chubby dog on a vet scale, number ticking up, 3 s.",
+        "Dog turns to camera, unbothered. Text: \"Me no fat. Me fluffy.\"",
+        "Dog beside an empty ham plate. Text: \"...and a little ham 🍖\""
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Fitness",
-      "title": "\"January gym plan vs. the one that actually lasts\"",
-      "length": "10-12 s",
-      "why": "Two versions side by side, labeled: 41x usual views across 4 accounts (Volume, Fitness, Dec 27). Highest multiplier on the page.",
-      "hook": "On screen: \"Jan 1 gym plan vs. the plan that lasts\"",
-      "caption": "Boring wins. Which plan are you on? 👇 #fitness #newyearnewme #gymtips #fitover40 #2027goals",
-      "sound": "Upbeat workout library track. Safe everywhere.",
-      "post_time": "Fri Jan 1, 8-10 AM Phoenix. Everyone plans their first workout.",
+      "niche": "Debates",
+      "title": "\"New Year's Eve: go out or stay home?\"",
+      "length": "15-20 s",
+      "why": "Opinion poll that peaks every Dec 30-31; relatable in-joke lines (Every-role format 23x, Volume Culture, Dec 27).",
+      "hook": "On screen: \"New Year's Eve: go out or stay home? Pick a side.\"",
+      "caption": "Be honest: out or in this year? 👇 #newyearseve #debate #podcast #whosright #nye",
+      "sound": "Voices with a light podcast music bed. Safe everywhere.",
+      "post_time": "Wed Dec 30, 6-8 PM Phoenix. The night people decide plans.",
       "build_plan": [
-        "AI visuals: split screen, two faceless people starting strong in week 1, 3 s.",
-        "Week 3: left on the couch, right still training. Labels on both.",
-        "AI voice: \"Boring wins.\" Text: \"Which one are you doing? 👇\""
+        "AI visuals: split screen, glittering party vs couch with TV countdown.",
+        "Two original AI voices, 2 rounds each.",
+        "Text: \"Out or in? 👇\" Studio Host reactor box optional."
       ]
     }
   ]
