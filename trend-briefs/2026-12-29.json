@@ -1,0 +1,64 @@
+{
+  "report": 37,
+  "date": "2026-12-29",
+  "generated_at": "2026-12-30T02:52:04Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "No debate idea: holiday news, nothing controversial and dated could be verified. Debates back after Jan 2.",
+    "#1 has a 48-hour window: Wrapped content is dead after Jan 1. Post by Dec 31.",
+    "#3 is health advice: everyday causes only (sleep, water, salt, drinks). No cures or product names."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Funny",
+      "title": "\"My 2026 Wrapped (honest version)\"",
+      "length": "10-12 s",
+      "why": "'2026 Travel Wrapped' on Virlo: 96 creators in 7 days, up 167% (Dec 29). Honest, funny Wrapped gets shared.",
+      "hook": "On screen: \"My 2026 Wrapped (honest version)\"",
+      "caption": "Be honest, what's on yours? 👇 #2026wrapped #wrapped #funny #relatable #newyear",
+      "sound": "Upbeat pop library track. Safe everywhere.",
+      "post_time": "Wed Dec 30, 5-7 PM Phoenix. Peak year-end scrolling.",
+      "build_plan": [
+        "AI visuals: 5 bold colorful Wrapped-style slides, one stat each, 2 s.",
+        "Text: 'Top genre: Overthinking', 'Most played: I'll start Monday', 'Gym minutes: 47', 'Top artist: My group chat', last: 'See you in 2027 (maybe)'.",
+        "Cheerful AI announcer: \"Congratulations... I guess.\" End tag."
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Fitness",
+      "title": "\"If your push-up looks like this, no wonder your chest isn't growing\"",
+      "length": "10-12 s",
+      "why": "Act out the bad form first: 13x usual views across 6 accounts (Volume, Fitness, Dec 29).",
+      "hook": "On screen: \"If your push-up looks like this, no wonder your chest isn't growing\"",
+      "caption": "Which mistake were you making? 👇 Save for Jan 1 #fitness #pushups #formcheck #homeworkout #fitover40",
+      "sound": "Upbeat workout library track. Safe everywhere.",
+      "post_time": "Sat Jan 2, 7-9 AM Phoenix. First-workout crowd checks form.",
+      "build_plan": [
+        "AI visuals: 3 bad push-ups, 2 s each, red ✕ + label (hips sag, elbows out, half rep).",
+        "One slow clean push-up, green ✓, labels: straight line, 45°, chest to fist.",
+        "AI voice: \"Fix this before January.\" Text: \"Save it for your first workout.\""
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Anti-aging",
+      "title": "\"Puffy, tired, dull skin after the holidays? It's probably not age.\"",
+      "length": "12-15 s",
+      "why": "Name the symptom pile, reveal one hidden cause: 36x usual views across 5 accounts (Volume, Health and wellness, Dec 29). New in top 5.",
+      "hook": "On screen: \"Puffy eyes, dull skin, look exhausted? It's probably not your age.\"",
+      "caption": "Give it 7 days before you blame your age 😅 Save this #antiaging #skincare #over40 #holidayrecovery #glowup",
+      "sound": "Calm library instrumental. Safe everywhere.",
+      "post_time": "Fri Jan 1, 10 AM-12 PM Phoenix. Morning-after mirror moment.",
+      "build_plan": [
+        "AI visuals: faceless mirror close-up, puffy eyes, 3 symptom labels, 4 s.",
+        "Reveal icons: clock 2 AM, salty plate, wine glass, empty water bottle. Text: \"It's the holidays, not your age.\"",
+        "AI voice: \"Seven days. Sleep, water, less salt.\" Text: \"Save this.\""
+      ]
+    }
+  ]
+}
