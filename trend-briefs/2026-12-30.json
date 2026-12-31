@@ -1,0 +1,64 @@
+{
+  "report": 38,
+  "date": "2026-12-30",
+  "generated_at": "2026-12-31T02:52:38Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "#1 must post tomorrow morning: fireworks are tomorrow night, dead after Jan 1.",
+    "No debate idea, 4th night running: holiday news quiet, nothing controversial verifiable. Back after Jan 2.",
+    "#3 is a script, not legal advice: polite normal words, no 'always works' promises."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Dogs",
+      "title": "\"5 signs your dog is scared of fireworks (answers in caption)\"",
+      "length": "6-8 s loop",
+      "why": "Short looping clip, real content in caption: 55x usual views across 4 accounts (Volume, Family and pets, Dec 30). Fireworks tomorrow night.",
+      "hook": "On screen: \"5 signs your dog is scared of fireworks. Answers in caption 👇\"",
+      "caption": "Signs: 1. Panting 2. Pacing 3. Hiding 4. Shaking 5. Drooling. Help: keep them inside, close the curtains, play TV or music, give a safe hiding spot, make sure the ID tag is on. Share with a dog parent 🐾 #dogsoftiktok #newyearseve #dogtips #fireworks #dogmom",
+      "sound": "Soft calm library instrumental. Safe everywhere.",
+      "post_time": "Thu Dec 31, 9-11 AM Phoenix. Owners plan their night that morning.",
+      "build_plan": [
+        "AI visuals: dog under a blanket, ears back, fireworks flashing through the window, 6 s.",
+        "Last frame matches first for a seamless loop.",
+        "No voice. Text: \"5 signs. Answers in caption 👇\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Fitness + Funny",
+      "title": "\"Trying the 'plank through the countdown' challenge\"",
+      "length": "15-20 s",
+      "why": "Open on the viral clip, then try it: 26x usual views across 5 accounts (Volume, Fitness, Dec 30).",
+      "hook": "On screen: \"Trying the 'plank through the New Year countdown' challenge\"",
+      "caption": "Start 2027 in a plank 😂 Who's in? Tag them #fitness #plankchallenge #newyearseve #funny #2027",
+      "sound": "Countdown-style library track. Safe everywhere.",
+      "post_time": "Thu Dec 31, 4-6 PM Phoenix. Seen before midnight, tried at midnight.",
+      "build_plan": [
+        "AI visuals: living room, TV countdown, faceless figure drops into plank at 11:59, 3 s.",
+        "Cuts: timer, shaking arms, dog licking face, 6 s.",
+        "Collapse into confetti at 'Happy New Year!'. AI voice: \"New year. Same arms.\""
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Business + Success",
+      "title": "\"If your boss says 'there's no budget for a raise,' say exactly this\"",
+      "length": "12-15 s",
+      "why": "Say exactly this on the scary call: 81x usual views across 3 accounts (Volume, Money, Dec 30). New in top 5; January is raise-review season.",
+      "hook": "On screen: \"If your boss says 'there's no budget for a raise,' say exactly this:\"",
+      "caption": "Save this for your January review 💼 Would you say it? 👇 #career #raise #success #business #worktips",
+      "sound": "Low confident library beat. Safe everywhere.",
+      "post_time": "Mon Jan 4, 7-9 AM Phoenix. First Monday back at work.",
+      "build_plan": [
+        "AI visuals: faceless person across a desk from a boss silhouette, 3 s.",
+        "Script word for word in big clean text: agree on what to deliver by March and set a review date.",
+        "AI voice reads it slowly. Text: \"No becomes 'not yet.'\" End tag."
+      ]
+    }
+  ]
+}
