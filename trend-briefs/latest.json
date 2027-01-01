@@ -1,63 +1,63 @@
 {
-  "report": 38,
-  "date": "2026-12-30",
-  "generated_at": "2026-12-31T02:52:38Z",
+  "report": 39,
+  "date": "2026-12-31",
+  "generated_at": "2027-01-01T02:52:06Z",
   "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
   "concerns": [
-    "#1 must post tomorrow morning: fireworks are tomorrow night, dead after Jan 1.",
-    "No debate idea, 4th night running: holiday news quiet, nothing controversial verifiable. Back after Jan 2.",
-    "#3 is a script, not legal advice: polite normal words, no 'always works' promises."
+    "Virlo didn't update (still Dec 29); Volume data is fresh (Dec 31), so ideas lean on it.",
+    "#3 is a year-round faith debate, not one dated story. Original AI hosts only, both sides respectful.",
+    "Jan 1-7 is the biggest fitness week of the year: post #1 early."
   ],
   "ideas": [
     {
       "rank": 1,
       "pick": true,
-      "niche": "Dogs",
-      "title": "\"5 signs your dog is scared of fireworks (answers in caption)\"",
-      "length": "6-8 s loop",
-      "why": "Short looping clip, real content in caption: 55x usual views across 4 accounts (Volume, Family and pets, Dec 30). Fireworks tomorrow night.",
-      "hook": "On screen: \"5 signs your dog is scared of fireworks. Answers in caption 👇\"",
-      "caption": "Signs: 1. Panting 2. Pacing 3. Hiding 4. Shaking 5. Drooling. Help: keep them inside, close the curtains, play TV or music, give a safe hiding spot, make sure the ID tag is on. Share with a dog parent 🐾 #dogsoftiktok #newyearseve #dogtips #fireworks #dogmom",
-      "sound": "Soft calm library instrumental. Safe everywhere.",
-      "post_time": "Thu Dec 31, 9-11 AM Phoenix. Owners plan their night that morning.",
+      "niche": "Fitness",
+      "title": "\"5 exercises for your first workout of 2027 (no gym)\"",
+      "length": "15-20 s",
+      "why": "Rapid-cut exercise demos with reps on screen: 36x usual views across 6 accounts (Volume, Fitness, Dec 31). #1 on the page; Jan 1 is peak day.",
+      "hook": "On screen: \"Your first workout of 2027. 5 moves. No gym.\"",
+      "caption": "Day 1 of 2027. 10 minutes. No excuses 💪 Save this #fitness #homeworkout #newyearnewme #beginnerworkout #2027goals",
+      "sound": "Upbeat workout library track. Safe everywhere.",
+      "post_time": "Fri Jan 1, 7-9 AM Phoenix. 'New year, new me' workout searches.",
       "build_plan": [
-        "AI visuals: dog under a blanket, ears back, fireworks flashing through the window, 6 s.",
-        "Last frame matches first for a seamless loop.",
-        "No voice. Text: \"5 signs. Answers in caption 👇\""
+        "AI visuals: faceless figure in a bright living room, one move per cut, 3 s each.",
+        "Text per cut: 15 squats, 10 push-ups, 20 jumping jacks, 10 lunges each leg, 30 s plank. 'Repeat 2x = 10 minutes.'",
+        "AI voice: \"Day one. Done.\" Text: \"Save this and do it tomorrow.\""
       ]
     },
     {
       "rank": 2,
       "pick": false,
-      "niche": "Fitness + Funny",
-      "title": "\"Trying the 'plank through the countdown' challenge\"",
-      "length": "15-20 s",
-      "why": "Open on the viral clip, then try it: 26x usual views across 5 accounts (Volume, Fitness, Dec 30).",
-      "hook": "On screen: \"Trying the 'plank through the New Year countdown' challenge\"",
-      "caption": "Start 2027 in a plank 😂 Who's in? Tag them #fitness #plankchallenge #newyearseve #funny #2027",
-      "sound": "Countdown-style library track. Safe everywhere.",
-      "post_time": "Thu Dec 31, 4-6 PM Phoenix. Seen before midnight, tried at midnight.",
+      "niche": "Anti-aging",
+      "title": "\"Here's what losing collagen looks like, using a rubber band\"",
+      "length": "12-15 s",
+      "why": "Real props stand in for hidden anatomy: 25x usual views across 6 accounts (Volume, Health and wellness, Dec 31). New in top 5.",
+      "hook": "On screen: \"Here's what losing collagen looks like, using a rubber band.\"",
+      "caption": "Protect the snap 😬 SPF daily, real sleep, no smoking. Save this #antiaging #skincare #collagen #over40 #2027goals",
+      "sound": "Calm library instrumental. Safe everywhere.",
+      "post_time": "Sun Jan 3, 9-11 AM Phoenix. Weekend self-care scroll.",
       "build_plan": [
-        "AI visuals: living room, TV countdown, faceless figure drops into plank at 11:59, 3 s.",
-        "Cuts: timer, shaking arms, dog licking face, 6 s.",
-        "Collapse into confetti at 'Happy New Year!'. AI voice: \"New year. Same arms.\""
+        "AI visuals: new rubber band stretched, snaps back, 3 s.",
+        "Old faded band stays loose and cracks. Text: \"Your skin after years of sun.\"",
+        "AI voice: \"You can't stop time. You can slow it.\" Text: \"SPF. Sleep. No smoking.\""
       ]
     },
     {
       "rank": 3,
       "pick": false,
-      "niche": "Business + Success",
-      "title": "\"If your boss says 'there's no budget for a raise,' say exactly this\"",
-      "length": "12-15 s",
-      "why": "Say exactly this on the scary call: 81x usual views across 3 accounts (Volume, Money, Dec 30). New in top 5; January is raise-review season.",
-      "hook": "On screen: \"If your boss says 'there's no budget for a raise,' say exactly this:\"",
-      "caption": "Save this for your January review 💼 Would you say it? 👇 #career #raise #success #business #worktips",
-      "sound": "Low confident library beat. Safe everywhere.",
-      "post_time": "Mon Jan 4, 7-9 AM Phoenix. First Monday back at work.",
+      "niche": "Debates",
+      "title": "\"Can you believe in God AND science?\"",
+      "length": "20-30 s",
+      "why": "'Believer vs a room of atheists' debate videos keep going viral (Fox News, Daily Dot coverage). Faith vs science is a top comment driver.",
+      "hook": "On screen: \"Can you believe in God AND science? Two people disagree.\"",
+      "caption": "Both sides made a point. A or B? 👇 Keep it respectful. #debate #faith #science #podcast #whosright",
+      "sound": "Voices with a light podcast music bed. Safe everywhere.",
+      "post_time": "Sun Jan 3, 6-8 PM Phoenix. Sunday night faith content peak.",
       "build_plan": [
-        "AI visuals: faceless person across a desk from a boss silhouette, 3 s.",
-        "Script word for word in big clean text: agree on what to deliver by March and set a review date.",
-        "AI voice reads it slowly. Text: \"No becomes 'not yet.'\" End tag."
+        "AI visuals: starry sky and church window fading into a podcast split-screen.",
+        "Two original AI voices, 2 calm rounds each.",
+        "Text: \"Who made the better point? A or B 👇\" Studio Host reactor box optional."
       ]
     }
   ]

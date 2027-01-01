@@ -1,0 +1,64 @@
+{
+  "report": 39,
+  "date": "2026-12-31",
+  "generated_at": "2027-01-01T02:52:06Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "Virlo didn't update (still Dec 29); Volume data is fresh (Dec 31), so ideas lean on it.",
+    "#3 is a year-round faith debate, not one dated story. Original AI hosts only, both sides respectful.",
+    "Jan 1-7 is the biggest fitness week of the year: post #1 early."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Fitness",
+      "title": "\"5 exercises for your first workout of 2027 (no gym)\"",
+      "length": "15-20 s",
+      "why": "Rapid-cut exercise demos with reps on screen: 36x usual views across 6 accounts (Volume, Fitness, Dec 31). #1 on the page; Jan 1 is peak day.",
+      "hook": "On screen: \"Your first workout of 2027. 5 moves. No gym.\"",
+      "caption": "Day 1 of 2027. 10 minutes. No excuses 💪 Save this #fitness #homeworkout #newyearnewme #beginnerworkout #2027goals",
+      "sound": "Upbeat workout library track. Safe everywhere.",
+      "post_time": "Fri Jan 1, 7-9 AM Phoenix. 'New year, new me' workout searches.",
+      "build_plan": [
+        "AI visuals: faceless figure in a bright living room, one move per cut, 3 s each.",
+        "Text per cut: 15 squats, 10 push-ups, 20 jumping jacks, 10 lunges each leg, 30 s plank. 'Repeat 2x = 10 minutes.'",
+        "AI voice: \"Day one. Done.\" Text: \"Save this and do it tomorrow.\""
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Anti-aging",
+      "title": "\"Here's what losing collagen looks like, using a rubber band\"",
+      "length": "12-15 s",
+      "why": "Real props stand in for hidden anatomy: 25x usual views across 6 accounts (Volume, Health and wellness, Dec 31). New in top 5.",
+      "hook": "On screen: \"Here's what losing collagen looks like, using a rubber band.\"",
+      "caption": "Protect the snap 😬 SPF daily, real sleep, no smoking. Save this #antiaging #skincare #collagen #over40 #2027goals",
+      "sound": "Calm library instrumental. Safe everywhere.",
+      "post_time": "Sun Jan 3, 9-11 AM Phoenix. Weekend self-care scroll.",
+      "build_plan": [
+        "AI visuals: new rubber band stretched, snaps back, 3 s.",
+        "Old faded band stays loose and cracks. Text: \"Your skin after years of sun.\"",
+        "AI voice: \"You can't stop time. You can slow it.\" Text: \"SPF. Sleep. No smoking.\""
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Debates",
+      "title": "\"Can you believe in God AND science?\"",
+      "length": "20-30 s",
+      "why": "'Believer vs a room of atheists' debate videos keep going viral (Fox News, Daily Dot coverage). Faith vs science is a top comment driver.",
+      "hook": "On screen: \"Can you believe in God AND science? Two people disagree.\"",
+      "caption": "Both sides made a point. A or B? 👇 Keep it respectful. #debate #faith #science #podcast #whosright",
+      "sound": "Voices with a light podcast music bed. Safe everywhere.",
+      "post_time": "Sun Jan 3, 6-8 PM Phoenix. Sunday night faith content peak.",
+      "build_plan": [
+        "AI visuals: starry sky and church window fading into a podcast split-screen.",
+        "Two original AI voices, 2 calm rounds each.",
+        "Text: \"Who made the better point? A or B 👇\" Studio Host reactor box optional."
+      ]
+    }
+  ]
+}
