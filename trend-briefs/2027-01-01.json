@@ -1,0 +1,64 @@
+{
+  "report": 40,
+  "date": "2027-01-01",
+  "generated_at": "2027-01-02T02:52:57Z",
+  "brief_url": "https://claude.ai/artifact/Rgsoo6L6GFFQZJ4FiHALvr",
+  "concerns": [
+    "#1 is political (California teen social media law): less reach on Instagram/Threads by default; TikTok and YouTube fine.",
+    "The law is in court (NetChoice suing, per ABC7): say 'a new law requires' and 'being challenged in court'.",
+    "Virlo stuck on Dec 29 for 3 days; numbers come from Volume (Jan 1) and ABC7 (Dec 14)."
+  ],
+  "ideas": [
+    {
+      "rank": 1,
+      "pick": true,
+      "niche": "Debates",
+      "title": "\"Should apps warn teens like cigarette packs?\"",
+      "length": "20-25 s",
+      "why": "California AB 56 requires a mental health warning for under-18 users daily, after 3 hours of use and hourly after; NetChoice is suing (ABC7 News, Dec 14, 2026).",
+      "hook": "On screen: \"California now wants apps to warn teens like a cigarette pack. Good idea?\"",
+      "caption": "California's AB 56 adds mental health warnings for teens on social apps. It's being challenged in court. Good idea or overreach? 👇 #news #socialmedia #parenting #debate #whosright",
+      "sound": "Voices with a light news-style music bed. Safe everywhere.",
+      "post_time": "Sun Jan 3, 6-8 PM Phoenix. Parents home before school restarts.",
+      "build_plan": [
+        "AI visuals: teen's phone at night, warning banner slides over the screen, 3 s. Text: \"New CA law: warning after 3 hours a day (under 18).\"",
+        "Split screen: two original AI hosts, one calm round each.",
+        "Text: \"Protecting kids, or government overreach? 👇\" Studio Host reactor box optional."
+      ]
+    },
+    {
+      "rank": 2,
+      "pick": false,
+      "niche": "Business",
+      "title": "\"How I'm building a business at 40 with no face and no office\"",
+      "length": "12-15 s",
+      "why": "Age, job and goal stacked in the title: 47x usual views across 4 accounts (Volume, Money, Jan 1). New in top 5.",
+      "hook": "On screen: \"How I'm building a business at 40. No face. No office. No boss.\"",
+      "caption": "Day 1 of building in public. Follow along 👇 #business #entrepreneur #facelesscontent #over40 #2027",
+      "sound": "Steady confident library beat. Safe everywhere.",
+      "post_time": "Sat Jan 2, 7-9 AM Phoenix. Weekend dreamers.",
+      "build_plan": [
+        "AI visuals: kitchen table at 5 AM, laptop, AI video rendering, phone posting, 2 s each.",
+        "Text: \"Step 1: Pick a niche. Step 2: Let AI do the filming. Step 3: Post every day.\"",
+        "AI voice: \"2027 is the year I stop waiting.\" End tag."
+      ]
+    },
+    {
+      "rank": 3,
+      "pick": false,
+      "niche": "Anti-aging",
+      "title": "\"Want to look younger by 2028? Stop these 3 things in your 40s\"",
+      "length": "10-12 s",
+      "why": "Exact age or year named in the hook: 28x usual views across 6 accounts (Volume, Health and wellness, Jan 1).",
+      "hook": "On screen: \"Want to look younger by 2028? Stop these 3 things in your 40s.\"",
+      "caption": "Which one are you guilty of? 👇 #antiaging #over40 #skincare #2027goals #glowup",
+      "sound": "Calm library instrumental. Safe everywhere.",
+      "post_time": "Mon Jan 4, 7-9 AM Phoenix. Monday fresh start.",
+      "build_plan": [
+        "AI visuals: makeup-smudged pillow, snowy day no SPF, phone at 1 AM, red ✕ each, 2 s.",
+        "Swap frame: clean face, SPF by the door, lights off at 10 PM, green ✓.",
+        "AI voice: \"Small habits. Big difference.\" Text: \"Save this.\""
+      ]
+    }
+  ]
+}
